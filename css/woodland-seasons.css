@@ -1,0 +1,125 @@
+/*
+ * Woodland UI seasons and weather. Load after css/woodland.css.
+ *
+ * The look follows two attributes on <html>:
+ *   data-wl-season="spring | summer | fall | winter"
+ *   data-wl-weather="clear | wind | rain | storm | snow"
+ * js/woodland-seasons.js sets both (from the date, the local weather or the person's choice)
+ * and adds the falling rain, snow, leaves and petals. Without the script, set them yourself.
+ *
+ * Summer is the kit's own look, so it needs almost nothing here.
+ */
+
+/* ---------- Spring: fresh leaves, blossom, a soft pink light ---------- */
+html[data-wl-season="spring"] {
+  --wl-leaf-1-base: #24501a; --wl-leaf-1-tip: #64a034; --wl-leaf-1-edge: #163510;
+  --wl-leaf-2-base: #2e6620; --wl-leaf-2-tip: #86bd48; --wl-leaf-2-edge: #1c4313;
+  --wl-leaf-3-base: #4e8c2c; --wl-leaf-3-tip: #b6da6a; --wl-leaf-3-edge: #2d5a18;
+  --wl-leaf-4-base: #20491a; --wl-leaf-4-tip: #559230; --wl-leaf-4-edge: #12300c;
+  --wl-leaf-vein: #e4f2b4; --wl-leaf-stalk: #5f7d2e; --wl-leaf-gloss: .2;
+  --wl-stem-from: #6a5532; --wl-stem-to: #5a8432; --wl-tendril: #7aa23c;
+  --wl-forest-image: url(../assets/seasons/forest-spring.jpg);
+  --wl-sky: radial-gradient(ellipse 80% 60% at 72% -12%, rgba(255,226,240,.17), rgba(255,226,240,0) 72%);
+  --wl-felt: #4b7d2b;
+  --wl-focus-light: #c6ea8e;
+  --wl-select-bg: #f6c4d5; --wl-select-fg: #3d0f22;
+  --wl-select-wood-bg: #a9456a; --wl-select-wood-fg: #fff7fa;
+}
+html[data-wl-season="spring"] .wl-bloom { display: inline; }
+
+/* ---------- Summer: warm sun through the canopy ---------- */
+html[data-wl-season="summer"] {
+  --wl-sky: radial-gradient(ellipse 70% 55% at 90% -10%, rgba(255,220,146,.24), rgba(255,220,146,0) 70%),
+    conic-gradient(from 198deg at 94% -14%, rgba(255,230,160,0) 0deg, rgba(255,230,160,.055) 3deg, rgba(255,230,160,0) 7deg,
+      rgba(255,230,160,0) 12deg, rgba(255,230,160,.045) 15deg, rgba(255,230,160,0) 17deg,
+      rgba(255,230,160,0) 24deg, rgba(255,230,160,.06) 28deg, rgba(255,230,160,0) 33deg,
+      rgba(255,230,160,0) 41deg, rgba(255,230,160,.04) 43deg, rgba(255,230,160,0) 46deg, rgba(255,230,160,0) 360deg);
+}
+
+/* ---------- Fall: red, orange and gold, a few leaves already down ---------- */
+html[data-wl-season="fall"] {
+  --wl-leaf-1-base: #5c1610; --wl-leaf-1-tip: #c23d1f; --wl-leaf-1-edge: #3a0b07;
+  --wl-leaf-2-base: #7c3612; --wl-leaf-2-tip: #e2802a; --wl-leaf-2-edge: #4e1f08;
+  --wl-leaf-3-base: #8a5c14; --wl-leaf-3-tip: #ecbe3e; --wl-leaf-3-edge: #5a3a0a;
+  --wl-leaf-4-base: #4c2e14; --wl-leaf-4-tip: #a05e26; --wl-leaf-4-edge: #2e1a0a;
+  --wl-leaf-vein: #f8dfa4; --wl-leaf-stalk: #6c4a22; --wl-leaf-gloss: .14;
+  --wl-stem-from: #5a3e22; --wl-stem-to: #6c5228; --wl-tendril: #8c6c34;
+  --wl-forest-image: url(../assets/seasons/forest-fall.jpg);
+  --wl-forest-color: #1a1008;
+  --wl-sky: radial-gradient(ellipse 80% 60% at 18% -12%, rgba(255,168,80,.15), rgba(255,168,80,0) 72%);
+  --wl-felt: #8b4419;
+  --wl-focus-light: #f2c46c;
+  --wl-select-bg: #f3c27a; --wl-select-fg: #3a1a04;
+  --wl-select-wood-bg: #9b4a1a; --wl-select-wood-fg: #fff6e8;
+}
+html[data-wl-season="fall"] .wl-leaf-early { display: none; }
+
+/* ---------- Winter: bare vines, cold light, frost and snow ---------- */
+html[data-wl-season="winter"] {
+  /* the few leaves that hang on are dry and pale */
+  --wl-leaf-1-base: #5a3a20; --wl-leaf-1-tip: #a8784a; --wl-leaf-1-edge: #3a2412;
+  --wl-leaf-2-base: #6a4626; --wl-leaf-2-tip: #bf9160; --wl-leaf-2-edge: #432a14;
+  --wl-leaf-3-base: #7a5a36; --wl-leaf-3-tip: #cfab7a; --wl-leaf-3-edge: #4a331c;
+  --wl-leaf-4-base: #4e321c; --wl-leaf-4-tip: #93683e; --wl-leaf-4-edge: #301e0e;
+  --wl-leaf-vein: #efdcb6; --wl-leaf-stalk: #5c4a34; --wl-leaf-gloss: .1;
+  --wl-stem-from: #4f4136; --wl-stem-to: #615648; --wl-tendril: #6f6552;
+  --wl-forest-image: url(../assets/seasons/forest-winter.jpg);
+  --wl-forest-color: #10141c;
+  --wl-sky: radial-gradient(ellipse 90% 60% at 50% -14%, rgba(214,230,252,.17), rgba(214,230,252,0) 72%),
+    linear-gradient(rgba(120,150,190,.09), rgba(120,150,190,.09));
+  --wl-maple-over: radial-gradient(ellipse 190px 120px at 0 0, rgba(234,243,252,.5), rgba(234,243,252,0)),
+    radial-gradient(ellipse 190px 120px at 100% 0, rgba(234,243,252,.42), rgba(234,243,252,0)),
+    linear-gradient(rgba(200,220,240,.1), rgba(200,220,240,.1));
+  --wl-walnut-over: radial-gradient(ellipse 170px 100px at 0 0, rgba(226,238,250,.26), rgba(226,238,250,0)),
+    radial-gradient(ellipse 170px 100px at 100% 0, rgba(226,238,250,.2), rgba(226,238,250,0)),
+    linear-gradient(rgba(150,180,215,.08), rgba(150,180,215,.08));
+  --wl-frame-over: radial-gradient(ellipse 150px 110px at 0 0, rgba(230,240,252,.42), rgba(230,240,252,0)),
+    radial-gradient(ellipse 150px 110px at 100% 0, rgba(230,240,252,.36), rgba(230,240,252,0)),
+    radial-gradient(ellipse 130px 80px at 0 100%, rgba(230,240,252,.2), rgba(230,240,252,0)),
+    radial-gradient(ellipse 130px 80px at 100% 100%, rgba(230,240,252,.2), rgba(230,240,252,0)),
+    linear-gradient(rgba(150,180,215,.08), rgba(150,180,215,.08));
+  --wl-felt: #33607a;
+  --wl-focus: #1d4a68;
+  --wl-focus-light: #b9def6;
+  --wl-select-bg: #cfe6f8; --wl-select-fg: #0d2233;
+  --wl-select-wood-bg: #2c5f80; --wl-select-wood-fg: #f5fbff;
+}
+html[data-wl-season="winter"] .wl-leaf:not(.wl-leaf-hardy) { display: none; }
+html[data-wl-season="winter"] :is(.wl-buds, .wl-snow) { display: inline; }
+
+/* ---------- Weather ---------- */
+/* Rain: the wood darkens, beads of water sit on it and the leaves shine. */
+html:is([data-wl-weather="rain"], [data-wl-weather="storm"]) {
+  --wl-leaf-gloss: .42;
+  --wl-maple-over: url(../assets/weather/droplets-sparse.png) 0 0 / 256px 256px,
+    linear-gradient(168deg, rgba(255,252,244,.2), rgba(255,252,244,0) 34%),
+    linear-gradient(rgba(84,42,10,.17), rgba(84,42,10,.17));
+  --wl-walnut-over: url(../assets/weather/droplets.png) 90px 40px / 256px 256px,
+    linear-gradient(168deg, rgba(255,240,220,.13), rgba(255,240,220,0) 38%),
+    linear-gradient(rgba(10,4,0,.18), rgba(10,4,0,.18));
+  --wl-frame-over: url(../assets/weather/droplets.png) 30px 120px / 256px 256px,
+    linear-gradient(168deg, rgba(255,240,220,.12), rgba(255,240,220,0) 30%),
+    linear-gradient(rgba(10,4,0,.16), rgba(10,4,0,.16));
+  --wl-weather-sky: linear-gradient(rgba(36,46,56,.3), rgba(20,26,34,.44));
+}
+html[data-wl-weather="storm"] { --wl-weather-sky: linear-gradient(rgba(18,24,34,.5), rgba(8,12,20,.62)); }
+html[data-wl-weather="snow"] { --wl-weather-sky: linear-gradient(rgba(214,226,244,.07), rgba(170,188,214,.12)); }
+html[data-wl-weather="snow"] .wl-snow { display: inline; }
+/* Wind needs no styles: js/woodland.js makes the leaves rustle harder. */
+
+/* Snow lying along the top of frames, boards, cards and notes. */
+html:is([data-wl-season="winter"], [data-wl-weather="snow"]) :is(.wl-frame-bevel, .wl-board, .wl-card, .wl-note)::after {
+  content: ""; position: absolute; z-index: 4; left: 4px; right: 4px; top: -20px; height: 32px; pointer-events: none;
+  background: url(../assets/weather/snow-drift.png) 0 0 / 240px 32px repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0), #000 22px, #000 calc(100% - 22px), rgba(0,0,0,0));
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0), #000 22px, #000 calc(100% - 22px), rgba(0,0,0,0));
+  filter: drop-shadow(0 3px 2px rgba(10,20,35,.35));
+}
+html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-board::after { background-position: 70px 0; }
+html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-card::after { background-position: 150px 0; }
+html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-note::after { background-position: 200px 0; }
+
+/* ---------- The sky: canvases js/woodland-seasons.js draws falling things on ---------- */
+.wl-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wl-sky--back { z-index: -1; }   /* behind the page's content, in front of its backdrop */
+.wl-sky--front { z-index: 25; }  /* a few nearer drops and flakes, and drips from the leaves */

@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
 <link rel="stylesheet" href="../css/woodland.css">
+<link rel="stylesheet" href="../css/woodland-seasons.css">
+<script src="../js/woodland-seasons.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
 </head>
@@ -23,6 +25,26 @@
 <a href="cards.html" aria-current="page">Cards</a>
 <a href="alerts.html">Alerts</a>
 <a href="breeze.html">Breeze</a>
+<a href="seasons.html">Seasons</a>
+<div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-season">Season</label>
+<select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
+<option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
+<option value="spring">Spring</option>
+<option value="summer">Summer</option>
+<option value="fall">Fall</option>
+<option value="winter">Winter</option>
+</select>
+<label class="wl-visually-hidden" for="nav-weather">Weather</label>
+<select id="nav-weather" class="wl-select wl-select--sm" data-wl-control="weather">
+<option value="auto" data-wl-auto-label="Auto: {weather}">Automatic</option>
+<option value="clear">Clear</option>
+<option value="wind">Windy</option>
+<option value="rain">Rain</option>
+<option value="storm">Storm</option>
+<option value="snow">Snow</option>
+</select>
+</div>
 </nav>
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 940px">

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasons · Woodland UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="../css/woodland.css">
+<link rel="stylesheet" href="../css/woodland-seasons.css">
+<script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-foliage.js" defer></script>
+<script src="../js/woodland.js" defer></script>
+<style>
+.ss-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ss-pick { padding: 14px 14px 16px; }
+.ss-pick .wl-radio { z-index: 1; top: 22px; right: 22px; }
+.ss-view { position: relative; display: flex; height: 72px; overflow: hidden; border-radius: 7px; background: #1a160f center / cover no-repeat; box-shadow: inset 0 2px 6px rgba(20,10,2,.6), inset 0 0 0 1px rgba(45,22,6,.6), 0 1px 0 rgba(255,240,215,.7); }
+.ss-view span { flex: 1; background: center / cover no-repeat; }
+.ss-name { margin: 10px 0 0; font-size: 19px; line-height: 24px; }
+.ss-note { margin: 2px 0 0; font-size: 15px; line-height: 20px; color: var(--wl-ink-soft); }
+.ss-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 4px; border-top: 1px solid rgba(74,40,14,.3); box-shadow: inset 0 1px 0 rgba(255,238,205,.5); }
+.ss-weather { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ss-weather label { display: flex; align-items: flex-start; gap: 12px; padding: 10px 2px; border-top: 1px solid rgba(74,40,14,.3); box-shadow: inset 0 1px 0 rgba(255,238,205,.5); cursor: pointer; }
+.ss-title { display: block; font-size: 17px; line-height: 22px; }
+.ss-text { display: block; font-size: 15px; line-height: 20px; color: var(--wl-ink-soft); }
+.ss-status { margin-top: 14px; padding: 12px 14px; border-radius: 9px; font-size: 16px; line-height: 22px; color: var(--wl-bark); background: rgba(90,50,18,.12); box-shadow: inset 0 2px 5px rgba(50,25,6,.45), inset 0 0 0 1px rgba(90,50,18,.4), 0 1px 0 rgba(255,240,215,.7); }
+.ss-status p { margin: 0; }
+.ss-status p + p { margin-top: 6px; }
+</style>
+</head>
+<body class="wl-page wl-forest">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<a href="dialog.html">Dialog</a>
+<a href="buttons.html">Buttons &amp; text</a>
+<a href="menus.html">Menus</a>
+<a href="tabs.html">Tabs</a>
+<a href="form.html">Form</a>
+<a href="form-states.html">Form states</a>
+<a href="cards.html">Cards</a>
+<a href="alerts.html">Alerts</a>
+<a href="breeze.html">Breeze</a>
+<a href="seasons.html" aria-current="page">Seasons</a>
+<div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-season">Season</label>
+<select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
+<option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
+<option value="spring">Spring</option>
+<option value="summer">Summer</option>
+<option value="fall">Fall</option>
+<option value="winter">Winter</option>
+</select>
+<label class="wl-visually-hidden" for="nav-weather">Weather</label>
+<select id="nav-weather" class="wl-select wl-select--sm" data-wl-control="weather">
+<option value="auto" data-wl-auto-label="Auto: {weather}">Automatic</option>
+<option value="clear">Clear</option>
+<option value="wind">Windy</option>
+<option value="rain">Rain</option>
+<option value="storm">Storm</option>
+<option value="snow">Snow</option>
+</select>
+</div>
+</nav>
+<div class="wl-demo-area">
+<main class="wl-stage" style="padding-top: 56px; padding-bottom: 96px">
+<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 600px; top: -20px"></div>
+
+<div style="width: 720px">
+<h1 class="wl-page-title">Seasons and weather</h1>
+<p class="wl-page-lede">Blossom in spring, warm light in summer, falling leaves in fall, bare vines and snow in winter. Rain darkens the wood and drips from the leaves, and wind makes them rustle. The page can follow the date and your local weather, or you can choose.</p>
+</div>
+
+<fieldset class="ss-picks" data-wl-control="season" style="margin-top: 34px">
+<legend class="wl-visually-hidden">Season</legend>
+<label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
+<input type="radio" class="wl-radio" name="season" value="auto" aria-describedby="ss-auto-note">
+<span class="ss-view" aria-hidden="true"><span style="background-image: url(../assets/seasons/forest-spring.jpg)"></span><span style="background-image: url(../assets/forest.jpg)"></span><span style="background-image: url(../assets/seasons/forest-fall.jpg)"></span><span style="background-image: url(../assets/seasons/forest-winter.jpg)"></span></span>
+<span class="wl-heading ss-name">Automatic</span>
+<span class="ss-note" id="ss-auto-note"><span data-wl-auto-label="Now {season}, by the date where you are.">By the date where you are.</span></span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
+<input type="radio" class="wl-radio" name="season" value="spring">
+<span class="ss-view" aria-hidden="true" style="background-image: url(../assets/seasons/forest-spring.jpg)"></span>
+<span class="wl-heading ss-name">Spring</span>
+<span class="ss-note">Fresh leaves, blossom and drifting petals.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
+<input type="radio" class="wl-radio" name="season" value="summer">
+<span class="ss-view" aria-hidden="true" style="background-image: url(../assets/forest.jpg)"></span>
+<span class="wl-heading ss-name">Summer</span>
+<span class="ss-note">Deep green, warm light and floating motes.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
+<input type="radio" class="wl-radio" name="season" value="fall">
+<span class="ss-view" aria-hidden="true" style="background-image: url(../assets/seasons/forest-fall.jpg)"></span>
+<span class="wl-heading ss-name">Fall</span>
+<span class="ss-note">Red and gold, with leaves coming down.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
+<input type="radio" class="wl-radio" name="season" value="winter">
+<span class="ss-view" aria-hidden="true" style="background-image: url(../assets/seasons/forest-winter.jpg)"></span>
+<span class="wl-heading ss-name">Winter</span>
+<span class="ss-note">Bare vines, frost and snow on the wood.</span>
+</label>
+</fieldset>
+
+<div style="display: grid; grid-template-columns: 520px 1fr; gap: 44px; margin-top: 46px; align-items: start">
+
+<section aria-labelledby="ss-weather-h" class="wl-frame wl-frame--thin">
+<div class="wl-frame-bevel" aria-hidden="true" style="background: var(--wl-frame-over, none)"></div>
+<div class="wl-maple wl-engrave" style="padding: 22px 24px 24px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,0.6), inset 0 2px 6px rgba(40,20,5,0.35)">
+<h2 id="ss-weather-h" class="wl-heading" style="font-size: 26px; line-height: 32px">Weather</h2>
+<fieldset class="ss-weather" data-wl-control="weather" style="margin-top: 12px">
+<legend class="wl-visually-hidden">Weather</legend>
+<label><input type="radio" class="wl-radio" name="weather" value="auto"><span><span class="wl-heading ss-title">Automatic</span><span class="ss-text" data-wl-auto-label="Now {weather}: your local weather, if you share it.">Your local weather, if you share it.</span></span></label>
+<label><input type="radio" class="wl-radio" name="weather" value="clear"><span><span class="wl-heading ss-title">Clear</span><span class="ss-text">Still air, nothing falling.</span></span></label>
+<label><input type="radio" class="wl-radio" name="weather" value="wind"><span><span class="wl-heading ss-title">Windy</span><span class="ss-text">Gusts come often and the leaves rustle.</span></span></label>
+<label><input type="radio" class="wl-radio" name="weather" value="rain"><span><span class="wl-heading ss-title">Rain</span><span class="ss-text">Wet wood and dripping leaves.</span></span></label>
+<label><input type="radio" class="wl-radio" name="weather" value="storm"><span><span class="wl-heading ss-title">Storm</span><span class="ss-text">Heavy rain on a strong wind.</span></span></label>
+<label><input type="radio" class="wl-radio" name="weather" value="snow"><span><span class="wl-heading ss-title">Snow</span><span class="ss-text">Snow falls and settles on the wood.</span></span></label>
+</fieldset>
+
+<div class="ss-row" style="flex-direction: column; gap: 8px">
+<h3 class="wl-heading" style="font-size: 18px; line-height: 24px">Local weather</h3>
+<p id="ss-local" style="margin: 0; font-size: 16px; line-height: 22px; color: var(--wl-ink)">Off. Your location isn't used.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px">
+<button type="button" class="wl-btn wl-btn--sm wl-btn--walnut" data-wl-control="local-weather" id="ss-use">Use my local weather</button>
+<button type="button" class="wl-btn wl-btn--sm wl-btn--quiet" data-wl-control="local-weather-off" id="ss-stop">Stop using my location</button>
+</div>
+<p class="wl-meta" style="margin: 2px 0 0">Your browser asks first. The location is rounded to about 10 km and sent only to Open-Meteo, for the forecast.</p>
+</div>
+
+<div class="ss-row" style="padding-bottom: 4px">
+<input type="checkbox" role="switch" class="wl-switch" id="ss-effects" data-wl-control="effects" checked aria-describedby="ss-effects-text">
+<div style="flex: 1; min-width: 0">
+<label for="ss-effects" class="wl-heading" style="display: block; font-size: 18px; line-height: 24px; cursor: pointer">Falling rain, snow and leaves</label>
+<p id="ss-effects-text" style="margin: 0; font-size: 16px; line-height: 22px; color: var(--wl-ink-soft)">Turn off to keep the look without anything falling.</p>
+</div>
+</div>
+
+<div class="ss-status" role="status" id="ss-status"><p id="ss-season-line">&nbsp;</p><p id="ss-weather-line">&nbsp;</p></div>
+</div>
+</section>
+
+<div style="position: relative">
+<div class="wl-foliage-spot" data-wl-foliage="vine" data-wl-flip style="position: absolute; z-index: 3; right: -62px; top: -74px; transform: scale(0.84); transform-origin: 100% 0"></div>
+<section aria-labelledby="ss-cabin-h" class="wl-frame">
+<div class="wl-frame-bevel" aria-hidden="true"></div>
+<span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span><span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span><span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
+<div class="wl-titlebar wl-walnut"><span class="wl-cookie" aria-hidden="true"></span><h2 id="ss-cabin-h" style="margin: 0; font: inherit; line-height: 20px">Cabin window</h2></div>
+<div class="wl-window-body wl-maple wl-engrave" style="padding: 24px 28px 28px">
+<div class="wl-eyebrow">The wood store</div>
+<h3 class="wl-heading" style="margin-top: 6px; font-size: 24px; line-height: 30px">Stacked by the door</h3>
+<p style="margin: 8px 0 0; font-size: 18px; line-height: 27px">Half a cord of oak under the eaves, kindling in the box, and the stove drawing well. Whatever the sky does today, the cabin stays warm.</p>
+<div style="display: flex; gap: 14px; margin-top: 22px">
+<button type="button" class="wl-btn wl-btn--walnut">Light the stove</button>
+<button type="button" class="wl-btn wl-btn--maple">Later</button>
+</div>
+</div>
+</section>
+<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 2; right: -40px; top: 300px; transform: scale(0.75); transform-origin: 50% 100%"></div>
+<div class="wl-board wl-maple wl-engrave" style="margin-top: 54px; padding: 24px 200px 26px 30px">
+<span class="wl-peg wl-peg--tl" aria-hidden="true"></span><span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
+<h3 class="wl-heading" style="font-size: 21px; line-height: 26px">Trail board</h3>
+<p style="margin: 6px 0 0; font-size: 17px; line-height: 25px">Creek loop open. Ridge path closed above the falls until the ice is gone.</p>
+</div>
+</div>
+
+</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var NAMES = { spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter', clear: 'Clear', wind: 'Windy', rain: 'Rain', storm: 'Storm', snow: 'Snow' };
+  var seasonLine = document.getElementById('ss-season-line');
+  var weatherLine = document.getElementById('ss-weather-line');
+  var local = document.getElementById('ss-local');
+  var stop = document.getElementById('ss-stop');
+
+  function when(at) {
+    return new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  function render(s) {
+    var how = { clock: 'your clock', 'time zone': 'your time zone', location: 'your location' }[s.hemisphereFrom];
+    seasonLine.textContent = s.seasonChoice === 'auto'
+      ? NAMES[s.season] + ', by today\u2019s date in the ' + s.hemisphere + 'ern hemisphere (going by ' + how + ').'
+      : NAMES[s.season] + ', as you chose.';
+
+    var r = s.local.report, words;
+    if (s.weatherChoice !== 'auto') words = NAMES[s.weather] + ', as you chose.';
+    else if (s.weatherFrom === 'local') words = NAMES[s.weather] + ', from your local weather.';
+    else words = 'Clear: local weather is off, so nothing is falling from the sky.';
+    if (s.weatherChoice === 'auto' && s.local.on && s.weatherFrom !== 'local') words = 'Clear, until your local weather comes in.';
+    if (!s.effects) words += ' Falling rain, snow and leaves are off.';
+    else if (!s.falling && (s.weather !== 'clear' || s.season === 'fall' || s.season === 'spring')) {
+      if (window.Woodland && Woodland.breeze && !Woodland.breeze.isOn()) words += ' Nothing falls while motion is off (see Breeze).';
+    }
+    weatherLine.textContent = words;
+
+    var text = 'Off. Your location isn\u2019t used.';
+    if (s.local.on) {
+      text = {
+        checking: 'Checking the weather near you\u2026',
+        ask: 'Allow your location to see the weather near you.',
+        denied: 'Your browser is blocking your location. Allow it in the site\u2019s settings, then try again.',
+        unavailable: 'Your location isn\u2019t available right now.',
+        error: 'The weather service didn\u2019t answer. Try again later.'
+      }[s.local.status] || '';
+      if (r && (s.local.status === 'ok' || !text)) {
+        text = r.summary + (typeof r.temperature === 'number' ? ', ' + Math.round(r.temperature) + '\u00b0C' : '') +
+          ' near you at ' + when(r.at) + (r.source ? ' (' + r.source + ').' : '.');
+        if (s.weatherChoice !== 'auto') text += ' Choose Automatic to use it.';
+      }
+    }
+    local.textContent = text;
+    stop.hidden = !s.local.on;
+  }
+  document.addEventListener('wl-seasonchange', function (e) { render(e.detail); });
+  document.addEventListener('wl-breezechange', function () { render(Woodland.seasons.state()); });
+  render(Woodland.seasons.state());
+});
+</script>
+</div>
+</body>
+</html>
