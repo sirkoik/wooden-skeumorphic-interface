@@ -6,6 +6,9 @@ Writes seamlessly tiling wood textures and the blurred forest backdrop:
 
 Outputs (in the folder you pass):
     wood/walnut-h.jpg  wood/walnut-v.jpg  wood/maple.jpg  wood/oak-dark.jpg  forest.jpg
+    seasons/forest-spring.jpg  seasons/forest-fall.jpg  seasons/forest-winter.jpg
+    weather/droplets.png  weather/droplets-sparse.png  (water beads on wood, 2x, tile both ways)
+    weather/snow-drift.png  (snow lying along a top edge, 2x, tiles across)
 
 Every noise field is periodic in x and y, so each wood texture repeats without a seam.
 Needs numpy and Pillow (see tools/requirements.txt).
@@ -76,11 +79,60 @@ def wood(w, h, seed, light, dark, rings, warp, pores, fiber_str=0.22, figure=1.0
     return Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), "RGB")
 
 
-def forest(w, h, seed):
+def summer_light(r, alpha):
+    hue = r.random()
+    if hue < 0.55:
+        return (70 + int(r.random() * 40), 110 + int(r.random() * 50), 50, alpha)
+    if hue < 0.85:
+        return (150, 170 + int(r.random() * 40), 80, alpha)
+    return (235, 214, 140, alpha + 30)
+
+
+def spring_light(r, alpha):
+    hue = r.random()
+    if hue < 0.42:
+        return (96 + int(r.random() * 40), 150 + int(r.random() * 50), 64, alpha)
+    if hue < 0.6:
+        return (180, 214 + int(r.random() * 30), 118, alpha)
+    if hue < 0.86:
+        return (240, 160 + int(r.random() * 40), 192, alpha + 25)
+    return (252, 244, 236, alpha + 35)
+
+
+def fall_light(r, alpha):
+    hue = r.random()
+    if hue < 0.4:
+        return (205 + int(r.random() * 40), 104 + int(r.random() * 50), 36, alpha)
+    if hue < 0.62:
+        return (172 + int(r.random() * 40), 52 + int(r.random() * 30), 28, alpha)
+    if hue < 0.85:
+        return (128, 112 + int(r.random() * 30), 52, alpha)
+    return (250, 206, 120, alpha + 30)
+
+
+def winter_light(r, alpha):
+    hue = r.random()
+    if hue < 0.45:
+        return (120 + int(r.random() * 30), 140 + int(r.random() * 30), 168 + int(r.random() * 30), alpha)
+    if hue < 0.75:
+        return (40, 64 + int(r.random() * 20), 62, alpha + 20)  # dark spruce
+    return (236, 242, 250, alpha + 40)
+
+
+SEASON_SKY = {  # (top colour, bottom colour, canopy light)
+    "summer": ((22, 38, 24), (10, 18, 12), summer_light),
+    "spring": ((30, 48, 28), (12, 22, 13), spring_light),
+    "fall": ((46, 30, 16), (18, 11, 7), fall_light),
+    "winter": ((40, 50, 64), (14, 18, 26), winter_light),
+}
+
+
+def forest(w, h, seed, season="summer"):
     r = np.random.default_rng(seed)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     base = np.zeros((h, w, 3), np.float32)
-    top, bot = np.array([22, 38, 24]), np.array([10, 18, 12])
+    top, bot, light = SEASON_SKY[season]
+    top, bot = np.array(top), np.array(bot)
     base[:] = lerp(top, bot, y / h)
     img = Image.fromarray(base.astype(np.uint8), "RGB")
     # layered blurred canopy light
@@ -92,13 +144,7 @@ def forest(w, h, seed):
         for _ in range(count):
             cx, cy = r.random() * w, (r.random() ** 1.6) * h * 0.85
             rad = rmin + r.random() * (rmax - rmin)
-            hue = r.random()
-            if hue < 0.55:
-                c = (70 + int(r.random() * 40), 110 + int(r.random() * 50), 50, alpha)
-            elif hue < 0.85:
-                c = (150, 170 + int(r.random() * 40), 80, alpha)
-            else:
-                c = (235, 214, 140, alpha + 30)
+            c = light(r, alpha)
             d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=c)
         lay = lay.filter(ImageFilter.GaussianBlur(blur))
         img = Image.alpha_composite(img.convert("RGBA"), lay).convert("RGB")
@@ -112,6 +158,91 @@ def forest(w, h, seed):
     a += (r.random((h, w, 1)) - 0.5) * 7  # film grain
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
 
+
+def _over(dst, rgb, a):
+    """Paints colour rgb with alpha a (h*w) over an RGBA float image, in place."""
+    a = np.clip(a, 0, 1)[..., None]
+    da = dst[..., 3:4]
+    oa = a + da * (1 - a)
+    dst[..., :3] = np.where(oa > 0, (np.array(rgb, np.float32) * a + dst[..., :3] * da * (1 - a)) / np.maximum(oa, 1e-6), 0)
+    dst[..., 3:4] = oa
+
+
+DENSE = ((15, 6), (11, 14), (7.5, 34), (4.5, 70), (2.4, 160))
+SPARSE = ((15, 3), (11, 6), (7.5, 11), (4.5, 18), (2.4, 34))  # for panels that carry text
+
+
+def droplets(size=512, seed=17, beads_by_size=DENSE):
+    """Water beads on wood, seen from the front: each darkens the wood under it, casts a soft shadow
+    below, gathers light in its lower half and carries a bright highlight up and to the left."""
+    r = np.random.default_rng(seed)
+    img = np.zeros((size, size, 4), np.float32)
+    beads = []
+    for radius, count in beads_by_size:
+        for _ in range(count * 6):
+            if sum(1 for b in beads if b[2] == radius) >= count:
+                break
+            rr = radius * (0.75 + r.random() * 0.5)
+            cx, cy = r.random() * size, r.random() * size
+            ok = True
+            for bx, by, _, br in beads:
+                dx = min(abs(cx - bx), size - abs(cx - bx))
+                dy = min(abs(cy - by), size - abs(cy - by))
+                if dx * dx + dy * dy < (rr + br + 3) ** 2:
+                    ok = False
+                    break
+            if ok:
+                beads.append((cx, cy, radius, rr))
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    for cx, cy, _, rr in beads:
+        stretch = 1.0 + r.random() * 0.25  # beads slump a little on an upright surface
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                x0, y0 = cx + ox, cy + oy
+                if x0 + rr * 2 < 0 or x0 - rr * 2 > size or y0 + rr * 2 < 0 or y0 - rr * 2 > size:
+                    continue
+                dx, dy = (xx - x0) / rr, (yy - y0) / (rr * stretch)
+                d = np.sqrt(dx * dx + dy * dy)
+                sd = np.sqrt((dx - 0.12) ** 2 + (dy - 0.32) ** 2)
+                _over(img, (30, 14, 4), np.clip(1.15 - sd, 0, 1) ** 1.5 * 0.42 * (d > 0.9))
+                inside = np.clip((1.0 - d) * rr * 0.9, 0, 1)
+                _over(img, (52, 24, 6), inside * 0.26)
+                rim = np.clip(1 - np.abs(d - 0.93) / 0.09, 0, 1) * np.clip(0.4 + dy, 0, 1)
+                _over(img, (36, 16, 4), rim * 0.5 * inside.clip(0.4, 1))
+                glow = np.clip(1 - np.abs(d - 0.68) / 0.24, 0, 1) * np.clip(dy * 1.4, 0, 1) * inside
+                _over(img, (255, 236, 196), glow * 0.42)
+                hd = np.sqrt(((dx + 0.34) / 0.3) ** 2 + ((dy + 0.4) / 0.22) ** 2)
+                _over(img, (255, 255, 250), np.clip(1.2 - hd, 0, 1) ** 1.2 * 0.95)
+                sp = np.sqrt(((dx - 0.32) / 0.12) ** 2 + ((dy - 0.5) / 0.08) ** 2)
+                _over(img, (255, 248, 230), np.clip(1 - sp, 0, 1) * 0.5)
+    out = np.dstack([img[..., :3], img[..., 3:4] * 255])
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+
+
+def snow_drift(w=480, h=64, seed=29):
+    """Snow along a top edge, 2x. Its lower 14px hangs over the front of the edge; it tiles across."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    lump = (pnoise(w, 1, 6, 1, seed)[0] * 0.55 + pnoise(w, 1, 15, 1, seed + 1)[0] * 0.3
+            + pnoise(w, 1, 40, 1, seed + 2)[0] * 0.15)
+    top = 4 + (1 - lump) * 30  # where the snow's upper edge sits in each column
+    lip = h - 14 + (pnoise(w, 1, 24, 1, seed + 3)[0] - 0.5) * 8  # how far it hangs over the front
+    body = np.clip((y - top[None, :]) * 0.9, 0, 1) * np.clip((lip[None, :] - y) * 0.8 + 1, 0, 1)
+    depth = np.clip((y - top[None, :]) / 30, 0, 1)
+    slope = np.gradient(top)[None, :]
+    col = np.zeros((h, w, 3), np.float32)
+    white, shade, front = np.array([255, 255, 255.]), np.array([206, 220, 236.]), np.array([174, 192, 214.])
+    col[:] = white * (1 - depth[..., None] * 0.5) + shade * depth[..., None] * 0.5
+    lit = np.clip(-slope * 0.35, -0.25, 0.25)  # faces that turn up and to the left catch the light
+    col += lit[..., None] * 60 * (1 - depth[..., None])
+    rim = np.clip(1 - (y - top[None, :]) / 3, 0, 1) * body  # a bright crust along the top
+    col = col * (1 - rim[..., None] * 0.5) + 255 * rim[..., None] * 0.5
+    face = np.clip((y - (h - 20)) / 7, 0, 1)
+    col = col * (1 - face[..., None] * 0.6) + front * face[..., None] * 0.6
+    rnd = np.random.default_rng(seed + 9)
+    glint = (rnd.random((h, w)) > 0.996) * (depth < 0.5)
+    col = np.where(glint[..., None], 255, col)
+    alpha = body * 255
+    return Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha]).astype(np.uint8), "RGBA")
 
 
 if __name__ == "__main__":
@@ -128,4 +259,11 @@ if __name__ == "__main__":
                pores=0.008, fiber_str=0.3)
     oak.save(os.path.join(out, "wood", "oak-dark.jpg"), quality=84)
     forest(1400, 900, 5).save(os.path.join(out, "forest.jpg"), quality=84)
+    os.makedirs(os.path.join(out, "seasons"), exist_ok=True)
+    for season in ("spring", "fall", "winter"):
+        forest(1400, 900, 5, season).save(os.path.join(out, "seasons", "forest-%s.jpg" % season), quality=84)
+    os.makedirs(os.path.join(out, "weather"), exist_ok=True)
+    droplets().save(os.path.join(out, "weather", "droplets.png"), optimize=True)
+    droplets(seed=23, beads_by_size=SPARSE).save(os.path.join(out, "weather", "droplets-sparse.png"), optimize=True)
+    snow_drift().save(os.path.join(out, "weather", "snow-drift.png"), optimize=True)
     print("wrote textures to", out)

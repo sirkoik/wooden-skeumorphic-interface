@@ -83,6 +83,8 @@
     }
   }
 
+  var wind = 1;
+
   var breeze = Woodland.breeze = {
     getPreference: readPref,
     setPreference: function (value) {
@@ -103,6 +105,22 @@
       memoryGusts = !!on;
       try { window.localStorage.setItem(GUST_KEY, on ? 'on' : 'off'); } catch (e) { /* private mode: keep it for this page */ }
       breezeChanged();
+    },
+    // How windy it is: 1 is a still day (the default), up to 3 for a gale; js/woodland-seasons.js
+    // sets it from the weather. Above 1, gusts come more often and blow harder, and between
+    // them the leaves keep fluttering.
+    setWind: function (value) {
+      var w = Math.max(0.5, Math.min(3, Number(value) || 1));
+      if (w === wind) return;
+      var rising = w > wind;
+      wind = w;
+      if (started) {
+        scheduleGust(rising);
+        flutter();
+      }
+    },
+    getWind: function () {
+      return wind;
     },
     // Sends one gust across the leaves in view, like the ones that come now and then.
     // Does nothing, and returns false, while the breeze or gusts are off.
@@ -167,6 +185,11 @@
     }), { duration: 1300 + leaf.L * 18, delay: delay, composite: 'add' });
   }
 
+  // A season can hide leaves (bare vines in winter, blossoms outside spring); those keep still.
+  function shown(el) {
+    return el.getClientRects().length > 0;
+  }
+
   // Leaves turn away from a push: the cross product of leaf and push says which way.
   // strength runs from 0 to 1; a quick brush close by is 1.
   function push(leaf, nx, ny, strength, delay) {
@@ -192,7 +215,7 @@
         var lx = r.left + (lv.flip ? lv.w - leaf.x : leaf.x) * sx;
         var ly = r.top + leaf.y * sy;
         var d = zone ? 0 : Math.hypot(px - lx, py - ly);
-        if (d > radius || now - leaf.t < (zone ? 560 : 380)) return;
+        if (d > radius || now - leaf.t < (zone ? 560 : 380) || !shown(leaf.el)) return;
         leaf.t = now;
         var near = zone ? 0.5 + Math.random() * 0.5 : 1 - (d / radius) * 0.65;
         var power = Math.min(1, 0.3 + speed * 0.55);
@@ -205,9 +228,10 @@
   // and reaches each leaf in turn. It is gentler than a brush, and not every leaf catches it.
   function stir() {
     if (!breeze.isOn() || !readGusts()) return false;
-    var fromLeft = Math.random() < 0.7;
-    var travel = 0.7 + Math.random() * 0.4;     // how fast the wave crosses, in px per ms
-    var strength = 0.35 + Math.random() * 0.3;  // a quick brush is 1
+    var harder = wind > 1 ? 1 + (wind - 1) * 0.55 : wind;
+    var fromLeft = Math.random() < (wind > 1.2 ? 0.88 : 0.7);
+    var travel = (0.7 + Math.random() * 0.4) * Math.max(1, 1 + (wind - 1) * 0.5); // px per ms
+    var strength = Math.min(1.15, (0.35 + Math.random() * 0.3) * harder); // a quick brush is 1
     var lift = (Math.random() - 0.5) * 0.5;     // blowing a little up or down
     var len = Math.hypot(1, lift);
     var vw = window.innerWidth, vh = window.innerHeight, now = performance.now();
@@ -218,7 +242,7 @@
       var sx = r.width / lv.w;
       var nx = ((fromLeft ? 1 : -1) * (lv.flip ? -1 : 1)) / len, ny = lift / len;
       lv.list.forEach(function (leaf) {
-        if (now - leaf.t < 380 || Math.random() < 0.15) return;
+        if (now - leaf.t < 380 || Math.random() < 0.15 || !shown(leaf.el)) return;
         leaf.t = now;
         var lx = r.left + (lv.flip ? lv.w - leaf.x : leaf.x) * sx;
         var reach = Math.max(0, fromLeft ? lx : vw - lx);
@@ -228,18 +252,53 @@
     return true;
   }
 
-  // The first gust comes a few seconds after the page opens, then one every 10 to 24 seconds.
-  // None blow while the page is hidden, or on a page marked data-wl-gusts="off" (on <html> or <body>).
+  // On a still day the first gust comes a few seconds after the page opens, then one every 10 to
+  // 24 seconds; wind shortens the wait. None blow while the page is hidden, or on a page marked
+  // data-wl-gusts="off" (on <html> or <body>).
+  function gustsWelcome() {
+    var off = document.documentElement.getAttribute('data-wl-gusts') === 'off' ||
+      (document.body && document.body.getAttribute('data-wl-gusts') === 'off');
+    return !off && document.visibilityState !== 'hidden';
+  }
   var gustTimer = null;
   function scheduleGust(first) {
     clearTimeout(gustTimer);
-    var wait = first ? 4000 + Math.random() * 5000 : 10000 + Math.random() * 14000;
+    var wait = (first ? 4000 + Math.random() * 5000 : 10000 + Math.random() * 14000) / (wind * wind);
     gustTimer = setTimeout(function () {
-      var off = document.documentElement.getAttribute('data-wl-gusts') === 'off' ||
-        (document.body && document.body.getAttribute('data-wl-gusts') === 'off');
-      if (!off && document.visibilityState !== 'hidden') stir();
+      if (gustsWelcome()) stir();
       scheduleGust(false);
     }, wait);
+  }
+
+  // In wind and storms a few leaves flutter between the gusts.
+  var flutterTimer = null;
+  function flutter() {
+    clearTimeout(flutterTimer);
+    if (wind <= 1.2) return;
+    flutterTimer = setTimeout(function () {
+      if (breeze.isOn() && readGusts() && gustsWelcome()) rustle(Math.round((wind - 1) * 2.5));
+      flutter();
+    }, 220 + Math.random() * 260);
+  }
+  function rustle(count) {
+    var vw = window.innerWidth, vh = window.innerHeight, now = performance.now(), loose = [];
+    each(document, '.wl-foliage', function (svg) {
+      var r = svg.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+      var lv = leavesOf(svg);
+      lv.list.forEach(function (leaf) {
+        if (now - leaf.t >= 380) loose.push({ leaf: leaf, flip: lv.flip });
+      });
+    });
+    while (count > 0 && loose.length) {
+      var pick = loose.splice(Math.floor(Math.random() * loose.length), 1)[0];
+      if (!shown(pick.leaf.el)) continue;
+      count--;
+      pick.leaf.t = now;
+      var lift = (Math.random() - 0.5) * 0.6;
+      push(pick.leaf, (pick.flip ? -1 : 1) / Math.hypot(1, lift), lift / Math.hypot(1, lift),
+        (0.12 + Math.random() * 0.16) * (1 + (wind - 1) * 0.4), Math.random() * 120);
+    }
   }
 
   var lastPointer = null;
@@ -658,6 +717,7 @@
     window.addEventListener('resize', function () { each(document, '.wl-folder-tabs', alignFolderTab); });
     Woodland.init(document);
     scheduleGust(true);
+    flutter();
     // Webfonts change tab widths a little, so line the folder grain up again once they arrive.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { each(document, '.wl-folder-tabs', alignFolderTab); });
   }
