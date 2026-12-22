@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs · Woodland UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="../css/woodland.css">
+<script src="../js/woodland-foliage.js" defer></script>
+<script src="../js/woodland.js" defer></script>
+</head>
+<body class="wl-page wl-oak">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<a href="dialog.html">Dialog</a>
+<a href="buttons.html">Buttons &amp; text</a>
+<a href="menus.html">Menus</a>
+<a href="tabs.html" aria-current="page">Tabs</a>
+<a href="form.html">Form</a>
+<a href="form-states.html">Form states</a>
+<a href="cards.html">Cards</a>
+<a href="alerts.html">Alerts</a>
+<a href="breeze.html">Breeze</a>
+</nav>
+<div class="wl-demo-area">
+<main class="wl-stage" style="min-height: 940px">
+<h1 class="wl-page-title">Tabs</h1>
+<p class="wl-page-lede">Folder tabs for sections, a sliding block for views, and burned-in tabs inside a card.</p>
+
+<div class="wl-folder" style="margin-top: 34px">
+<div class="wl-foliage-spot" data-wl-foliage="sprig" style="position: absolute; z-index: 0; left: 816px; top: -156px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55))"></div>
+<div class="wl-folder-tabs" role="tablist" aria-label="Cabin sections">
+<button type="button" class="wl-folder-tab" role="tab" id="ft-cabin" aria-controls="ft-cabin-panel" aria-selected="true" tabindex="0">Cabin</button>
+<button type="button" class="wl-folder-tab" role="tab" id="ft-trails" aria-controls="ft-trails-panel" aria-selected="false" tabindex="-1">Trails</button>
+<button type="button" class="wl-folder-tab" role="tab" id="ft-supplies" aria-controls="ft-supplies-panel" aria-selected="false" tabindex="-1">Supplies</button>
+<button type="button" class="wl-folder-tab" role="tab" id="ft-journal" aria-controls="ft-journal-panel" aria-selected="false" tabindex="-1">Journal</button>
+</div>
+<div class="wl-folder-panel wl-engrave" role="tabpanel" id="ft-cabin-panel" aria-labelledby="ft-cabin" tabindex="0">
+<h2 class="wl-heading" style="font-size: 26px; line-height: 32px">Pine Hollow cabin</h2>
+<p style="margin: 10px 0 0; max-width: 680px; font-size: 19px; line-height: 28px">A two-room cabin at the end of the old logging road, with a woodstove, a rain barrel and a porch that faces the creek.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 44px; margin-top: 22px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="wl-eyebrow">Sleeps</span><span class="wl-heading" style="font-size: 19px; line-height: 24px">Four</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="wl-eyebrow">Heat</span><span class="wl-heading" style="font-size: 19px; line-height: 24px">Woodstove</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="wl-eyebrow">Water</span><span class="wl-heading" style="font-size: 19px; line-height: 24px">Rain barrel and creek</span></div>
+</div>
+</div>
+<div class="wl-folder-panel wl-engrave" role="tabpanel" id="ft-trails-panel" aria-labelledby="ft-trails" tabindex="0" hidden>
+<h2 class="wl-heading" style="font-size: 26px; line-height: 32px">Nearby trails</h2>
+<ul style="margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 19px; line-height: 28px">
+<li style="padding: 6px 0"><strong class="wl-heading" style="font-weight: 600">Creek loop</strong> · easy, follows the water the whole way</li>
+<li style="padding: 6px 0; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><strong class="wl-heading" style="font-weight: 600">Ridge path</strong> · steep, with the best view at sunset</li>
+<li style="padding: 6px 0; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><strong class="wl-heading" style="font-weight: 600">Old mill trail</strong> · moderate, muddy in spring</li>
+</ul>
+</div>
+<div class="wl-folder-panel wl-engrave" role="tabpanel" id="ft-supplies-panel" aria-labelledby="ft-supplies" tabindex="0" hidden>
+<h2 class="wl-heading" style="font-size: 26px; line-height: 32px">Supplies to bring</h2>
+<ul style="margin: 14px 0 0; padding: 0 0 0 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 8px; max-width: 640px; font-size: 19px; line-height: 28px">
+<li>Lamp oil and wicks</li>
+<li>Matches in a tin</li>
+<li>Two days of food</li>
+<li>Warm socks</li>
+<li>Rope for the woodpile</li>
+<li>A good book</li>
+</ul>
+</div>
+<div class="wl-folder-panel wl-engrave" role="tabpanel" id="ft-journal-panel" aria-labelledby="ft-journal" tabindex="0" hidden>
+<h2 class="wl-heading" style="font-size: 26px; line-height: 32px">First snow</h2>
+<p class="wl-meta" style="margin: 4px 0 0; font-size: 16px; line-height: 24px">Sunday, December 20</p>
+<p style="margin: 12px 0 0; max-width: 680px; font-size: 19px; line-height: 28px">Woke to an inch of snow on the porch rail. Fox tracks ran from the woodpile down to the creek and back again. Kept the stove going all day.</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 42px">
+<section aria-labelledby="seg-h" class="wl-board wl-maple wl-engrave" style="padding: 30px 40px 34px">
+<span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--br" aria-hidden="true"></span>
+<h2 id="seg-h" class="wl-heading" style="font-size: 25px; line-height: 30px">Segmented</h2>
+<p class="wl-meta" style="margin: 4px 0 0; font-size: 17px; line-height: 24px">A maple block slides along a walnut track.</p>
+<div class="wl-segmented wl-walnut" role="tablist" aria-label="Date range" style="--wl-tab-index: 1; margin-top: 20px">
+<div class="wl-segment-slide" aria-hidden="true"></div>
+<button type="button" class="wl-segment" role="tab" id="seg-day" aria-controls="seg-day-panel" aria-selected="false" tabindex="-1">Day</button>
+<button type="button" class="wl-segment" role="tab" id="seg-week" aria-controls="seg-week-panel" aria-selected="true" tabindex="0">Week</button>
+<button type="button" class="wl-segment" role="tab" id="seg-month" aria-controls="seg-month-panel" aria-selected="false" tabindex="-1">Month</button>
+</div>
+<div role="tabpanel" id="seg-day-panel" aria-labelledby="seg-day" tabindex="0" hidden style="margin-top: 22px; display: flex; flex-direction: column; gap: 4px">
+<div class="wl-heading" style="font-size: 24px; line-height: 30px">Tuesday, December 22</div>
+<div style="font-size: 17px; line-height: 24px">Showing notes written today.</div>
+</div>
+<div role="tabpanel" id="seg-week-panel" aria-labelledby="seg-week" tabindex="0" style="margin-top: 22px; display: flex; flex-direction: column; gap: 4px">
+<div class="wl-heading" style="font-size: 24px; line-height: 30px">December 21 – 27</div>
+<div style="font-size: 17px; line-height: 24px">Showing notes written this week.</div>
+</div>
+<div role="tabpanel" id="seg-month-panel" aria-labelledby="seg-month" tabindex="0" hidden style="margin-top: 22px; display: flex; flex-direction: column; gap: 4px">
+<div class="wl-heading" style="font-size: 24px; line-height: 30px">December 2026</div>
+<div style="font-size: 17px; line-height: 24px">Showing notes written this month.</div>
+</div>
+</section>
+
+<section aria-labelledby="qt-h" class="wl-board wl-maple wl-engrave" style="padding: 30px 40px 34px">
+<span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--br" aria-hidden="true"></span>
+<h2 id="qt-h" class="wl-heading" style="font-size: 25px; line-height: 30px">Quiet</h2>
+<p class="wl-meta" style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Burned-in tabs for inside a card.</p>
+<div class="wl-quiet-tabs" role="tablist" aria-label="Note details" style="margin-top: 14px">
+<button type="button" class="wl-quiet-tab" role="tab" id="qt-notes" aria-controls="qt-notes-panel" aria-selected="true" tabindex="0">Notes</button>
+<button type="button" class="wl-quiet-tab" role="tab" id="qt-photos" aria-controls="qt-photos-panel" aria-selected="false" tabindex="-1">Photos</button>
+<button type="button" class="wl-quiet-tab" role="tab" id="qt-map" aria-controls="qt-map-panel" aria-selected="false" tabindex="-1">Map</button>
+</div>
+<div role="tabpanel" id="qt-notes-panel" aria-labelledby="qt-notes" tabindex="0" style="margin-top: 18px; font-size: 18px; line-height: 27px"><p style="margin: 0">Repaint the blazes past the second creek crossing, and clear the fallen birch on the ridge path.</p></div>
+<div role="tabpanel" id="qt-photos-panel" aria-labelledby="qt-photos" tabindex="0" hidden style="margin-top: 18px; font-size: 18px; line-height: 27px"><p style="margin: 0">No photos yet. Pictures you take on the trail will be kept here.</p></div>
+<div role="tabpanel" id="qt-map-panel" aria-labelledby="qt-map" tabindex="0" hidden style="margin-top: 18px; font-size: 18px; line-height: 27px"><p style="margin: 0">The cabin sits where the old logging road meets the creek, a mile past the iron gate.</p></div>
+</section>
+</div>
+</main>
+</div>
+</body>
+</html>

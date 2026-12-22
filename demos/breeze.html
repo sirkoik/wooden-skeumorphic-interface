@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breeze · Woodland UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="../css/woodland.css">
+<script src="../js/woodland-foliage.js" defer></script>
+<script src="../js/woodland.js" defer></script>
+</head>
+<body class="wl-page wl-forest">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<a href="dialog.html">Dialog</a>
+<a href="buttons.html">Buttons &amp; text</a>
+<a href="menus.html">Menus</a>
+<a href="tabs.html">Tabs</a>
+<a href="form.html">Form</a>
+<a href="form-states.html">Form states</a>
+<a href="cards.html">Cards</a>
+<a href="alerts.html">Alerts</a>
+<a href="breeze.html" aria-current="page">Breeze</a>
+</nav>
+<div class="wl-demo-area">
+<main class="wl-stage" style="height: 800px; padding: 0">
+<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 600px; top: -20px"></div>
+<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-zone="journal" style="position: absolute; z-index: 0; left: 860px; top: 70px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55))"></div>
+
+<div style="position: absolute; left: 64px; top: 56px; width: 700px">
+<h1 class="wl-page-title">Leaves in the breeze</h1>
+<p class="wl-page-lede">Leaves rustle when the pointer brushes past them or a panel scrolls. They hold still when the device asks for less motion, unless the person turns the breeze back on.</p>
+</div>
+
+<section aria-labelledby="motion-h" class="wl-frame wl-frame--thin" style="position: absolute; z-index: 1; left: 64px; top: 230px; width: 470px">
+<div class="wl-frame-bevel" aria-hidden="true" style="background: none"></div>
+<div class="wl-maple wl-engrave" style="padding: 24px 26px 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,0.6), inset 0 2px 6px rgba(40,20,5,0.35)">
+<h2 id="motion-h" class="wl-heading" style="font-size: 26px; line-height: 32px">Motion</h2>
+<p style="margin: 6px 0 0; font-size: 17px; line-height: 24px; color: var(--wl-ink-soft)">Choose whether the leaves move.</p>
+<fieldset class="wl-fieldset" style="margin-top: 18px">
+<legend class="wl-legend" style="margin-bottom: 8px">Leaves in the breeze</legend>
+<label for="bz-device" style="display: flex; align-items: flex-start; gap: 14px; padding: 12px 4px; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5); cursor: pointer">
+<input type="radio" class="wl-radio" id="bz-device" name="breeze" value="device" checked style="margin-top: 1px">
+<span style="display: block; min-width: 0">
+<span class="wl-heading" style="display: block; font-size: 18px; line-height: 24px">Follow my device</span>
+<span style="display: block; font-size: 16px; line-height: 22px; color: var(--wl-ink-soft)">Moves unless your device asks for less motion.</span>
+</span>
+</label>
+<label for="bz-always" style="display: flex; align-items: flex-start; gap: 14px; padding: 12px 4px; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5); cursor: pointer">
+<input type="radio" class="wl-radio" id="bz-always" name="breeze" value="always" style="margin-top: 1px">
+<span style="display: block; min-width: 0">
+<span class="wl-heading" style="display: block; font-size: 18px; line-height: 24px">Always</span>
+<span style="display: block; font-size: 16px; line-height: 22px; color: var(--wl-ink-soft)">Moves even when your device asks for less motion.</span>
+</span>
+</label>
+<label for="bz-never" style="display: flex; align-items: flex-start; gap: 14px; padding: 12px 4px; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5); cursor: pointer">
+<input type="radio" class="wl-radio" id="bz-never" name="breeze" value="never" style="margin-top: 1px">
+<span style="display: block; min-width: 0">
+<span class="wl-heading" style="display: block; font-size: 18px; line-height: 24px">Never</span>
+<span style="display: block; font-size: 16px; line-height: 22px; color: var(--wl-ink-soft)">The leaves stay still.</span>
+</span>
+</label>
+</fieldset>
+<div role="status" style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 9px; background: rgba(90,50,18,0.12); box-shadow: inset 0 2px 5px rgba(50,25,6,0.45), inset 0 0 0 1px rgba(90,50,18,0.4), 0 1px 0 rgba(255,240,215,0.7)">
+<span id="bz-disc" class="wl-resin wl-resin--sm wl-resin--ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff6e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"></path></svg></span>
+<span id="bz-status" style="flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--wl-bark)">The breeze is on. Brush past a leaf, or scroll the journal.</span>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="journal-h" class="wl-frame wl-frame--thin" style="position: absolute; z-index: 1; left: 590px; top: 230px; width: 546px">
+<div class="wl-frame-bevel" aria-hidden="true" style="background: none"></div>
+<div class="wl-titlebar wl-walnut"><span class="wl-cookie" aria-hidden="true"></span><h2 id="journal-h" style="margin: 0; font: inherit; line-height: 20px">Trail journal</h2></div>
+<div class="wl-window-body wl-maple wl-engrave wl-scroll" data-wl-zone="journal" tabindex="0" role="region" aria-label="Journal entries" style="height: 410px; box-sizing: border-box; padding: 0 18px 8px 22px">
+<ol style="list-style: none; margin: 0; padding: 0">
+<li style="padding: 16px 0"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 21</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Longest night</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Lit the lamps at four. Owls in the hemlocks until well past midnight.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 19</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Creek loop, after the frost</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Ice lace along the banks. A heron stood in the one open pool.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 17</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Firewood day</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Split and stacked half a cord of oak. The kindling box is full again.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 14</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Ridge path</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Wind on the top, quiet in the pines. Clear enough to see the far lake.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 12</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Old mill trail</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Muddy past the bridge. Found the old millstone half under the ferns.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 9</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">First snow</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">A dusting by morning, gone by noon. Fox tracks across the porch.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 6</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Mending the shutters</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">New hinges on the east side. The north shutter still sticks.</p></li>
+<li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 3</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Opening the cabin</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Aired the quilts and swept out a whole summer of leaves.</p></li>
+</ol>
+</div>
+</section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var breeze = Woodland.breeze;
+  var radios = document.querySelectorAll('input[name="breeze"]');
+  var disc = document.getElementById('bz-disc');
+  var status = document.getElementById('bz-status');
+  var TONE = {
+    ok: ['M6.5 12.5l3.5 3.5 7.5-8', '#fff6e4'],
+    warn: ['M12 6.5v7 M12 17.5h.01', '#3a200d'],
+    info: ['M12 10.5v6.5 M12 7h.01', '#fff6e4']
+  };
+  function refresh() {
+    var pref = breeze.getPreference(), on = breeze.isOn(), less = breeze.deviceAsksForLessMotion();
+    Array.prototype.forEach.call(radios, function (r) { r.checked = r.value === pref; });
+    var tone = 'ok', text = 'The breeze is on. Brush past a leaf, or scroll the journal.';
+    if (on && less) text = 'The breeze is on, even though your device asks for less motion.';
+    if (!on && pref === 'never') { tone = 'info'; text = 'The breeze is off. The leaves stay still.'; }
+    if (!on && pref !== 'never') { tone = 'warn'; text = 'Your device asks for less motion, so the leaves are still. Choose Always to let them move.'; }
+    disc.className = 'wl-resin wl-resin--sm wl-resin--' + tone;
+    disc.querySelector('svg').setAttribute('stroke', TONE[tone][1]);
+    disc.querySelector('path').setAttribute('d', TONE[tone][0]);
+    status.textContent = text;
+  }
+  Array.prototype.forEach.call(radios, function (r) {
+    r.addEventListener('change', function () { breeze.setPreference(r.value); });
+  });
+  document.addEventListener('wl-breezechange', refresh);
+  refresh();
+});
+</script>
+</div>
+</body>
+</html>

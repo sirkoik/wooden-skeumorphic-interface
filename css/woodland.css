@@ -1,0 +1,317 @@
+/*
+ * Woodland UI: a skeuomorphic wooden interface kit.
+ * Walnut, maple and dark oak surfaces, carved text, wooden controls and swaying leaves.
+ *
+ * Fonts: Fraunces 600/700 (titles, buttons) and Alegreya 400/700/italic (body), from Google Fonts.
+ * Every class starts with "wl-". State classes are "is-…" (is-on, is-open, is-error and the
+ * showcase-only is-hover, is-pressed, is-focus).
+ */
+
+/* ---------- Tokens ---------- */
+:root {
+  --wl-bark: #3a200d;        /* titles on light wood */
+  --wl-ink: #42260f;         /* body text on light wood */
+  --wl-ink-soft: #5a3418;    /* secondary text on light wood */
+  --wl-cream: #f8e8c8;       /* text on walnut */
+  --wl-cream-soft: #f3e2c3;  /* headings on dark wood */
+  --wl-cream-dim: #e6d1ad;   /* body on dark wood */
+  --wl-focus: #2f5d1e;       /* focus ring on light wood */
+  --wl-focus-light: #b5dc7d; /* focus ring on dark wood */
+  --wl-error: #7a220c;
+  --wl-felt: #3d6b2a;
+  --wl-info: #4f86a8;
+  --wl-ok: #5c8f35;
+  --wl-warn: #d99a2b;
+  --wl-err: #a8401f;
+  --wl-font-display: 'Fraunces', Georgia, serif;
+  --wl-font-body: 'Alegreya', Georgia, serif;
+}
+
+/* ---------- Page ---------- */
+.wl-page { margin: 0; min-height: 100vh; font-family: var(--wl-font-body); color: var(--wl-ink); }
+:where(.wl-page a) { color: inherit; }
+.wl-stage { position: relative; box-sizing: border-box; width: 1200px; margin: 0 auto; padding: 58px 64px 72px; }
+/* Leaves may hang past a 1200px stage; clip them at the window's edge instead of the stage's. */
+.wl-demo-area { min-width: 1200px; overflow-x: clip; }
+.wl-on-dark { --wl-focus: var(--wl-focus-light); }
+[hidden]:is([class*="wl-"], [role="tabpanel"]) { display: none !important; }
+.wl-visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- Surfaces ---------- */
+.wl-forest { background: radial-gradient(ellipse at 50% 45%, rgba(4,9,4,.1) 30%, rgba(4,9,4,.6) 100%), #0f1a10 url(../assets/forest.jpg) center / cover no-repeat; background-attachment: fixed; }
+.wl-oak { background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 196px, rgba(0,0,0,.55) 196px 198px, rgba(255,210,160,.09) 198px 199px, rgba(0,0,0,0) 199px 200px), radial-gradient(ellipse at 50% 35%, rgba(255,200,140,.1), rgba(0,0,0,.45) 95%), #3e2716 url(../assets/wood/oak-dark.jpg) 0 0 / 1400px auto; }
+.wl-maple { background: radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), #dcb682 url(../assets/wood/maple.jpg) 30% 40% / 1000px auto; }
+.wl-walnut { background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 30% / 760px auto; }
+.wl-walnut-v { background: #4a2c18 url(../assets/wood/walnut-v.jpg) 0 0 / auto 760px; }
+.wl-engrave { text-shadow: 0 1px 0 rgba(255,238,205,.6), 0 -1px 0 rgba(70,35,10,.22); }
+
+/* ---------- Type ---------- */
+.wl-heading { margin: 0; font-family: var(--wl-font-display); font-weight: 600; color: var(--wl-bark); }
+.wl-page-title { margin: 0; font-family: var(--wl-font-display); font-weight: 600; font-size: 40px; line-height: 48px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.45); }
+.wl-page-lede { margin: 10px 0 0; max-width: 760px; font-size: 19px; line-height: 28px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.wl-section-title { margin: 0; font-family: var(--wl-font-display); font-weight: 600; font-size: 25px; line-height: 30px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
+.wl-eyebrow { font-weight: 700; font-size: 13px; line-height: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--wl-ink-soft); }
+.wl-meta { font-style: italic; font-size: 15px; line-height: 20px; color: var(--wl-ink-soft); }
+.wl-rule { border: 0; border-top: 1px solid rgba(74,40,14,.35); box-shadow: inset 0 1px 0 rgba(255,238,205,.55); }
+.wl-error-text { margin: 8px 0 0; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; line-height: 20px; color: var(--wl-error); }
+.wl-error-text svg { flex: none; }
+
+/* ---------- Frame: walnut with mitred rails, a bevel and dowels ---------- */
+.wl-frame { --wl-rail: 30px; --wl-frame-radius: 12px; position: relative; isolation: isolate; box-sizing: border-box; padding: var(--wl-rail); border-radius: var(--wl-frame-radius); background: #4a2c18 url(../assets/wood/walnut-h.jpg) 0 0 / 760px auto; box-shadow: 0 34px 70px rgba(0,0,0,.6), 0 12px 24px rgba(0,0,0,.45); }
+.wl-frame--thin { --wl-rail: 16px; --wl-frame-radius: 14px; box-shadow: 0 24px 50px rgba(0,0,0,.55), 0 8px 16px rgba(0,0,0,.4); }
+.wl-frame::before, .wl-frame::after { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; width: var(--wl-rail); background: #4a2c18 url(../assets/wood/walnut-v.jpg) 0 0 / auto 760px; }
+.wl-frame::before { left: 0; border-radius: var(--wl-frame-radius) 0 0 var(--wl-frame-radius); clip-path: polygon(0 0, 100% var(--wl-rail), 100% calc(100% - var(--wl-rail)), 0 100%); }
+.wl-frame::after { right: 0; border-radius: 0 var(--wl-frame-radius) var(--wl-frame-radius) 0; background-position: 40% 60%; clip-path: polygon(100% 0, 100% 100%, 0 calc(100% - var(--wl-rail)), 0 var(--wl-rail)); }
+.wl-frame-bevel { position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,214,160,.14), rgba(0,0,0,0) 30%, rgba(0,0,0,.24)); box-shadow: inset 0 2px 0 rgba(255,214,160,.32), inset 0 -3px 0 rgba(0,0,0,.42), inset 2px 0 0 rgba(255,214,160,.1), inset -2px 0 0 rgba(0,0,0,.25), inset 0 0 0 1px rgba(25,12,4,.75); }
+.wl-frame > :where(:not(.wl-frame-bevel, .wl-dowel)) { position: relative; z-index: 2; }
+.wl-dowel { position: absolute; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #d2a46b 0 1.4px, #a8743f 2px, #cf9f66 2.8px); box-shadow: inset 0 1px 2px rgba(0,0,0,.55), 0 1px 0 rgba(255,220,170,.25); }
+.wl-dowel--tl { left: 9px; top: 9px; } .wl-dowel--tr { right: 9px; top: 9px; }
+.wl-dowel--bl { left: 9px; bottom: 9px; } .wl-dowel--br { right: 9px; bottom: 9px; }
+.wl-frame-panel { border-radius: 4px; box-shadow: inset 0 5px 12px rgba(40,18,4,.55), inset 0 0 0 1px rgba(45,22,6,.6), inset 0 -1px 0 rgba(255,236,200,.35), 0 1px 0 rgba(255,214,160,.25); }
+
+/* Wood-cookie medallion that sits on a frame's top rail */
+.wl-medallion { position: absolute; z-index: 3; width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(from 8deg, #3b2414 0deg 7deg, #5b3a22 7deg 10deg, #2e1b0e 10deg 15deg, #4a2e1a 15deg 19deg); box-shadow: 0 10px 18px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.5); }
+.wl-medallion-face { width: 78px; height: 78px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, rgba(110,55,15,.3) 0 13px, rgba(110,55,15,0) 27px), conic-gradient(from 35deg at 47% 53%, rgba(0,0,0,0) 0deg 62deg, rgba(70,35,10,.5) 62deg 63.2deg, rgba(0,0,0,0) 63.2deg 221deg, rgba(70,35,10,.4) 221deg 222deg, rgba(0,0,0,0) 222deg), repeating-radial-gradient(circle at 47% 53%, #e2bd88 0 2.5px, #d3a46c 3.5px, #b27c45 4.4px, #dcb47d 5.4px 6.2px); box-shadow: inset 0 0 0 2px #ecd2a6, inset 0 0 0 3px rgba(90,50,20,.5), inset 0 0 12px rgba(80,40,10,.45), inset 0 2px 3px rgba(255,245,225,.35); }
+.wl-medallion-face svg { opacity: .88; filter: drop-shadow(0 1px 0 rgba(255,236,200,.55)); }
+.wl-cookie { flex: none; width: 20px; height: 20px; border-radius: 50%; background: repeating-radial-gradient(circle at 46% 54%, #e2bd88 0 1.4px, #c9965c 2px, #a8743f 2.6px, #dcb47d 3.2px 3.8px); box-shadow: 0 0 0 2px #2e1b0e; }
+
+/* Window title bar (walnut strip at the top of a framed window) */
+.wl-titlebar { position: relative; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 6px 6px 0 0; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.75); font-family: var(--wl-font-display); font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,214,160,.2), 0 3px 6px rgba(20,8,2,.45); }
+.wl-window-body { border-radius: 0 0 6px 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,.6), inset 0 -1px 0 rgba(255,236,200,.35); }
+
+/* Native <dialog> that holds a frame: the frame draws everything, so the dialog itself is bare */
+.wl-dialog { width: 640px; max-width: calc(100vw - 32px); padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; }
+.wl-dialog:focus { outline: none; }
+.wl-dialog::backdrop { background: rgba(6,12,6,.38); }
+.wl-dialog .wl-medallion { left: calc(50% - 46px); top: -31px; }
+
+/* A walnut note, e.g. what is left after a dialog closes */
+.wl-note { box-sizing: border-box; padding: 26px 28px 30px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; box-shadow: inset 0 2px 0 rgba(255,214,160,.3), inset 0 -3px 0 rgba(0,0,0,.42), inset 0 0 0 1px rgba(25,12,4,.75), 0 24px 50px rgba(0,0,0,.55); }
+.wl-note p { margin: 0; font-family: var(--wl-font-display); font-weight: 600; font-size: 21px; line-height: 28px; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
+
+/* ---------- Boards and cards ---------- */
+.wl-board { position: relative; box-sizing: border-box; border-radius: 10px; padding: 32px 40px 36px; color: var(--wl-ink); box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 #7d4f2a, 0 8px 0 #4a2c16, 0 20px 36px rgba(0,0,0,.55); }
+.wl-peg { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #c99a62 0 1.4px, #9c6a37 2px, #c6955c 2.8px); box-shadow: inset 0 1px 2px rgba(0,0,0,.55), 0 1px 0 rgba(255,245,225,.5); }
+.wl-peg--tl { left: 12px; top: 12px; } .wl-peg--tr { right: 12px; top: 12px; }
+.wl-peg--bl { left: 12px; bottom: 12px; } .wl-peg--br { right: 12px; bottom: 12px; }
+.wl-card { position: relative; box-sizing: border-box; border-radius: 12px; color: var(--wl-ink); box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 #7d4f2a, 0 8px 0 #4a2c16, 0 20px 36px rgba(0,0,0,.55); }
+.wl-card--dark { --wl-focus: var(--wl-focus-light); color: #ead6b2; text-shadow: 0 -1px 0 rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 6px 0 #26150a, 0 8px 0 #120a04, 0 20px 36px rgba(0,0,0,.6); }
+.wl-card--pick { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px 22px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.wl-card--pick:hover { transform: translateY(-3px); }
+.wl-card--pick:has(input:checked) { transform: translateY(-3px); box-shadow: inset 0 0 0 3px #4a2c18, inset 0 0 0 4px rgba(255,220,170,.4), inset 0 1px 0 rgba(255,250,235,.7), 0 9px 0 #7d4f2a, 0 11px 0 #4a2c16, 0 26px 40px rgba(0,0,0,.6); }
+.wl-card--pick .wl-radio { position: absolute; top: 18px; right: 18px; }
+.wl-tag { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 13px; font: 700 12px/1 var(--wl-font-body); letter-spacing: .1em; text-transform: uppercase; color: #4a2a12; background: rgba(90,50,18,.12); box-shadow: inset 0 1px 2px rgba(60,30,8,.4), 0 1px 0 rgba(255,240,215,.6); }
+.wl-tag--light { color: var(--wl-cream-soft); background: rgba(255,230,190,.1); text-shadow: 0 -1px 0 rgba(0,0,0,.6); box-shadow: inset 0 1px 2px rgba(0,0,0,.5), 0 1px 0 rgba(255,220,170,.18); }
+.wl-dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 0 0 1px rgba(0,0,0,.25); }
+.wl-dot--info { background: var(--wl-info); } .wl-dot--ok { background: var(--wl-ok); }
+.wl-dot--warn { background: var(--wl-warn); } .wl-dot--err { background: var(--wl-err); }
+
+/* ---------- Buttons ---------- */
+.wl-btn { --wl-depth: 5px; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-width: 120px; height: 52px; padding: 0 24px; border: 0; border-radius: 10px; font: 600 17px/1 var(--wl-font-display); letter-spacing: .01em; text-decoration: none; cursor: pointer; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; }
+.wl-btn--sm { --wl-depth: 4px; min-width: 0; height: 44px; padding: 0 18px; border-radius: 9px; font-size: 16px; }
+.wl-btn:hover:not(:disabled), .wl-btn.is-hover { filter: brightness(1.07) saturate(1.05); }
+.wl-btn:active:not(:disabled), .wl-btn.is-pressed, .wl-btn.is-open { transform: translateY(calc(var(--wl-depth) - 1px)); }
+.wl-btn:focus-visible, .wl-btn.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 4px; }
+.wl-btn:disabled { cursor: not-allowed; opacity: .5; filter: saturate(.45); }
+.wl-btn--walnut { color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: linear-gradient(180deg, rgba(255,214,160,.24), rgba(255,214,160,0) 45%, rgba(0,0,0,.25)), #4a2c18 url(../assets/wood/walnut-h.jpg) 30% 45% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,220,170,.45), inset 0 -2px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(20,10,3,.6), 0 var(--wl-depth) 0 #26150a, 0 calc(var(--wl-depth) + 3px) 14px rgba(40,20,5,.5); }
+.wl-btn--walnut:active:not(:disabled), .wl-btn--walnut.is-pressed { box-shadow: inset 0 1px 0 rgba(255,220,170,.3), inset 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,10,3,.6), 0 1px 0 #26150a, 0 2px 4px rgba(40,20,5,.45); }
+.wl-btn--maple { color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); background: linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), #dcb682 url(../assets/wood/maple.jpg) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 var(--wl-depth) 0 #8f5d30, 0 calc(var(--wl-depth) + 3px) 14px rgba(60,30,8,.4); }
+.wl-btn--maple:active:not(:disabled), .wl-btn--maple.is-pressed, .wl-btn--maple.is-open { box-shadow: inset 0 1px 0 rgba(255,252,240,.5), inset 0 2px 6px rgba(110,60,20,.4), inset 0 0 0 1px rgba(110,62,25,.55), 0 1px 0 #8f5d30, 0 2px 4px rgba(60,30,8,.35); }
+.wl-btn--quiet { min-width: 0; padding: 0 18px; color: #4a2a12; background: transparent; text-decoration: underline; text-decoration-color: rgba(74,42,18,.45); text-underline-offset: 5px; text-shadow: 0 1px 0 rgba(255,238,205,.55); }
+.wl-btn--sm.wl-btn--quiet, .wl-btn--sm.wl-btn--quiet-light { padding: 0 12px; }
+.wl-btn--quiet:hover:not(:disabled), .wl-btn--quiet.is-hover { background: rgba(90,50,18,.1); box-shadow: inset 0 1px 3px rgba(70,35,10,.3), 0 1px 0 rgba(255,238,205,.45); }
+.wl-btn--quiet:active:not(:disabled), .wl-btn--quiet.is-pressed { transform: translateY(1px); background: rgba(90,50,18,.16); box-shadow: inset 0 2px 4px rgba(70,35,10,.35); }
+.wl-btn--quiet-light { min-width: 0; padding: 0 18px; color: var(--wl-cream-soft); background: transparent; text-decoration: underline; text-decoration-color: rgba(243,226,195,.5); text-underline-offset: 5px; text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
+.wl-btn--quiet-light:hover:not(:disabled) { background: rgba(255,220,170,.1); }
+.wl-btn--quiet-light:active:not(:disabled) { transform: translateY(1px); }
+.wl-btn--quiet-light:focus-visible { outline-color: var(--wl-focus-light); }
+
+/* Round icon button (close, dismiss) */
+.wl-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #4a2a12; cursor: pointer; }
+.wl-close:hover { background: rgba(90,50,18,.12); }
+.wl-close--light { color: var(--wl-cream-soft); }
+.wl-close--light:hover { background: rgba(255,220,170,.12); }
+.wl-close:focus-visible { outline: 3px solid var(--wl-focus); outline-offset: 2px; }
+.wl-close--light:focus-visible { outline-color: var(--wl-focus-light); }
+/* Leaf toggle ("keep this") */
+.wl-fav { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.wl-fav:hover { background: rgba(90,50,18,.1); }
+.wl-fav:focus-visible { outline: 3px solid var(--wl-focus); outline-offset: 1px; }
+.wl-fav svg { fill: none; filter: drop-shadow(0 1px 0 rgba(255,238,205,.6)); }
+.wl-fav[aria-pressed="true"] svg { fill: var(--wl-ok); }
+
+/* ---------- Menus ---------- */
+.wl-menubar { position: relative; z-index: 5; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 60px; padding: 0 12px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.28)), #3a2213 url(../assets/wood/walnut-h.jpg) 40% 70% / 900px auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,214,160,.22), 0 3px 6px rgba(20,8,2,.45); }
+.wl-menubar-cookie { flex: none; width: 26px; height: 26px; margin: 0 8px 0 4px; border-radius: 50%; background: repeating-radial-gradient(circle at 46% 54%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 0 0 2px #2e1b0e, 0 2px 4px rgba(0,0,0,.55), inset 0 0 4px rgba(80,40,10,.5); }
+.wl-menubar-title { margin-right: 14px; font-family: var(--wl-font-display); font-weight: 700; font-size: 18px; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.75); }
+.wl-menu-wrap { position: relative; }
+.wl-menu-trigger { height: 44px; padding: 0 15px; border: 0; border-radius: 8px; background: transparent; color: var(--wl-cream-soft); font: 600 16px/1 var(--wl-font-display); text-shadow: 0 -1px 0 rgba(0,0,0,.75); cursor: pointer; }
+.wl-menu-trigger:hover { background: rgba(255,220,170,.1); }
+.wl-menu-trigger[aria-expanded="true"] { background: rgba(0,0,0,.32); box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.18); }
+.wl-menu-trigger:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
+.wl-menu { position: absolute; z-index: 10; left: -6px; top: calc(100% + 8px); width: 300px; box-sizing: border-box; padding: 5px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 30% / 760px auto; box-shadow: 0 22px 40px rgba(0,0,0,.55), 0 6px 12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,214,160,.3), inset 0 0 0 1px rgba(20,10,3,.7); }
+.wl-menu[hidden] { display: none; }
+.wl-menu--end { left: auto; right: -4px; top: calc(100% + 12px); width: 250px; }
+.wl-menu-sub { position: relative; }
+.wl-menu--sub { left: calc(100% + 7px); top: -11px; width: 240px; }
+.wl-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
+.wl-menu-list { border-radius: 8px; padding: 6px; background: radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), #dcb682 url(../assets/wood/maple.jpg) 40% 30% / 900px auto; box-shadow: inset 0 2px 6px rgba(40,18,4,.45), inset 0 0 0 1px rgba(45,22,6,.55); }
+.wl-menu-heading { padding: 8px 12px 6px; }
+.wl-menu-item { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--wl-bark); font: 400 17px/1 var(--wl-font-body); text-align: left; text-shadow: 0 1px 0 rgba(255,238,205,.55); cursor: pointer; }
+.wl-menu-item svg { flex: none; }
+.wl-menu-key { margin-left: auto; font-size: 15px; color: var(--wl-ink-soft); }
+.wl-menu-item:focus, .wl-menu-item.is-active, .wl-menu-item[aria-expanded="true"] { outline: none; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: linear-gradient(180deg, rgba(255,214,160,.16), rgba(0,0,0,.18)), #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 50% / 760px auto; box-shadow: inset 0 1px 3px rgba(0,0,0,.6), 0 1px 0 rgba(255,238,205,.6); }
+.wl-menu-item:focus .wl-menu-key, .wl-menu-item.is-active .wl-menu-key, .wl-menu-item[aria-expanded="true"] .wl-menu-key { color: #ecd7b2; }
+.wl-menu-item:focus-visible { outline: 2px solid var(--wl-focus); outline-offset: 1px; }
+.wl-menu-item:disabled { color: rgba(58,32,13,.42); cursor: not-allowed; }
+.wl-menu-item .wl-menu-check { visibility: hidden; }
+.wl-menu-item[aria-checked="true"] .wl-menu-check { visibility: visible; }
+.wl-menu-sep { height: 2px; margin: 6px 10px; border-radius: 2px; background: rgba(74,40,14,.3); box-shadow: 0 1px 0 rgba(255,238,205,.55); }
+.wl-statusbar { padding: 13px 32px; font-style: italic; font-size: 16px; line-height: 20px; color: #4a2a12; background: rgba(90,50,18,.08); border-radius: 0 0 6px 6px; box-shadow: inset 0 2px 4px rgba(70,35,10,.25), inset 0 1px 0 rgba(70,35,10,.3); }
+
+/* ---------- Tabs ---------- */
+/* Folder tabs: the selected tab is cut from the same maple as its panel */
+.wl-folder { position: relative; }
+.wl-folder-tabs { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 6px; height: 54px; }
+.wl-folder-tab { position: relative; width: 132px; height: 46px; padding: 0; border: 0; border-radius: 12px 12px 0 0; font: 600 17px/1 var(--wl-font-display); cursor: pointer; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.75); background: linear-gradient(180deg, rgba(255,214,160,.14), rgba(0,0,0,.3)), #4a2c18 url(../assets/wood/walnut-h.jpg) 30% 40% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 -10px 10px -8px rgba(0,0,0,.6), inset 0 0 0 1px rgba(20,10,3,.6); }
+.wl-folder-tab:hover { filter: brightness(1.12); }
+.wl-folder-tab[aria-selected="true"] { z-index: 3; height: 56px; margin-bottom: -2px; filter: none; color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,238,205,.6); background: linear-gradient(180deg, rgba(255,246,226,.3), rgba(255,246,226,.18)), #dcb682 url(../assets/wood/maple.jpg) 0 54px / 1000px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 1px 0 0 rgba(255,250,235,.35), inset -1px 0 0 rgba(110,62,25,.4); }
+.wl-folder-tab:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
+.wl-folder-panel { position: relative; z-index: 1; min-height: 262px; box-sizing: border-box; padding: 32px 40px 34px; border-radius: 12px; color: var(--wl-ink); background: linear-gradient(180deg, rgba(255,246,226,.18), rgba(255,246,226,0) 140px), #dcb682 url(../assets/wood/maple.jpg) 0 0 / 1000px auto; box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 #7d4f2a, 0 8px 0 #4a2c16, 0 20px 36px rgba(0,0,0,.55); }
+.wl-folder:has(.wl-folder-tab:first-child[aria-selected="true"]) .wl-folder-panel { border-top-left-radius: 0; }
+/* Segmented: a maple block slides along a walnut track */
+.wl-segmented { --wl-tab-index: 0; --wl-tab-count: 3; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 5px; border-radius: 12px; box-shadow: inset 0 2px 6px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.5), 0 1px 0 rgba(255,240,215,.6); }
+.wl-segment-slide { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--wl-tab-count)); border-radius: 9px; transform: translateX(calc(var(--wl-tab-index) * 100%)); transition: transform .24s cubic-bezier(.3,.7,.2,1); background: linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), #dcb682 url(../assets/wood/maple.jpg) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.85), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45); }
+.wl-segment { position: relative; z-index: 1; height: 46px; border: 0; border-radius: 9px; background: transparent; font: 600 16px/1 var(--wl-font-display); color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.75); cursor: pointer; transition: color .2s ease; }
+.wl-segment[aria-selected="true"] { color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,238,205,.65); }
+.wl-segment:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
+/* Quiet: burned-in tabs for inside a card */
+.wl-quiet-tabs { display: flex; gap: 22px; border-bottom: 1px solid rgba(74,40,14,.35); box-shadow: 0 1px 0 rgba(255,238,205,.55); }
+.wl-quiet-tab { position: relative; height: 44px; padding: 0 4px; border: 0; background: transparent; font: 600 17px/1 var(--wl-font-display); color: var(--wl-ink-soft); text-shadow: 0 1px 0 rgba(255,238,205,.6); cursor: pointer; }
+.wl-quiet-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; border-radius: 2px; background: transparent; }
+.wl-quiet-tab:hover::after { background: rgba(74,40,14,.25); }
+.wl-quiet-tab[aria-selected="true"] { color: var(--wl-bark); }
+.wl-quiet-tab[aria-selected="true"]::after { background: #4a2a12; box-shadow: 0 1px 0 rgba(255,238,205,.65); }
+.wl-quiet-tab:focus-visible { outline: 3px solid var(--wl-focus); outline-offset: 2px; border-radius: 4px; }
+[role="tabpanel"]:focus-visible { outline: 3px solid var(--wl-focus); outline-offset: 4px; border-radius: 4px; }
+.wl-folder-panel:focus-visible { outline-color: var(--wl-focus-light); border-radius: 12px; }
+
+/* ---------- Form controls ---------- */
+.wl-label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 17px; line-height: 22px; color: var(--wl-bark); }
+.wl-legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 17px; line-height: 22px; color: var(--wl-bark); }
+.wl-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.wl-choice { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 18px; line-height: 24px; color: var(--wl-bark); }
+.wl-choice:has(:disabled) { cursor: not-allowed; opacity: .6; }
+.wl-field { box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 9px; font: 400 18px/24px var(--wl-font-body); color: #2a1608; caret-color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), #efdcb8 url(../assets/wood/maple.jpg) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
+textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-height: 26px; resize: vertical; }
+.wl-field::placeholder { color: var(--wl-ink-soft); font-style: italic; opacity: 1; }
+.wl-field:focus, .wl-field.is-focus { outline: none; box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 1px rgba(90,50,18,.6), 0 0 0 3px var(--wl-focus), 0 0 0 7px rgba(127,174,78,.3); }
+.wl-field.is-error, .wl-field[aria-invalid="true"] { box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 2px var(--wl-error), 0 1px 0 rgba(255,240,215,.75); }
+.wl-field.is-error:focus, .wl-field[aria-invalid="true"]:focus { box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 2px var(--wl-error), 0 0 0 3px var(--wl-error), 0 0 0 7px rgba(122,34,12,.22); }
+.wl-select { appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 44px 0 16px; border: 0; border-radius: 9px; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233a200d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center / 18px no-repeat, linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), #dcb682 url(../assets/wood/maple.jpg) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 4px 0 #8f5d30, 0 7px 12px rgba(60,30,8,.4); }
+.wl-select:focus-visible, .wl-select.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 3px; }
+.wl-select.is-error, .wl-select[aria-invalid="true"] { outline: 2px solid var(--wl-error); outline-offset: 3px; }
+.wl-select option { background: #f1dcb6; color: var(--wl-bark); }
+/* Where the browser allows a styled dropdown, the open list is maple with a walnut highlight */
+@supports (appearance: base-select) {
+  .wl-select, .wl-select::picker(select) { appearance: base-select; }
+  .wl-select { display: flex; align-items: center; }
+  .wl-select::picker-icon { display: none; }
+  .wl-select::picker(select) { margin-top: 10px; padding: 6px; border: 0; border-radius: 10px; background: linear-gradient(180deg, rgba(255,246,226,.35), rgba(255,246,226,.12)), #dcb682 url(../assets/wood/maple.jpg) 30% 40% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 0 0 1px rgba(110,62,25,.6), 0 4px 0 #8f5d30, 0 16px 28px rgba(20,10,3,.5); }
+  .wl-select option { gap: 10px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 7px; background: transparent; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); }
+  .wl-select option::checkmark { color: var(--wl-focus); }
+  .wl-select option:hover, .wl-select option:focus-visible { outline: none; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 30% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 0 0 1px rgba(20,10,3,.6); }
+  .wl-select option:hover::checkmark, .wl-select option:focus-visible::checkmark { color: var(--wl-focus-light); }
+}
+.wl-check, .wl-radio { appearance: none; -webkit-appearance: none; margin: 0; flex: none; display: grid; place-content: center; cursor: pointer; background: rgba(90,50,18,.12); box-shadow: inset 0 2px 5px rgba(50,25,6,.55), inset 0 0 0 1px rgba(90,50,18,.5), 0 1px 0 rgba(255,240,215,.75); }
+.wl-check { width: 26px; height: 26px; border-radius: 6px; }
+.wl-check::before { content: ''; width: 14px; height: 14px; background: var(--wl-cream); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); transform: scale(0); transition: transform .12s ease; }
+.wl-check:checked { background: linear-gradient(180deg, rgba(255,214,160,.2), rgba(0,0,0,.2)), #4a2c18 url(../assets/wood/walnut-h.jpg) 30% 40% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,220,170,.35), inset 0 0 0 1px rgba(20,10,3,.65), 0 1px 0 rgba(255,240,215,.75); }
+.wl-radio { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, rgba(40,20,5,.35), rgba(90,50,18,.12) 70%); }
+.wl-radio::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #7a4a26 0 1.3px, #4e2d16 1.9px, #74462a 2.6px); box-shadow: 0 1px 2px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,220,170,.4); transform: scale(0); transition: transform .12s ease; }
+.wl-check:checked::before, .wl-radio:checked::before { transform: scale(1); }
+.wl-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 64px; height: 34px; margin: 0; border-radius: 17px; cursor: pointer; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.1)), #4a2c18 url(../assets/wood/walnut-h.jpg) 0 0 / 760px auto; box-shadow: inset 0 2px 5px rgba(0,0,0,.65), inset 0 0 0 1px rgba(20,10,3,.6), 0 1px 0 rgba(255,240,215,.75); }
+.wl-switch::before { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 2px 0 #8f5d30, 0 3px 6px rgba(0,0,0,.5), inset 0 0 0 1px rgba(110,62,25,.6); transition: transform .2s cubic-bezier(.3,.7,.2,1); }
+.wl-switch:checked { background: radial-gradient(circle at 30% 40%, rgba(255,255,255,.06) 0 1px, rgba(0,0,0,0) 2px) 0 0 / 5px 5px, linear-gradient(180deg, rgba(0,0,0,.3), rgba(255,255,255,.04)), var(--wl-felt); }
+.wl-switch:checked::before { transform: translateX(30px); }
+.wl-check:focus-visible, .wl-radio:focus-visible, .wl-switch:focus-visible, .wl-check.is-focus, .wl-radio.is-focus, .wl-switch.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 3px; }
+.wl-field:disabled, .wl-select:disabled, .wl-check:disabled, .wl-radio:disabled, .wl-switch:disabled { opacity: .5; cursor: not-allowed; }
+/* Range: a wooden knob over a felt-filled groove. js/woodland.js keeps --wl-range (0 to 1) in step. */
+.wl-range { --wl-range: .5; position: relative; height: 34px; }
+.wl-range-track { position: absolute; left: 0; right: 0; top: 11px; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(60,30,8,.22); box-shadow: inset 0 2px 4px rgba(40,18,4,.6), 0 1px 0 rgba(255,240,215,.7); }
+.wl-range-fill { height: 100%; width: calc(15px + (100% - 30px) * var(--wl-range)); background: linear-gradient(180deg, rgba(0,0,0,.3), rgba(255,255,255,.05)), var(--wl-felt); }
+.wl-range input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; }
+.wl-range input::-webkit-slider-runnable-track { height: 34px; background: transparent; }
+.wl-range input::-moz-range-track { height: 34px; background: transparent; }
+.wl-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(110,62,25,.6); }
+.wl-range input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(110,62,25,.6); }
+.wl-range input:focus-visible { outline: none; }
+.wl-range input:focus-visible::-webkit-slider-thumb, .wl-range input.is-focus::-webkit-slider-thumb { box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), 0 0 0 3px var(--wl-focus); }
+.wl-range input:focus-visible::-moz-range-thumb, .wl-range input.is-focus::-moz-range-thumb { box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), 0 0 0 3px var(--wl-focus); }
+.wl-range:has(input:disabled) { opacity: .5; }
+.wl-range input:disabled { cursor: not-allowed; }
+
+/* ---------- Alerts and toasts: resin set into the grain ---------- */
+.wl-alert.wl-card { box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 5px 0 #7d4f2a, 0 7px 0 #4a2c16, 0 16px 30px rgba(0,0,0,.5); }
+.wl-alert { display: flex; align-items: flex-start; gap: 16px; padding: 18px 12px 18px 18px; }
+.wl-alert[hidden] { display: none; }
+.wl-alert-title { font-family: var(--wl-font-display); font-weight: 600; font-size: 18px; line-height: 24px; color: var(--wl-bark); }
+.wl-alert-text { margin-top: 3px; font-size: 17px; line-height: 24px; }
+.wl-resin { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 2px 5px rgba(0,0,0,.45), inset 0 -2px 3px rgba(255,255,255,.18), 0 0 0 3px rgba(60,30,8,.3), 0 1px 0 3px rgba(255,240,215,.5); }
+.wl-resin--sm { width: 28px; height: 28px; box-shadow: inset 0 2px 4px rgba(0,0,0,.45), 0 0 0 2px rgba(0,0,0,.35); }
+.wl-resin--info { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.65) 0 2px, rgba(255,255,255,0) 8px), radial-gradient(circle at 50% 65%, #5d95b8, #24506e); }
+.wl-resin--ok { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.6) 0 2px, rgba(255,255,255,0) 8px), radial-gradient(circle at 50% 65%, #6aa040, #2b5a1b); }
+.wl-resin--warn { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.7) 0 2px, rgba(255,255,255,0) 8px), radial-gradient(circle at 50% 65%, #ecb64a, #a8650f); }
+.wl-resin--err { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.6) 0 2px, rgba(255,255,255,0) 8px), radial-gradient(circle at 50% 65%, #bd5230, #6e1d0a); }
+/* A sign hung from two nails */
+.wl-hangers { display: flex; justify-content: space-around; padding: 0 40px; }
+.wl-hangers > span { display: flex; flex-direction: column; align-items: center; }
+.wl-hangers > span::before { content: ''; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #b0aaa0, #3b3833 70%); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.wl-hangers > span::after { content: ''; width: 5px; height: 16px; border-radius: 2px; background: repeating-linear-gradient(160deg, #c9a675 0 2px, #86653c 2px 4px); box-shadow: 0 1px 1px rgba(0,0,0,.4); }
+.wl-banner { --wl-focus: var(--wl-focus-light); margin-top: -2px; display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; border-radius: 9px; transform: rotate(-.8deg); color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 4px 0 #26150a, 0 10px 18px rgba(30,15,4,.5); }
+.wl-toasts { display: flex; flex-direction: column; gap: 10px; }
+.wl-toast { --wl-focus: var(--wl-focus-light); display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; border-radius: 10px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 4px 0 #26150a, 0 12px 22px rgba(20,10,3,.55); animation: wl-toast-in .26s cubic-bezier(.3,.7,.2,1); }
+.wl-toast-text { flex: 1; min-width: 0; font-size: 16px; line-height: 21px; }
+.wl-toast .wl-btn--quiet-light { padding: 0 8px; }
+@keyframes wl-toast-in { from { transform: translateY(16px); opacity: 0; } }
+
+/* ---------- Scrolling panels ---------- */
+.wl-scroll { overflow-y: auto; }
+.wl-scroll::-webkit-scrollbar { width: 14px; }
+.wl-scroll::-webkit-scrollbar-track { margin: 10px 0; border-radius: 7px; background: rgba(90,50,18,.16); box-shadow: inset 0 2px 4px rgba(60,30,8,.45), inset 0 0 0 1px rgba(90,50,18,.35); }
+.wl-scroll::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 7px; background: #4a2c18 url(../assets/wood/walnut-v.jpg) 0 0 / auto 500px padding-box; box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.6); }
+@supports not selector(::-webkit-scrollbar) { .wl-scroll { scrollbar-color: #5a3418 rgba(90,50,18,.2); } }
+.wl-scroll:focus-visible { outline: 3px solid var(--wl-focus); outline-offset: -3px; }
+
+/* ---------- Foliage ----------
+ * Place <div class="wl-foliage-spot" data-wl-foliage="vine|sprig|garland"></div> where leaves
+ * should grow (usually position: absolute). js/woodland.js draws the leaves inside it.
+ * data-wl-flip mirrors them; data-wl-zone="name" makes them sway when [data-wl-zone="name"] scrolls. */
+.wl-foliage-spot { pointer-events: none; line-height: 0; }
+.wl-foliage-spot[data-wl-foliage="vine"] { filter: drop-shadow(0 7px 6px rgba(0,0,0,.5)); }
+.wl-foliage-spot[data-wl-foliage="sprig"] { filter: drop-shadow(0 8px 8px rgba(0,0,0,.5)); }
+.wl-foliage-spot[data-wl-foliage="garland"] { filter: drop-shadow(0 6px 5px rgba(0,0,0,.5)); }
+.wl-foliage { display: block; overflow: visible; pointer-events: none; }
+.wl-foliage-spot[data-wl-flip] .wl-foliage { transform: scaleX(-1); }
+.wl-hide-foliage .wl-foliage-spot { display: none; }
+.wl-leaf { transform-box: view-box; }
+
+/* ---------- Selected text: leaf green ---------- */
+::selection { background: #bfe08a; color: #1c2a0c; text-shadow: none; }
+.wl-maple ::selection, .wl-card ::selection, .wl-board ::selection, .wl-folder-panel ::selection, .wl-frame-panel ::selection, .wl-field::selection { background: #4f7f2d; color: #fffaf0; }
+.wl-walnut ::selection, .wl-card--dark ::selection, .wl-toast ::selection, .wl-banner ::selection { background: #bfe08a; color: #1c2a0c; }
+
+/* ---------- Demo navigation ---------- */
+.wl-demo-nav { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 8px 20px; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.28)), #3a2213 url(../assets/wood/walnut-h.jpg) 40% 70% / 900px auto; box-shadow: inset 0 -1px 0 rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.45); }
+.wl-demo-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--wl-cream-soft); font: 600 15px/1 var(--wl-font-display); text-decoration: none; text-shadow: 0 -1px 0 rgba(0,0,0,.75); }
+.wl-demo-nav a:hover { background: rgba(255,220,170,.1); }
+.wl-demo-nav a[aria-current="page"] { background: rgba(0,0,0,.32); box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.18); }
+.wl-demo-nav a:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
+.wl-demo-nav .wl-demo-home { margin-right: 10px; font-weight: 700; font-size: 17px; color: var(--wl-cream); }
+
+/* ---------- Less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wl-btn, .wl-card--pick, .wl-check::before, .wl-radio::before, .wl-switch::before, .wl-segment, .wl-segment-slide { transition: none; }
+  .wl-card--pick:hover { transform: none; }
+  .wl-toast { animation: none; }
+}

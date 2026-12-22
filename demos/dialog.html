@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog · Woodland UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="../css/woodland.css">
+<script src="../js/woodland-foliage.js" defer></script>
+<script src="../js/woodland.js" defer></script>
+</head>
+<body class="wl-page wl-forest">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<a href="dialog.html" aria-current="page">Dialog</a>
+<a href="buttons.html">Buttons &amp; text</a>
+<a href="menus.html">Menus</a>
+<a href="tabs.html">Tabs</a>
+<a href="form.html">Form</a>
+<a href="form-states.html">Form states</a>
+<a href="cards.html">Cards</a>
+<a href="alerts.html">Alerts</a>
+<a href="breeze.html">Breeze</a>
+</nav>
+<div class="wl-demo-area">
+<main class="wl-stage" style="height: 800px; padding: 0">
+<h1 class="wl-visually-hidden">Dialog</h1>
+<div id="closed-note" class="wl-note wl-walnut" role="status" hidden style="position: absolute; left: 400px; top: 340px; width: 400px">
+<p id="closed-text">Nothing changed. Your edits are still here.</p>
+<button type="button" class="wl-btn wl-btn--maple" id="reopen">Show the dialog again</button>
+</div>
+</main>
+
+<dialog class="wl-dialog" id="save-dialog" aria-labelledby="dlg-title" aria-describedby="dlg-text" tabindex="-1">
+<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 0; left: 500px; top: 120px"></div>
+
+<div class="wl-frame" style="z-index: 1">
+<div class="wl-frame-bevel" aria-hidden="true"></div>
+<span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
+
+<div class="wl-frame-panel wl-maple wl-engrave" style="padding: 58px 48px 38px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<h2 id="dlg-title" class="wl-heading" style="font-size: 31px; line-height: 38px; letter-spacing: -0.005em">Save your changes?</h2>
+<p id="dlg-text" style="margin: 14px 0 0; max-width: 420px; font-size: 19px; line-height: 28px; color: var(--wl-ink)">You’ve made edits to <em>Cabin Notes</em> that haven’t been saved yet. If you close now, they’ll be lost.</p>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 12px; width: 100%; max-width: 340px; margin: 22px 0">
+<div style="flex: 1; height: 2px; border-radius: 2px; background: rgba(74,40,14,0.38); box-shadow: 0 1px 0 rgba(255,238,205,0.6)"></div>
+<svg width="26" height="16" viewBox="0 0 24 16" fill="rgba(90,50,22,0.28)" stroke="#5a3216" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 0 rgba(255,238,205,0.6))"><path d="M2 12C8 10.5 14 9 22 4" fill="none"/><path d="M9 10.6C8.8 7.4 10.6 5.6 13 5C13.2 8 11.4 10 9 10.6Z"/><path d="M15.2 8.2C15.9 5.7 18.3 4.4 20.6 4.4C19.8 6.9 17.7 8.3 15.2 8.2Z"/><path d="M12 9.6C13.2 11.6 15.4 12.6 17.6 12.3C16.4 10.4 14.3 9.4 12 9.6Z"/></svg>
+<div style="flex: 1; height: 2px; border-radius: 2px; background: rgba(74,40,14,0.38); box-shadow: 0 1px 0 rgba(255,238,205,0.6)"></div>
+</div>
+<form method="dialog" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%">
+<button class="wl-btn wl-btn--quiet" value="discard">Don’t save</button>
+<button class="wl-btn wl-btn--maple" value="cancel">Cancel</button>
+<button class="wl-btn wl-btn--walnut" value="save">Save</button>
+</form>
+</div>
+</div>
+
+<div class="wl-foliage-spot" data-wl-foliage="vine" style="position: absolute; z-index: 2; left: -55px; top: -85px"></div>
+
+<div class="wl-medallion" aria-hidden="true">
+<div class="wl-medallion-face"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3a1c0a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg></div>
+</div>
+</dialog>
+
+<script>
+(function () {
+  var dialog = document.getElementById('save-dialog');
+  var note = document.getElementById('closed-note');
+  var text = document.getElementById('closed-text');
+  var reopen = document.getElementById('reopen');
+  var SAID = {
+    save: 'Your changes were saved.',
+    cancel: 'Nothing changed. Your edits are still here.',
+    discard: 'Your edits were discarded.'
+  };
+  // Escape closes the dialog with no return value: that counts as Cancel.
+  dialog.addEventListener('close', function () {
+    text.textContent = SAID[dialog.returnValue] || SAID.cancel;
+    note.hidden = false;
+    reopen.focus();
+  });
+  // Focus the dialog itself, so a screen reader reads its title and question first
+  // and no button looks pressed before anyone has touched the keyboard.
+  function open() {
+    note.hidden = true;
+    dialog.returnValue = '';
+    dialog.showModal();
+    dialog.focus();
+  }
+  reopen.addEventListener('click', open);
+  open();
+})();
+</script>
+</div>
+</body>
+</html>

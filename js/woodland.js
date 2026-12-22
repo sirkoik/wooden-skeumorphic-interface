@@ -1,0 +1,594 @@
+/*
+ * Woodland UI behaviours. Plain JavaScript, no dependencies.
+ *
+ * Load js/woodland-foliage.js first if the page has leaves, then this file:
+ *   <script src="js/woodland-foliage.js" defer></script>
+ *   <script src="js/woodland.js" defer></script>
+ *
+ * On DOMContentLoaded it wires up everything already in the page:
+ *   - foliage: draws leaves into .wl-foliage-spot elements
+ *   - the breeze: leaves sway when the pointer brushes past or a zone scrolls
+ *   - menus: menu bars and menu buttons ([aria-haspopup="menu"])
+ *   - tabs: [role="tablist"] (folder, segmented and quiet tabs)
+ *   - ranges: keeps the felt fill of .wl-range in step with its input
+ *   - [data-wl-dismiss] buttons and the .wl-fav leaf toggle
+ *
+ * Woodland.init(root) wires up markup you add later.
+ */
+(function () {
+  'use strict';
+
+  var Woodland = window.Woodland = window.Woodland || {};
+  var reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function each(root, selector, fn) {
+    Array.prototype.forEach.call(root.querySelectorAll(selector), fn);
+  }
+  function emit(el, name, detail) {
+    el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail }));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Foliage                                                            */
+  /* ------------------------------------------------------------------ */
+
+  var plantCount = 0;
+
+  // Draws leaves into one .wl-foliage-spot. Every copy gets its own id prefix so
+  // the gradients and leaf shapes of one copy never clash with another's.
+  function plant(spot) {
+    if (spot.__wlPlanted) return;
+    var data = window.WoodlandFoliage;
+    var kind = spot.getAttribute('data-wl-foliage');
+    if (!data || !data[kind]) return;
+    var art = data[kind];
+    var prefix = 'wl' + (++plantCount) + kind.charAt(0) + '-';
+    var markup = art.svg.split(data.token).join(prefix);
+    spot.setAttribute('aria-hidden', 'true');
+    spot.innerHTML = '<svg class="wl-foliage" xmlns="http://www.w3.org/2000/svg" width="' + art.w + '" height="' + art.h +
+      '" viewBox="0 0 ' + art.w + ' ' + art.h + '" focusable="false">' + markup + '</svg>';
+    spot.__wlPlanted = true;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* The breeze                                                         */
+  /* ------------------------------------------------------------------ */
+
+  // The setting is one of 'device' (follow prefers-reduced-motion), 'always' or 'never'.
+  var STORE_KEY = 'woodland-breeze';
+  var PREFS = ['device', 'always', 'never'];
+
+  function readPref() {
+    try {
+      var v = window.localStorage.getItem(STORE_KEY);
+      return PREFS.indexOf(v) >= 0 ? v : 'device';
+    } catch (e) {
+      return memoryPref;
+    }
+  }
+  var memoryPref = 'device';
+
+  var breeze = Woodland.breeze = {
+    getPreference: readPref,
+    setPreference: function (value) {
+      if (PREFS.indexOf(value) < 0) throw new Error('Woodland breeze preference must be device, always or never');
+      memoryPref = value;
+      try { window.localStorage.setItem(STORE_KEY, value); } catch (e) { /* private mode: keep it for this page */ }
+      breezeChanged();
+    },
+    // True when leaves may move right now.
+    isOn: function () {
+      var pref = readPref();
+      if (pref === 'never') return false;
+      if (pref === 'always') return true;
+      return !(reducedQuery && reducedQuery.matches);
+    },
+    deviceAsksForLessMotion: function () {
+      return !!(reducedQuery && reducedQuery.matches);
+    },
+    // Stops every leaf where it is and lets it settle.
+    calm: function () {
+      each(document, '.wl-leaf', function (el) {
+        if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
+      });
+    },
+    // Sends a gust through the leaves. Mostly for scripts; pointer moves and scrolls call it for you.
+    // x, y: where it starts (viewport px). vx, vy: its direction and speed (px per ms).
+    // options.radius: how far it reaches (default 84). options.zone: only leaves in that zone.
+    gust: function (x, y, vx, vy, options) {
+      gust(x, y, vx, vy, (options && options.radius) || 84, options && options.zone);
+    }
+  };
+
+  function breezeChanged() {
+    if (!breeze.isOn()) breeze.calm();
+    emit(document, 'wl-breezechange', { preference: readPref(), on: breeze.isOn() });
+  }
+  if (reducedQuery) {
+    if (reducedQuery.addEventListener) reducedQuery.addEventListener('change', breezeChanged);
+    else if (reducedQuery.addListener) reducedQuery.addListener(breezeChanged);
+  }
+
+  // Each leaf is <g class="wl-leaf" data-m="x y ux uy length">: its stem in viewBox units,
+  // the unit vector from stem to tip, and its length. Read once per drawing and cached.
+  function leavesOf(svg) {
+    if (!svg.__wlLeaves) {
+      var vb = svg.viewBox.baseVal;
+      var spot = svg.parentNode;
+      svg.__wlLeaves = {
+        w: vb.width,
+        h: vb.height,
+        flip: !!(spot && spot.hasAttribute && spot.hasAttribute('data-wl-flip')),
+        zone: spot && spot.getAttribute ? spot.getAttribute('data-wl-zone') : null,
+        list: Array.prototype.map.call(svg.querySelectorAll('.wl-leaf'), function (el) {
+          var m = el.getAttribute('data-m').split(' ').map(Number);
+          return { el: el, x: m[0], y: m[1], ux: m[2], uy: m[3], L: m[4], t: -1e4 };
+        })
+      };
+    }
+    return svg.__wlLeaves;
+  }
+
+  // A damped swing: out, back past rest, and a few smaller swings until it settles.
+  var SWING = [0, 1, -0.6, 0.36, -0.18, 0.07, 0];
+  var SWING_AT = [0, 0.13, 0.31, 0.49, 0.67, 0.84, 1];
+
+  function kick(leaf, degrees, delay) {
+    var el = leaf.el;
+    if (!el.animate || el.getAnimations().length > 1) return;
+    el.animate(SWING.map(function (v, i) {
+      return { offset: SWING_AT[i], transform: 'rotate(' + (v * degrees).toFixed(2) + 'deg)', easing: 'ease-in-out' };
+    }), { duration: 1300 + leaf.L * 18, delay: delay, composite: 'add' });
+  }
+
+  function gust(px, py, vx, vy, radius, zone) {
+    if (!breeze.isOn()) return;
+    var speed = Math.hypot(vx, vy) || 1;
+    var now = performance.now();
+    each(document, '.wl-foliage', function (svg) {
+      var lv = leavesOf(svg);
+      if (zone && lv.zone !== zone) return;
+      var r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      if (!zone && (px < r.left - radius || px > r.right + radius || py < r.top - radius || py > r.bottom + radius)) return;
+      var sx = r.width / lv.w, sy = r.height / lv.h;
+      var nx = (lv.flip ? -vx : vx) / speed, ny = vy / speed;
+      lv.list.forEach(function (leaf) {
+        var lx = r.left + (lv.flip ? lv.w - leaf.x : leaf.x) * sx;
+        var ly = r.top + leaf.y * sy;
+        var d = zone ? 0 : Math.hypot(px - lx, py - ly);
+        if (d > radius || now - leaf.t < (zone ? 560 : 380)) return;
+        leaf.t = now;
+        // Leaves turn away from the push: the cross product says which way.
+        var c = leaf.ux * ny - leaf.uy * nx;
+        var dir = c > 0.08 ? 1 : c < -0.08 ? -1 : (Math.random() < 0.5 ? -1 : 1);
+        var size = Math.min(1.35, Math.max(0.75, 46 / leaf.L));
+        var near = zone ? 0.5 + Math.random() * 0.5 : 1 - (d / radius) * 0.65;
+        var power = Math.min(1, 0.3 + speed * 0.55);
+        var degrees = dir * power * near * size * (0.6 + 0.4 * Math.min(1, Math.abs(c) * 1.6)) * 15;
+        kick(leaf, degrees, zone ? (ly - r.top) * 0.8 + Math.random() * 160 : d * 2.2);
+      });
+    });
+  }
+
+  var lastPointer = null;
+  function onPointerMove(e) {
+    var now = performance.now(), last = lastPointer;
+    lastPointer = { x: e.clientX, y: e.clientY, t: now };
+    if (!last || now - last.t > 150 || !breeze.isOn()) return;
+    var dt = Math.max(8, now - last.t);
+    var vx = (e.clientX - last.x) / dt, vy = (e.clientY - last.y) / dt;
+    if (Math.hypot(vx, vy) < 0.05) return;
+    gust(e.clientX, e.clientY, vx, vy, 84);
+  }
+
+  // Scrolling anything marked data-wl-zone="name" (or the page itself, as zone "page")
+  // stirs the leaves of the spots with the same data-wl-zone.
+  var lastScroll = new WeakMap();
+  function onScroll(e) {
+    var el = e.target === document ? document.scrollingElement : e.target;
+    if (!el || !el.getAttribute) return;
+    var zone = el === document.scrollingElement ? 'page' : el.getAttribute('data-wl-zone');
+    if (!zone) return;
+    var now = performance.now(), top = el.scrollTop, last = lastScroll.get(el);
+    lastScroll.set(el, { top: top, t: now });
+    if (!last || top === last.top || now - last.t > 400 || !breeze.isOn()) return;
+    var v = Math.max(-2, Math.min(2, (top - last.top) / Math.max(16, now - last.t)));
+    gust(0, 0, v > 0 ? 0.5 : -0.5, -v, 1e9, zone);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Menus                                                              */
+  /* ------------------------------------------------------------------ */
+
+  function menuOf(trigger) {
+    var id = trigger.getAttribute('aria-controls');
+    if (id) return document.getElementById(id);
+    var next = trigger.nextElementSibling;
+    return next && next.getAttribute('role') === 'menu' ? next : null;
+  }
+  function itemsOf(menu) {
+    return Array.prototype.filter.call(menu.querySelectorAll('[role^="menuitem"]'), function (el) {
+      return !el.disabled && el.closest('[role="menu"]') === menu;
+    });
+  }
+  function openTriggers() {
+    return Array.prototype.slice.call(document.querySelectorAll('[aria-haspopup="menu"][aria-expanded="true"]'));
+  }
+  function setOpen(trigger, open) {
+    var menu = menuOf(trigger);
+    if (!menu) return;
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    trigger.classList.toggle('is-open', open);
+    menu.hidden = !open;
+    if (!open) {
+      each(menu, '.is-active', function (el) { el.classList.remove('is-active'); });
+      each(menu, '[aria-haspopup="menu"][aria-expanded="true"]', function (t) { setOpen(t, false); });
+    }
+  }
+  function closeMenus(except) {
+    openTriggers().forEach(function (t) {
+      if (except && (t === except || menuOf(t).contains(except) || t.contains(except))) return;
+      if (except && menuOf(except) && menuOf(except).contains(t)) return;
+      setOpen(t, false);
+    });
+  }
+  function openMenu(trigger, focusItem) {
+    closeMenus(trigger);
+    setOpen(trigger, true);
+    var items = itemsOf(menuOf(trigger));
+    if (focusItem === 'first' && items[0]) items[0].focus();
+    if (focusItem === 'last' && items.length) items[items.length - 1].focus();
+  }
+  function inSubmenuTrigger(item) {
+    return item.getAttribute('aria-haspopup') === 'menu';
+  }
+
+  function chooseItem(item) {
+    var role = item.getAttribute('role');
+    var menu = item.closest('[role="menu"]');
+    if (role === 'menuitemcheckbox') {
+      item.setAttribute('aria-checked', item.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    } else if (role === 'menuitemradio') {
+      itemsOf(menu).forEach(function (el) {
+        if (el.getAttribute('role') === 'menuitemradio') el.setAttribute('aria-checked', el === item ? 'true' : 'false');
+      });
+    }
+    // Find the button that opened the outermost menu, to hand focus back to it.
+    var top = menu, trigger = null;
+    while (top) {
+      trigger = document.querySelector('[aria-controls="' + top.id + '"]') ||
+        (top.previousElementSibling && top.previousElementSibling.getAttribute('aria-haspopup') === 'menu' ? top.previousElementSibling : null);
+      var outer = trigger && trigger.closest('[role="menu"]');
+      if (!outer) break;
+      top = outer;
+    }
+    closeMenus();
+    if (trigger) trigger.focus();
+    emit(item, 'wl-menu-select', {
+      value: item.getAttribute('data-value') || item.textContent.trim(),
+      label: (item.querySelector('.wl-menu-label') || item).textContent.trim(),
+      menu: top ? (top.getAttribute('aria-label') || '') : '',
+      checked: role === 'menuitem' ? undefined : item.getAttribute('aria-checked') === 'true'
+    });
+  }
+
+  function onMenuClick(e) {
+    var trigger = e.target.closest('[aria-haspopup="menu"]');
+    if (trigger && !trigger.closest('[role="menu"]')) {
+      var open = trigger.getAttribute('aria-expanded') === 'true';
+      if (open) setOpen(trigger, false); else openMenu(trigger, e.detail === 0 ? 'first' : null);
+      return;
+    }
+    var item = e.target.closest('[role^="menuitem"]');
+    if (item && item.closest('[role="menu"]')) {
+      if (item.disabled) return;
+      if (inSubmenuTrigger(item)) { openMenu(item, e.detail === 0 ? 'first' : null); return; }
+      chooseItem(item);
+      return;
+    }
+    if (!e.target.closest('[role="menu"]')) closeMenus();
+  }
+
+  // Pointing at an item highlights it (by focusing it, so mouse and keys share one highlight).
+  // Pointing at a submenu item opens its submenu; pointing at a sibling closes it again.
+  function onMenuOver(e) {
+    var item = e.target.closest('[role^="menuitem"]');
+    if (item && item.closest('[role="menu"]') && !item.disabled) {
+      if (document.activeElement !== item) item.focus({ preventScroll: true });
+      return;
+    }
+    // Moving across a menu bar while one of its menus is open switches menus.
+    var trigger = e.target.closest('[role="menubar"] [aria-haspopup="menu"]');
+    if (trigger && trigger.getAttribute('aria-expanded') !== 'true') {
+      var bar = trigger.closest('[role="menubar"]');
+      var other = openTriggers().filter(function (t) { return bar.contains(t) && !t.closest('[role="menu"]'); })[0];
+      if (other) { openMenu(trigger, null); trigger.focus({ preventScroll: true }); }
+    }
+  }
+
+  function onMenuFocus(e) {
+    var item = e.target.closest && e.target.closest('[role^="menuitem"]');
+    if (!item) return;
+    var menu = item.closest('[role="menu"]');
+    if (!menu) return;
+    each(menu, '.is-active', function (el) { el.classList.remove('is-active'); });
+    itemsOf(menu).forEach(function (el) {
+      if (el !== item && inSubmenuTrigger(el) && el.getAttribute('aria-expanded') === 'true') setOpen(el, false);
+    });
+    if (inSubmenuTrigger(item) && item.getAttribute('aria-expanded') !== 'true') setOpen(item, true);
+  }
+
+  function onMenuKey(e) {
+    var key = e.key;
+    var item = e.target.closest && e.target.closest('[role^="menuitem"]');
+    var menu = item && item.closest('[role="menu"]');
+    if (key === 'Escape') {
+      var open = openTriggers();
+      if (!open.length) return;
+      e.preventDefault();
+      if (menu) {
+        var owner = document.querySelector('[aria-controls="' + menu.id + '"]') || menu.previousElementSibling;
+        setOpen(owner, false);
+        owner.focus();
+      } else {
+        closeMenus();
+      }
+      return;
+    }
+    if (menu) {
+      var items = itemsOf(menu);
+      var i = items.indexOf(item);
+      var next = null;
+      if (key === 'ArrowDown') next = items[(i + 1) % items.length];
+      else if (key === 'ArrowUp') next = items[(i - 1 + items.length) % items.length];
+      else if (key === 'Home') next = items[0];
+      else if (key === 'End') next = items[items.length - 1];
+      else if (key === 'ArrowRight' && inSubmenuTrigger(item)) { e.preventDefault(); openMenu(item, 'first'); return; }
+      else if (key === 'ArrowLeft' && menu.parentNode.closest('[role="menu"]')) {
+        e.preventDefault();
+        var parentItem = menu.previousElementSibling;
+        setOpen(parentItem, false);
+        parentItem.focus();
+        return;
+      } else if ((key === 'ArrowRight' || key === 'ArrowLeft') && moveInMenubar(menu, key === 'ArrowRight' ? 1 : -1)) {
+        e.preventDefault();
+        return;
+      } else if (key === 'Tab') { closeMenus(); return; }
+      if (next) { e.preventDefault(); next.focus(); }
+      return;
+    }
+    // On a menu bar title or a menu button.
+    var trigger = e.target.closest && e.target.closest('[aria-haspopup="menu"]');
+    if (!trigger) return;
+    if (key === 'ArrowDown') { e.preventDefault(); openMenu(trigger, 'first'); }
+    else if (key === 'ArrowUp') { e.preventDefault(); openMenu(trigger, 'last'); }
+    else if ((key === 'ArrowRight' || key === 'ArrowLeft') && trigger.closest('[role="menubar"]')) {
+      e.preventDefault();
+      var titles = barTitles(trigger.closest('[role="menubar"]'));
+      var j = titles.indexOf(trigger);
+      var to = titles[(j + (key === 'ArrowRight' ? 1 : -1) + titles.length) % titles.length];
+      var wasOpen = trigger.getAttribute('aria-expanded') === 'true';
+      focusTitle(titles, to);
+      if (wasOpen) openMenu(to, null);
+    }
+  }
+
+  function barTitles(bar) {
+    return Array.prototype.filter.call(bar.querySelectorAll('[aria-haspopup="menu"]'), function (t) {
+      return !t.closest('[role="menu"]');
+    });
+  }
+  function focusTitle(titles, to) {
+    titles.forEach(function (t) { t.tabIndex = t === to ? 0 : -1; });
+    to.focus();
+  }
+  // Left and Right inside a menu bar's menu move to the neighbouring menu.
+  function moveInMenubar(menu, step) {
+    var top = menu;
+    while (top.parentNode.closest('[role="menu"]')) top = top.parentNode.closest('[role="menu"]');
+    var trigger = document.querySelector('[aria-controls="' + top.id + '"]') || top.previousElementSibling;
+    var bar = trigger && trigger.closest('[role="menubar"]');
+    if (!bar) return false;
+    var titles = barTitles(bar);
+    var to = titles[(titles.indexOf(trigger) + step + titles.length) % titles.length];
+    focusTitle(titles, to);
+    openMenu(to, 'first');
+    return true;
+  }
+
+  function initMenubars(root) {
+    each(root, '[role="menubar"]', function (bar) {
+      if (bar.__wlMenubar) return;
+      bar.__wlMenubar = true;
+      barTitles(bar).forEach(function (t, i) { t.tabIndex = i === 0 ? 0 : -1; });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tabs                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function tabsOf(list) {
+    return Array.prototype.filter.call(list.querySelectorAll('[role="tab"]'), function (t) {
+      return t.closest('[role="tablist"]') === list;
+    });
+  }
+
+  function selectTab(tab, focus, quiet) {
+    var list = tab.closest('[role="tablist"]');
+    var tabs = tabsOf(list);
+    tabs.forEach(function (t, i) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel && panel !== document.getElementById(tab.getAttribute('aria-controls'))) panel.hidden = true;
+      if (on) {
+        list.style.setProperty('--wl-tab-index', i);
+        list.style.setProperty('--wl-tab-count', tabs.length);
+      }
+    });
+    var shown = document.getElementById(tab.getAttribute('aria-controls'));
+    if (shown) shown.hidden = false;
+    alignFolderTab(list);
+    if (focus) tab.focus();
+    if (!quiet) emit(tab, 'wl-tabchange', { tab: tab, panel: shown });
+  }
+
+  // The selected folder tab is cut from the same board as its panel, so its grain
+  // has to line up with the panel's: shift its maple to where the panel's sits.
+  function alignFolderTab(list) {
+    if (!list.classList.contains('wl-folder-tabs')) return;
+    tabsOf(list).forEach(function (t) {
+      if (t.getAttribute('aria-selected') !== 'true') { t.style.backgroundPosition = ''; return; }
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (!panel) return;
+      var a = t.getBoundingClientRect(), b = panel.getBoundingClientRect();
+      t.style.backgroundPosition = '0 0, ' + (b.left - a.left) + 'px ' + (b.top - a.top) + 'px';
+    });
+  }
+
+  function initTabs(root) {
+    each(root, '[role="tablist"]', function (list) {
+      if (list.__wlTabs) return;
+      list.__wlTabs = true;
+      var tabs = tabsOf(list);
+      var current = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+      if (current) selectTab(current, false, true);
+      list.addEventListener('click', function (e) {
+        var tab = e.target.closest('[role="tab"]');
+        if (tab && list.contains(tab)) selectTab(tab, false);
+      });
+      list.addEventListener('keydown', function (e) {
+        var k = e.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        var all = tabsOf(list);
+        var i = all.indexOf(e.target.closest('[role="tab"]'));
+        if (i < 0) return;
+        e.preventDefault();
+        var n = k === 'ArrowRight' ? (i + 1) % all.length : k === 'ArrowLeft' ? (i - 1 + all.length) % all.length : k === 'Home' ? 0 : all.length - 1;
+        selectTab(all[n], true);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Ranges, dismissal, toggles                                          */
+  /* ------------------------------------------------------------------ */
+
+  // .wl-range holds the felt groove and the input. Optional data-wl-labels="Easy,Gentle,…"
+  // names each step: it becomes the input's aria-valuetext and fills <output for="id">.
+  function syncRange(input) {
+    var wrap = input.closest('.wl-range');
+    var min = parseFloat(input.min || 0), max = parseFloat(input.max || 100), val = parseFloat(input.value);
+    if (wrap) wrap.style.setProperty('--wl-range', max > min ? (val - min) / (max - min) : 0);
+    var labels = input.getAttribute('data-wl-labels');
+    var text = labels ? labels.split(',')[Math.round((val - min) / (parseFloat(input.step) || 1))] : null;
+    if (text) input.setAttribute('aria-valuetext', text.trim());
+    if (input.id) each(document, 'output[for~="' + input.id + '"]', function (o) { o.value = text ? text.trim() : String(val); });
+  }
+  function initRanges(root) {
+    each(root, '.wl-range input[type="range"]', syncRange);
+  }
+
+  function onClick(e) {
+    var dismiss = e.target.closest('[data-wl-dismiss]');
+    if (dismiss) {
+      var sel = dismiss.getAttribute('data-wl-dismiss');
+      var target = sel ? dismiss.closest(sel) : dismiss.closest('.wl-alert, .wl-banner-wrap, .wl-toast');
+      if (target) {
+        target.hidden = true;
+        emit(target, 'wl-dismiss', {});
+      }
+      return;
+    }
+    var fav = e.target.closest('.wl-fav');
+    if (fav) fav.setAttribute('aria-pressed', fav.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Toasts                                                             */
+  /* ------------------------------------------------------------------ */
+
+  var TONES = {
+    info: { icon: 'M12 10.5v6.5 M12 7h.01', ink: '#fff6e4' },
+    ok: { icon: 'M6.5 12.5l3.5 3.5 7.5-8', ink: '#fff6e4' },
+    warn: { icon: 'M12 6.5v7 M12 17.5h.01', ink: '#3a200d' },
+    err: { icon: 'M8 8l8 8 M16 8l-8 8', ink: '#fff6e4' }
+  };
+  var CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg>';
+
+  // Woodland.toast(region, { kind: 'info'|'ok'|'warn'|'err', text, action, onAction, duration })
+  // region is a .wl-toasts element (role="region" aria-live="polite"). At most three stay;
+  // each leaves after `duration` ms (6000 by default, 0 to stay until dismissed).
+  Woodland.toast = function (region, options) {
+    var o = options || {};
+    var tone = TONES[o.kind] || TONES.info;
+    var el = document.createElement('div');
+    el.className = 'wl-toast wl-walnut';
+    el.innerHTML = '<span class="wl-resin wl-resin--sm wl-resin--' + (TONES[o.kind] ? o.kind : 'info') + '" aria-hidden="true">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + tone.ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' + tone.icon + '"></path></svg></span>' +
+      '<span class="wl-toast-text"></span>';
+    el.querySelector('.wl-toast-text').textContent = o.text || '';
+    var close = function () {
+      clearTimeout(timer);
+      if (el.parentNode) el.parentNode.removeChild(el);
+    };
+    if (o.action) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'wl-btn wl-btn--sm wl-btn--quiet-light';
+      act.textContent = o.action;
+      act.addEventListener('click', function () { if (o.onAction) o.onAction(); close(); });
+      el.appendChild(act);
+    }
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'wl-close wl-close--light';
+    x.setAttribute('aria-label', 'Dismiss notification');
+    x.innerHTML = CLOSE;
+    x.addEventListener('click', close);
+    el.appendChild(x);
+    region.appendChild(el);
+    var toasts = region.querySelectorAll('.wl-toast');
+    for (var i = 0; i < toasts.length - 3; i++) toasts[i].parentNode.removeChild(toasts[i]);
+    var duration = o.duration === undefined ? 6000 : o.duration;
+    var timer = duration ? setTimeout(close, duration) : null;
+    return { element: el, close: close };
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Start                                                              */
+  /* ------------------------------------------------------------------ */
+
+  Woodland.init = function (root) {
+    root = root || document;
+    each(root, '.wl-foliage-spot[data-wl-foliage]', plant);
+    initMenubars(root);
+    initTabs(root);
+    initRanges(root);
+  };
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    document.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    document.addEventListener('click', onMenuClick);
+    document.addEventListener('click', onClick);
+    document.addEventListener('pointerover', onMenuOver);
+    document.addEventListener('focusin', onMenuFocus);
+    document.addEventListener('keydown', onMenuKey);
+    document.addEventListener('input', function (e) {
+      if (e.target.matches && e.target.matches('.wl-range input[type="range"]')) syncRange(e.target);
+    });
+    window.addEventListener('resize', function () { each(document, '.wl-folder-tabs', alignFolderTab); });
+    Woodland.init(document);
+    // Webfonts change tab widths a little, so line the folder grain up again once they arrive.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { each(document, '.wl-folder-tabs', alignFolderTab); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

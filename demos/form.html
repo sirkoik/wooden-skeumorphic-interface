@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form · Woodland UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="../css/woodland.css">
+<script src="../js/woodland-foliage.js" defer></script>
+<script src="../js/woodland.js" defer></script>
+</head>
+<body class="wl-page wl-forest">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<a href="dialog.html">Dialog</a>
+<a href="buttons.html">Buttons &amp; text</a>
+<a href="menus.html">Menus</a>
+<a href="tabs.html">Tabs</a>
+<a href="form.html" aria-current="page">Form</a>
+<a href="form-states.html">Form states</a>
+<a href="cards.html">Cards</a>
+<a href="alerts.html">Alerts</a>
+<a href="breeze.html">Breeze</a>
+</nav>
+<div class="wl-demo-area">
+<main class="wl-stage" style="height: 1000px; padding: 0">
+<div id="hike-editor" style="position: absolute; left: 200px; top: 56px; width: 800px">
+<div class="wl-foliage-spot" data-wl-foliage="sprig" style="position: absolute; z-index: 0; left: -160px; bottom: 40px"></div>
+
+<div class="wl-frame" style="z-index: 1">
+<div class="wl-frame-bevel" aria-hidden="true"></div>
+<span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
+
+<div class="wl-frame-panel wl-maple wl-engrave" style="padding: 58px 52px 38px; color: var(--wl-bark)">
+<div style="text-align: center">
+<h1 class="wl-heading" style="font-size: 31px; line-height: 38px; letter-spacing: -0.005em">Log a hike</h1>
+<p class="wl-meta" style="margin: 6px 0 0; font-size: 18px; line-height: 24px">Where you went, and what you saw on the way.</p>
+</div>
+
+<form id="hike-form" novalidate style="margin-top: 26px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start">
+<div>
+<label class="wl-label" for="f-name">Hike name</label>
+<input id="f-name" name="name" type="text" class="wl-field" placeholder="Morning on the ridge" autocomplete="off" required value="Morning on the ridge">
+<p id="f-name-err" class="wl-error-text" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7.5v5.5 M12 16.5h.01"></path></svg>Give this hike a name.</p>
+</div>
+<div>
+<label class="wl-label" for="f-trail">Trail</label>
+<select id="f-trail" name="trail" class="wl-select">
+<option value="creek">Creek loop</option>
+<option value="ridge" selected>Ridge path</option>
+<option value="mill">Old mill trail</option>
+</select>
+</div>
+</div>
+
+<div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px">
+<label class="wl-label" for="f-notes" style="margin: 0">Notes</label>
+<span class="wl-meta">Optional</span>
+</div>
+<textarea id="f-notes" name="notes" class="wl-field" rows="3" placeholder="What was the trail like?">Frost on the ferns until nine. A woodpecker was hard at work near the old mill.</textarea>
+</div>
+
+<fieldset class="wl-fieldset">
+<legend class="wl-legend">Weather</legend>
+<div style="display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 4px">
+<label class="wl-choice"><input type="radio" class="wl-radio" name="weather" value="clear" checked>Clear</label>
+<label class="wl-choice"><input type="radio" class="wl-radio" name="weather" value="cloudy">Cloudy</label>
+<label class="wl-choice"><input type="radio" class="wl-radio" name="weather" value="rain">Rain</label>
+<label class="wl-choice"><input type="radio" class="wl-radio" name="weather" value="snow">Snow</label>
+</div>
+</fieldset>
+
+<fieldset class="wl-fieldset">
+<legend class="wl-legend">Spotted along the way</legend>
+<div style="display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 4px">
+<label class="wl-choice"><input type="checkbox" class="wl-check" name="seen" value="deer" checked>Deer</label>
+<label class="wl-choice"><input type="checkbox" class="wl-check" name="seen" value="fox">Fox tracks</label>
+<label class="wl-choice"><input type="checkbox" class="wl-check" name="seen" value="mushrooms" checked>Mushrooms</label>
+<label class="wl-choice"><input type="checkbox" class="wl-check" name="seen" value="waterfall">Waterfall</label>
+</div>
+</fieldset>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start">
+<div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px">
+<label class="wl-label" for="f-diff" style="margin: 0">Difficulty</label>
+<output for="f-diff" class="wl-heading" style="font-size: 16px; line-height: 22px">Hard</output>
+</div>
+<div class="wl-range" style="--wl-range: .75">
+<div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div>
+<input id="f-diff" name="difficulty" type="range" min="1" max="5" step="1" value="4" data-wl-labels="Easy,Gentle,Moderate,Hard,Steep">
+</div>
+<div class="wl-meta" aria-hidden="true" style="display: flex; justify-content: space-between; margin-top: 4px"><span>Easy</span><span>Steep</span></div>
+</div>
+<div>
+<label class="wl-label" for="f-share">Share with the cabin group</label>
+<div style="display: flex; align-items: center; gap: 14px; min-height: 44px">
+<input id="f-share" name="share" type="checkbox" role="switch" class="wl-switch" checked>
+<span id="f-share-text" class="wl-heading" aria-hidden="true" style="font-size: 16px; line-height: 22px">On</span>
+</div>
+</div>
+</div>
+
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding-top: 22px; border-top: 1px solid rgba(74,40,14,0.35); box-shadow: inset 0 1px 0 rgba(255,238,205,0.55)">
+<button type="button" class="wl-btn wl-btn--maple" id="clear">Clear</button>
+<button type="submit" class="wl-btn wl-btn--walnut">Save hike</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 420px; top: -17px"></div>
+
+<div class="wl-medallion" aria-hidden="true" style="left: 354px; top: -31px">
+<div class="wl-medallion-face"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3a1c0a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 8 5-5 5 15H2L8 3z"></path></svg></div>
+</div>
+</div>
+
+<div id="saved" class="wl-note wl-walnut" role="status" hidden style="position: absolute; left: 380px; top: 400px; width: 440px">
+<p id="saved-text"></p>
+<button type="button" class="wl-btn wl-btn--maple" id="again">Log another hike</button>
+</div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.getElementById('hike-form');
+  var name = form.elements.name;
+  var err = document.getElementById('f-name-err');
+  var share = form.elements.share;
+  var shareText = document.getElementById('f-share-text');
+  var editor = document.getElementById('hike-editor');
+  var saved = document.getElementById('saved');
+
+  function showError(on) {
+    err.hidden = !on;
+    name.setAttribute('aria-invalid', on ? 'true' : 'false');
+    if (on) name.setAttribute('aria-describedby', 'f-name-err'); else name.removeAttribute('aria-describedby');
+  }
+  function syncShare() { shareText.textContent = share.checked ? 'On' : 'Off'; }
+  function clearForm() {
+    name.value = '';
+    form.elements.trail.value = 'creek';
+    form.elements.notes.value = '';
+    form.elements.weather.value = 'clear';
+    Array.prototype.forEach.call(form.elements.seen, function (c) { c.checked = false; });
+    form.elements.difficulty.value = 3;
+    form.elements.difficulty.dispatchEvent(new Event('input', { bubbles: true }));
+    share.checked = false;
+    syncShare();
+    showError(false);
+  }
+
+  name.addEventListener('input', function () { if (name.value.trim()) showError(false); });
+  share.addEventListener('change', syncShare);
+  document.getElementById('clear').addEventListener('click', function () { clearForm(); name.focus(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!name.value.trim()) { showError(true); name.focus(); return; }
+    document.getElementById('saved-text').textContent = 'Saved “' + name.value.trim() + '” to Cabin Notes.';
+    editor.hidden = true;
+    saved.hidden = false;
+    document.getElementById('again').focus();
+  });
+  document.getElementById('again').addEventListener('click', function () {
+    clearForm();
+    saved.hidden = true;
+    editor.hidden = false;
+    name.focus();
+  });
+});
+</script>
+</div>
+</body>
+</html>
