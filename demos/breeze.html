@@ -25,13 +25,13 @@
 <a href="breeze.html" aria-current="page">Breeze</a>
 </nav>
 <div class="wl-demo-area">
-<main class="wl-stage" style="height: 800px; padding: 0">
+<main class="wl-stage" style="height: 900px; padding: 0">
 <div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 600px; top: -20px"></div>
 <div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-zone="journal" style="position: absolute; z-index: 0; left: 860px; top: 70px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55))"></div>
 
 <div style="position: absolute; left: 64px; top: 56px; width: 700px">
 <h1 class="wl-page-title">Leaves in the breeze</h1>
-<p class="wl-page-lede">Leaves rustle when the pointer brushes past them or a panel scrolls. They hold still when the device asks for less motion, unless the person turns the breeze back on.</p>
+<p class="wl-page-lede">Leaves rustle when the pointer brushes past them, when a panel scrolls, and now and then on their own. They hold still when the device asks for less motion, unless the person turns the breeze back on.</p>
 </div>
 
 <section aria-labelledby="motion-h" class="wl-frame wl-frame--thin" style="position: absolute; z-index: 1; left: 64px; top: 230px; width: 470px">
@@ -63,6 +63,14 @@
 </span>
 </label>
 </fieldset>
+<div style="display: flex; align-items: flex-start; gap: 14px; padding: 12px 4px 4px; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)">
+<input type="checkbox" role="switch" class="wl-switch" id="bz-gusts" checked aria-describedby="bz-gusts-text">
+<div style="flex: 1; min-width: 0">
+<label for="bz-gusts" class="wl-heading" style="display: block; font-size: 18px; line-height: 24px; cursor: pointer">Gusts now and then</label>
+<p id="bz-gusts-text" style="margin: 0; font-size: 16px; line-height: 22px; color: var(--wl-ink-soft)">Every so often a soft wind crosses the leaves by itself.</p>
+<button type="button" class="wl-btn wl-btn--sm wl-btn--walnut" id="bz-stir" style="margin-top: 10px">Send a gust now</button>
+</div>
+</div>
 <div role="status" style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 9px; background: rgba(90,50,18,0.12); box-shadow: inset 0 2px 5px rgba(50,25,6,0.45), inset 0 0 0 1px rgba(90,50,18,0.4), 0 1px 0 rgba(255,240,215,0.7)">
 <span id="bz-disc" class="wl-resin wl-resin--sm wl-resin--ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff6e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"></path></svg></span>
 <span id="bz-status" style="flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--wl-bark)">The breeze is on. Brush past a leaf, or scroll the journal.</span>
@@ -92,6 +100,8 @@
 document.addEventListener('DOMContentLoaded', function () {
   var breeze = Woodland.breeze;
   var radios = document.querySelectorAll('input[name="breeze"]');
+  var gusts = document.getElementById('bz-gusts');
+  var stirButton = document.getElementById('bz-stir');
   var disc = document.getElementById('bz-disc');
   var status = document.getElementById('bz-status');
   var TONE = {
@@ -100,9 +110,11 @@ document.addEventListener('DOMContentLoaded', function () {
     info: ['M12 10.5v6.5 M12 7h.01', '#fff6e4']
   };
   function refresh() {
-    var pref = breeze.getPreference(), on = breeze.isOn(), less = breeze.deviceAsksForLessMotion();
+    var pref = breeze.getPreference(), on = breeze.isOn(), less = breeze.deviceAsksForLessMotion(), gusting = breeze.getGusts();
     Array.prototype.forEach.call(radios, function (r) { r.checked = r.value === pref; });
-    var tone = 'ok', text = 'The breeze is on. Brush past a leaf, or scroll the journal.';
+    gusts.checked = gusting;
+    stirButton.disabled = !(on && gusting);
+    var tone = 'ok', text = gusting ? 'The breeze is on. Brush past a leaf, scroll the journal, or wait for a gust.' : 'The breeze is on, without gusts. Brush past a leaf, or scroll the journal.';
     if (on && less) text = 'The breeze is on, even though your device asks for less motion.';
     if (!on && pref === 'never') { tone = 'info'; text = 'The breeze is off. The leaves stay still.'; }
     if (!on && pref !== 'never') { tone = 'warn'; text = 'Your device asks for less motion, so the leaves are still. Choose Always to let them move.'; }
@@ -114,6 +126,8 @@ document.addEventListener('DOMContentLoaded', function () {
   Array.prototype.forEach.call(radios, function (r) {
     r.addEventListener('change', function () { breeze.setPreference(r.value); });
   });
+  gusts.addEventListener('change', function () { breeze.setGusts(gusts.checked); });
+  stirButton.addEventListener('click', function () { breeze.stir(); });
   document.addEventListener('wl-breezechange', refresh);
   refresh();
 });

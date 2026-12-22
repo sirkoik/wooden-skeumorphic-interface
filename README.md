@@ -24,7 +24,7 @@ Then visit http://localhost:8000. Each page in `demos/` shows one part of the ki
 | [Form states](demos/form-states.html) | Every field and choice at rest, focused, in error and disabled |
 | [Cards](demos/cards.html) | Maple and walnut cards, tags, a leaf toggle and cards you choose between |
 | [Alerts](demos/alerts.html) | Inline alerts, a sign hung from two nails, and toasts |
-| [Breeze](demos/breeze.html) | Leaves that sway on pointer and scroll, and the motion setting that keeps them still |
+| [Breeze](demos/breeze.html) | Leaves that sway on pointer, scroll and the odd gust, and the motion settings that keep them still |
 
 The demos are laid out at 1200px wide. The kit's classes themselves are not tied to that width.
 
@@ -144,7 +144,9 @@ Spots you add later need `Woodland.init(container)`. For still leaves without th
 
 ## Motion
 
-Leaves sway when the pointer moves past them or their zone scrolls. Each leaf turns away from the push and settles in a few damped swings. Everything runs on the Web Animations API and nothing moves on its own.
+Leaves sway when the pointer moves past them or their zone scrolls. Each leaf turns away from the push and settles in a few damped swings. Everything runs on the Web Animations API.
+
+Now and then a gust blows on its own: a soft wave of wind crosses the window, usually from the left, and stirs the leaves in view one after another. Gusts are gentler than a brush, and a few leaves miss each one. The first comes 4 to 9 seconds after the page opens, then one every 10 to 24 seconds. None blow while the tab is hidden.
 
 The setting is one of `device`, `always` or `never`, and it is kept in `localStorage` under `woodland-breeze`, so it holds across pages:
 
@@ -152,13 +154,18 @@ The setting is one of `device`, `always` or `never`, and it is kept in `localSto
 - **`always`:** lets people who want the breeze turn it back on.
 - **`never`:** keeps leaves still everywhere.
 
-The [Breeze](demos/breeze.html) demo has a settings panel for it. To build your own:
+Gusts have a second setting of their own, on by default and kept under `woodland-breeze-gusts`. They only blow while the breeze is on, so turning the breeze off stops them too. To keep one page free of gusts and leave the rest of the breeze alone, mark it with `data-wl-gusts="off"` on `<html>` or `<body>`.
+
+The [Breeze](demos/breeze.html) demo has a settings panel for both. To build your own:
 
 ```js
 Woodland.breeze.getPreference();        // 'device' | 'always' | 'never'
 Woodland.breeze.setPreference('always');
 Woodland.breeze.isOn();                 // true if leaves may move right now
-document.addEventListener('wl-breezechange', e => console.log(e.detail)); // { preference, on }
+Woodland.breeze.getGusts();             // true if gusts may blow
+Woodland.breeze.setGusts(false);
+Woodland.breeze.stir();                 // sends a gust now; false if the breeze or gusts are off
+document.addEventListener('wl-breezechange', e => console.log(e.detail)); // { preference, on, gusts }
 ```
 
 Turning the breeze off stops any leaf mid-swing. Button presses, sliding tabs and toasts drop their transitions too when the device asks for less motion.
@@ -169,6 +176,7 @@ Turning the breeze off stops any leaf mid-swing. Button presses, sliding tabs an
 - **Focus:** a green ring, dark on light wood and light on dark wood.
 - **Dialog:** focus moves to the dialog itself when it opens, so a screen reader reads its title and question first.
 - **Decoration:** leaves, pegs and medallions are hidden from assistive technology.
+- **Motion:** leaves hold still when the device asks for less motion. Gusts start by themselves and keep coming, so a site that leaves them on should offer a way to stop them, as WCAG 2.2.2 (Pause, Stop, Hide) asks. A link to a settings panel like the Breeze demo's will do.
 - **Selected text:** highlighted in leaf green that reads on both woods.
 
 ## Browsers
