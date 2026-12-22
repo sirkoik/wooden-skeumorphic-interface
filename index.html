@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woodland UI</title>
+<meta name="description" content="A skeuomorphic wooden interface kit in plain HTML, CSS and JavaScript: walnut and maple controls, carved text and leaves that sway in a breeze.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="css/woodland.css">
+<script src="js/woodland-foliage.js" defer></script>
+<script src="js/woodland.js" defer></script>
+<style>
+.demo-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.demo-card { display: flex; flex-direction: column; padding: 12px 12px 20px; text-decoration: none; transition: transform .15s ease; }
+.demo-card:hover { transform: translateY(-3px); }
+.demo-card:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 4px; }
+.demo-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,.6), 0 2px 5px rgba(40,18,4,.45), 0 0 0 1px rgba(45,22,6,.5); }
+.demo-card h3 { margin: 16px 8px 0; font-family: var(--wl-font-display); font-weight: 600; font-size: 21px; line-height: 26px; color: var(--wl-bark); }
+.demo-card p { margin: 6px 8px 0; font-size: 16px; line-height: 23px; color: var(--wl-ink); }
+.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), #efdcb8 url(assets/wood/maple.jpg) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
+@media (prefers-reduced-motion: reduce) { .demo-card { transition: none; } .demo-card:hover { transform: none; } }
+</style>
+</head>
+<body class="wl-page wl-forest">
+<div class="wl-demo-area">
+<main class="wl-stage" style="padding-top: 96px">
+
+<section aria-labelledby="hero-title" style="position: relative; width: 760px; margin: 0 auto">
+<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 0; left: 620px; top: 140px"></div>
+<div class="wl-frame" style="z-index: 1">
+<div class="wl-frame-bevel" aria-hidden="true"></div>
+<span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
+<div class="wl-frame-panel wl-maple wl-engrave" style="padding: 62px 56px 40px; text-align: center">
+<h1 id="hero-title" class="wl-heading" style="font-size: 44px; line-height: 52px; letter-spacing: -0.01em">Woodland UI</h1>
+<p style="margin: 14px auto 0; max-width: 560px; font-size: 20px; line-height: 30px">A skeuomorphic interface kit cut from walnut and maple, with words burned into the grain and leaves that stir when you brush past them.</p>
+<p class="wl-meta" style="margin: 10px 0 0; font-size: 17px">Plain HTML, CSS and JavaScript. No build step, no dependencies.</p>
+<div style="margin-top: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px">
+<a class="wl-btn wl-btn--maple" href="demos/breeze.html">Motion settings</a>
+<a class="wl-btn wl-btn--walnut" href="demos/dialog.html">Open the dialog</a>
+</div>
+</div>
+</div>
+<div class="wl-foliage-spot" data-wl-foliage="vine" style="position: absolute; z-index: 2; left: -55px; top: -85px"></div>
+<div class="wl-medallion" aria-hidden="true" style="left: calc(50% - 46px); top: -31px">
+<div class="wl-medallion-face"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#3a1c0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14c0 9-5 14-13 14z"></path><path d="M5 19l7-7"></path></svg></div>
+</div>
+</section>
+
+<section aria-labelledby="parts-title" style="margin-top: 72px">
+<h2 id="parts-title" class="wl-section-title">The pieces</h2>
+<p style="margin: 4px 0 0; font-style: italic; font-size: 17px; line-height: 24px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,0.6)">Each page shows one part of the kit, working.</p>
+<div class="demo-grid">
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/dialog.html"><img src="assets/previews/dialog.jpg" alt="" width="720" height="450" loading="lazy"><h3>Dialog</h3><p>A walnut frame with mitred rails, a carved title and three kinds of button.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/buttons.html"><img src="assets/previews/buttons.jpg" alt="" width="720" height="450" loading="lazy"><h3>Buttons &amp; text</h3><p>Walnut, maple and burned-in buttons in every state, and the type that sits in the grain.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/menus.html"><img src="assets/previews/menus.jpg" alt="" width="720" height="450" loading="lazy"><h3>Menus</h3><p>A menu bar and a menu button, with checkable items, a submenu and full keyboard control.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/tabs.html"><img src="assets/previews/tabs.jpg" alt="" width="720" height="450" loading="lazy"><h3>Tabs</h3><p>Folder tabs cut from their panel’s own board, a sliding segmented control and quiet tabs.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/form.html"><img src="assets/previews/form.jpg" alt="" width="720" height="450" loading="lazy"><h3>Form</h3><p>Text, a dropdown, notes, radios, checkboxes, a slider and a switch, with validation.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/form-states.html"><img src="assets/previews/form-states.jpg" alt="" width="720" height="450" loading="lazy"><h3>Form states</h3><p>Every field and choice at rest, focused, in error and disabled.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/cards.html"><img src="assets/previews/cards.jpg" alt="" width="720" height="450" loading="lazy"><h3>Cards</h3><p>Maple and walnut cards, tags, a leaf toggle and cards you can choose between.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/alerts.html"><img src="assets/previews/alerts.jpg" alt="" width="720" height="450" loading="lazy"><h3>Alerts</h3><p>Resin-coloured alerts, a sign hung from two nails, and toasts.</p></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/breeze.html"><img src="assets/previews/breeze.jpg" alt="" width="720" height="450" loading="lazy"><h3>Breeze</h3><p>Leaves that sway when brushed, scrolled or caught by a gust, and the settings that keep them still.</p></a>
+</div>
+</section>
+
+<section aria-labelledby="use-title" class="wl-board wl-maple wl-engrave" style="margin-top: 64px">
+<span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
+<span class="wl-peg wl-peg--br" aria-hidden="true"></span>
+<h2 id="use-title" class="wl-heading" style="font-size: 25px; line-height: 30px">Use it in a page</h2>
+<p style="margin: 6px 0 0; font-size: 18px; line-height: 27px">Link the stylesheet and the two scripts, then use the <code>wl-</code> classes. The scripts are only needed for leaves, menus, tabs, sliders and toasts; buttons, fields and cards are pure CSS.</p>
+<pre class="code"><code>&lt;link rel="stylesheet" href="css/woodland.css"&gt;
+&lt;script src="js/woodland-foliage.js" defer&gt;&lt;/script&gt;
+&lt;script src="js/woodland.js" defer&gt;&lt;/script&gt;
+
+&lt;div class="wl-board wl-maple wl-engrave"&gt;
+  &lt;button class="wl-btn wl-btn--maple"&gt;Cancel&lt;/button&gt;
+  &lt;button class="wl-btn wl-btn--walnut"&gt;Save&lt;/button&gt;
+  &lt;div class="wl-foliage-spot" data-wl-foliage="sprig"
+       style="position: absolute; right: -40px; top: -120px"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p style="margin: 14px 0 0; font-size: 17px; line-height: 26px; color: var(--wl-ink-soft)">The README lists every class, the scripting hooks and how to regenerate the wood and leaves.</p>
+</section>
+</main>
+</div>
+</body>
+</html>
