@@ -1,6 +1,7 @@
 """Woodland UI foliage.
 
-Draws the vine, sprig and garland as vector leaves. Every leaf is its own
+Draws the vine, sprig and garland as vector leaves: the kit's own vine, and the leaves, flowers and
+fruit of the tree each wood comes from (tools/trees.py). Every leaf is its own
 <g class="wl-leaf"> that pivots on its stem, so js/woodland.js can sway it,
 and the leaf shapes are shared through <use> to keep the markup small.
 
@@ -25,6 +26,11 @@ The markup in js/woodland-foliage.js can change with the seasons
   - .wl-leaf-early  leaves that fall first (autumn)
 The extras carry display="none", so without the seasons stylesheet the
 leaves look exactly as the still SVG files do.
+
+The trees (maple, oak, pine, birch, cherry) grow on the same vines, with their own leaf shapes and,
+instead of blossom, their own extras: .wl-bloom for spring flowers and catkins, and .wl-extra for
+fruit, cones and catkins, shown in the seasons their data-wl-when lists. The still SVGs are the
+vine only.
 """
 import math
 import random
@@ -170,7 +176,7 @@ def vine(p, curve, n, L0, L1, seed, gravity=0.7, width=4.0, t0=0.06, t1=0.97, th
     stem = "M{:.1f} {:.1f}C{:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f}".format(*sum(curve, ()))
     stems = [f'<path d="{stem}" fill="none" stroke="#2c2414" stroke-opacity="0.55" stroke-width="{width+1.6:.1f}" stroke-linecap="round"></path>',
              f'<path d="{stem}" fill="none" stroke="url(#{p}st)" stroke-width="{width:.1f}" stroke-linecap="round"></path>']
-    leaves, blooms, buds = [], [], []
+    leaves, blooms, buds, nodes = [], [], [], []
     for i in range(n):
         t = t0 + (t1 - t0) * i / max(1, n - 1) + rnd.uniform(-0.015, 0.015)
         x, y, a = bez(curve, t)
@@ -186,6 +192,7 @@ def vine(p, curve, n, L0, L1, seed, gravity=0.7, width=4.0, t0=0.06, t1=0.97, th
         r = math.radians(ang)
         ux, uy = math.sin(r), -math.cos(r)  # unit vector base -> tip
         mx, my = x + ux * L * 0.5, y + uy * L * 0.5
+        nodes.append({"i": i, "x": x, "y": y, "a": a, "side": side, "px": px, "py": py, "ang": ang, "L": L})
         cls = "wl-leaf"
         if themed:
             fate = extra.random()
@@ -223,51 +230,69 @@ def vine(p, curve, n, L0, L1, seed, gravity=0.7, width=4.0, t0=0.06, t1=0.97, th
         lx, ly = k * 0.9, rr * math.sin(th) - (14 - rr) * 0.2
         pts.append((x + lx * c - ly * s_, y + lx * s_ + ly * c))
     d = "M" + "L".join(f"{px:.1f} {py:.1f}" for px, py in pts)
-    stems.append(f'<path d="{d}" fill="none"{paint("stroke", "--wl-tendril", TENDRIL, themed)} stroke-width="1.4" stroke-linecap="round"></path>')
+    tendril = ' class="wl-tendril"' if themed else ""
+    stems.append(f'<path{tendril} d="{d}" fill="none"{paint("stroke", "--wl-tendril", TENDRIL, themed)} stroke-width="1.4" stroke-linecap="round"></path>')
     if themed:
         if buds:
             stems.append(f'<g class="wl-buds" display="none" fill="#6a3720" stroke="#3b1d0e" stroke-width="0.5">{"".join(buds)}</g>')
         stems.append(snow_on(p, curve, width, seed))
-    return stems, leaves + blooms
+    return {"stems": stems, "leaves": leaves, "blooms": blooms, "nodes": nodes, "seed": seed, "gravity": gravity, "curve": curve}
 
 
 def off(curve, dx, dy):
     return [(x + dx, y + dy) for x, y in curve]
 
 
-def body(kind, p, themed=False):
+def vines(kind, p, themed=False):
+    """The vines of one drawing, in the order they are drawn (later ones on top)."""
     k = {"themed": themed}
     if kind == "vine":
         o = (24, 30)
         a = vine(p, off([(8, 70), (120, 46), (250, 104), (372, 72)], *o), 15, 66, 28, 3, gravity=0.9, **k)
         b = vine(p, off([(34, 66), (96, 150), (20, 230), (70, 330)], *o), 11, 60, 28, 8, gravity=0.6, width=3.2, **k)
         c = vine(p, off([(20, 60), (-10, 40), (20, 10), (60, 8)], *o), 5, 54, 36, 12, gravity=0.2, width=3.0, **k)
-        parts = c[0] + c[1] + b[0] + b[1] + a[0] + a[1]
-        return 420, 380, parts
+        return 420, 380, [c, b, a]
     if kind == "sprig":
         a = vine(p, [(200, 230), (190, 170), (150, 120), (92, 70)], 9, 58, 30, 21, gravity=-0.2, width=3.4, **k)
         b = vine(p, [(206, 232), (230, 180), (250, 140), (262, 92)], 5, 46, 28, 33, gravity=-0.3, width=3.0, **k)
-        return 300, 250, b[0] + b[1] + a[0] + a[1]
+        return 300, 250, [b, a]
     if kind == "garland":
         a = vine(p, [(470, 34), (360, 22), (210, 52), (40, 30)], 18, 50, 28, 51, gravity=1.25, width=3.4, **k)
         b = vine(p, [(470, 34), (500, 30), (520, 40), (540, 60)], 3, 40, 30, 57, gravity=1.4, width=3.0, t1=0.9, **k)
-        return 580, 130, b[0] + b[1] + a[0] + a[1]
+        return 580, 130, [b, a]
     raise ValueError(kind)
+
+
+def body(kind, p, themed=False):
+    w, h, vs = vines(kind, p, themed)
+    return w, h, [x for v in vs for x in v["stems"] + v["leaves"] + v["blooms"]]
 
 
 TOKEN = "__wl__"
 
 
 def write_js(path):
+    """Writes the drawings for every tree. Each drawing keeps its stems and leaves once, with a slot
+    after each vine for that tree's extras (number n in parts is slot n); each tree has its own defs,
+    so the same leaves take its leaf shapes."""
     import json
-    data = {}
+    import trees
+    data = {"token": TOKEN, "trees": ["vine"] + list(trees.TREES),
+            "defs": {"vine": defs(TOKEN, themed=True)}, "shapes": trees.shapes()}
+    for t in trees.TREES:
+        data["defs"][t] = trees.defs(TOKEN, t)
     for k in ("vine", "sprig", "garland"):
-        w, h, parts = body(k, TOKEN, themed=True)
-        data[k] = {"w": w, "h": h, "svg": defs(TOKEN, themed=True) + "".join(parts)}
+        w, h, vs = vines(k, TOKEN, themed=True)
+        parts, xs = [], {"vine": []}
+        for i, v in enumerate(vs):
+            parts += ["".join(v["stems"] + v["leaves"]), i]
+            xs["vine"].append("".join(v["blooms"]))
+            for t in trees.TREES:
+                xs.setdefault(t, []).append(trees.extras(TOKEN, t, v))
+        data[k] = {"w": w, "h": h, "parts": parts, "extras": xs}
     with open(path, "w") as f:
         f.write("/* Generated by tools/foliage.py. Do not edit by hand. */\n")
         f.write("window.WoodlandFoliage = " + json.dumps(data, separators=(",", ":")) + ";\n")
-        f.write("window.WoodlandFoliage.token = " + json.dumps(TOKEN) + ";\n")
 
 
 def write_svgs(folder):

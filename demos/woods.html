@@ -32,6 +32,13 @@
 .wd-sp-name { display: block; font-family: var(--wl-font-display); font-weight: 600; font-size: 17px; line-height: 22px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
 .wd-sp-note { display: block; margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 .wd-rack-label { margin: 30px 0 0; font-weight: 700; font-size: 13px; line-height: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.wd-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 24px; margin-top: 18px; }
+.wd-plot { padding: 8px 22px 22px; }
+.wd-plot .wl-foliage-spot { width: 300px; height: 250px; margin: 0 auto; }
+.wd-plot .wd-name { margin-top: 0; }
+.wd-when { display: none; }
+.wd-when--summer, html[data-wl-season="spring"] .wd-when--spring, html[data-wl-season="fall"] .wd-when--fall, html[data-wl-season="winter"] .wd-when--winter { display: inline; }
+html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: none; }
 .wd-code { margin: 16px 0 0; padding: 12px 16px; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; white-space: pre; background: rgba(255,249,236,.55); box-shadow: inset 0 2px 5px rgba(50,25,6,.4), inset 0 0 0 1px rgba(90,50,18,.4), 0 1px 0 rgba(255,240,215,.6); }
 </style>
 </head>
@@ -192,7 +199,7 @@
 
 <section aria-labelledby="wd-mix-h" class="wl-card wl-maple wl-engrave" style="padding: 26px 28px 28px">
 <h2 id="wd-mix-h" class="wl-heading" style="font-size: 22px; line-height: 28px">Mix your own</h2>
-<p style="margin: 6px 0 0; font-size: 16px; line-height: 23px">Any element can take its own woods. The panel wood sets the trim too, unless you name one.</p>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 23px">Any element can take its own woods. The panel wood sets the trim too, unless you name one, and leaves on it grow its tree.</p>
 <div class="wd-row" style="margin-top: 16px; gap: 14px">
 <div>
 <label class="wl-label" for="wd-panel">Panel</label>
@@ -217,6 +224,7 @@
 </div>
 </div>
 <div id="wd-sample" class="wl-board wl-maple wl-engrave" data-wl-wood="birch" data-wl-trim="cherry" style="margin-top: 22px; padding: 20px 22px 22px">
+<div class="wl-foliage-spot" data-wl-foliage="sprig" style="position: absolute; z-index: 1; right: 6px; bottom: 4px; transform: scale(.48); transform-origin: 100% 100%"></div>
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span><span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <p class="wl-heading" style="margin: 0 0 0 10px; font-size: 19px; line-height: 24px"><span data-wl-wood-name="Panel"></span> board</p>
 <p style="margin: 4px 0 0 10px; font-size: 15px; line-height: 21px; color: var(--wl-ink-soft)">With <span data-wl-wood-name="trim"></span> on the main button.</p>
@@ -251,6 +259,19 @@
 <figure class="wd-specimen" data-wl-trim="cherry"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Aged cherry</span><span class="wd-sp-note">Cherry after years in the light.</span></figcaption></figure>
 </div>
 </section>
+
+<section aria-labelledby="wd-leaves-h" style="margin-top: 64px">
+<h2 id="wd-leaves-h" class="wl-section-title">The leaves</h2>
+<p class="wd-sp-note" style="margin-top: 6px; max-width: 760px">Leaves grow the tree of the wood beneath them, with its flowers in spring, its fruit in summer, its colours in fall, and what it keeps for winter. Choose a season at the top of the page to walk them through the year.</p>
+<div class="wd-plots">
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="maple"><div class="wl-foliage-spot" data-wl-foliage="sprig"></div><p class="wd-name wl-heading">Maple</p><p class="wd-note"><span class="wd-when wd-when--spring">Red tassels of flowers hang out before the leaves open.</span><span class="wd-when wd-when--summer">Keys in pairs, still green, among five-pointed leaves.</span><span class="wd-when wd-when--fall">Scarlet and orange, and the keys spin down.</span><span class="wd-when wd-when--winter">Bare, but for a few dry leaves and red buds.</span></p></div>
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="oak"><div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip></div><p class="wd-name wl-heading">White oak</p><p class="wd-note"><span class="wd-when wd-when--spring">Strings of catkins shed pollen on the wind.</span><span class="wd-when wd-when--summer">Lobed leaves, and green acorns in their cups.</span><span class="wd-when wd-when--fall">Russet, with the acorns ripening brown.</span><span class="wd-when wd-when--winter">It holds on to its dry leaves until spring.</span></p></div>
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="pine"><div class="wl-foliage-spot" data-wl-foliage="sprig"></div><p class="wd-name wl-heading">Pine</p><p class="wd-note"><span class="wd-when wd-when--spring">Yellow pollen cones, and new shoots like candles.</span><span class="wd-when wd-when--summer">Tufts of needles and last year's cones.</span><span class="wd-when wd-when--fall">The oldest needles turn yellow and drop.</span><span class="wd-when wd-when--winter">Evergreen under the snow.</span></p></div>
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="birch"><div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip></div><p class="wd-name wl-heading">Birch</p><p class="wd-note"><span class="wd-when wd-when--spring">Long yellow catkins among the first small leaves.</span><span class="wd-when wd-when--summer">Seed catkins, green going olive.</span><span class="wd-when wd-when--fall">Gold, with next year's catkins already formed.</span><span class="wd-when wd-when--winter">Bare, its catkins waiting for spring.</span></p></div>
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="cherry"><div class="wl-foliage-spot" data-wl-foliage="sprig"></div><p class="wd-name wl-heading">Cherry</p><p class="wd-note"><span class="wd-when wd-when--spring">Clusters of pale pink blossom.</span><span class="wd-when wd-when--summer">Cherries in pairs and threes.</span><span class="wd-when wd-when--fall">Reds and oranges.</span><span class="wd-when wd-when--winter">Bare, with red-brown buds.</span></p></div>
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="walnut"><div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip></div><p class="wd-name wl-heading">Walnut, and the rest</p><p class="wd-note">Walnut, and any wood without a tree of its own, grows the kit's own vine.</p></div>
+</div>
+</section>
 </main>
 <script>
 (function () {
@@ -260,6 +281,8 @@
     sample.setAttribute('data-wl-wood', panel.value);
     sample.setAttribute('data-wl-trim', trim.value);
     code.textContent = '<div class="wl-board wl-maple"\n     data-wl-wood="' + panel.value + '"\n     data-wl-trim="' + trim.value + '">';
+    // Its sprig grows the new panel wood's tree.
+    if (window.Woodland && Woodland.foliage) Woodland.foliage.refresh(sample);
   }
   panel.addEventListener('change', mix);
   trim.addEventListener('change', mix);

@@ -6,7 +6,9 @@
  *   <script src="js/woodland.js" defer></script>
  *
  * On DOMContentLoaded it wires up everything already in the page:
- *   - foliage: draws leaves into .wl-foliage-spot elements
+ *   - foliage: draws leaves into .wl-foliage-spot elements: the tree of the wood each grows on
+ *     (maple, oak, pine, birch or cherry), or the kit's own vine, and draws them again when the
+ *     wood changes
  *   - the breeze: leaves sway when the pointer brushes past or a zone scrolls,
  *     and now and then a soft gust crosses them on its own
  *   - menus: menu bars and menu buttons ([aria-haspopup="menu"])
@@ -35,21 +37,50 @@
 
   var plantCount = 0;
 
-  // Draws leaves into one .wl-foliage-spot. Every copy gets its own id prefix so
-  // the gradients and leaf shapes of one copy never clash with another's.
+  // The tree a spot grows: named by the nearest data-wl-tree, or else by the nearest data-wl-wood.
+  // Walnut, the forest itself and any wood without a tree of its own grow the kit's vine.
+  function treeOf(el) {
+    var data = window.WoodlandFoliage;
+    // Inside a shadow root, closest stops at the root: then the page's own wood counts.
+    var n = (el && el.closest && el.closest('[data-wl-tree], [data-wl-wood]')) || document.documentElement;
+    var name = n.getAttribute('data-wl-tree') || n.getAttribute('data-wl-wood');
+    return data && data.defs && name && name !== 'vine' && data.defs[name] ? name : 'vine';
+  }
+
+  // Draws leaves into one .wl-foliage-spot, or draws them again if its tree has changed. Every
+  // copy gets its own id prefix so the gradients and leaf shapes of one never clash with another's.
   function plant(spot) {
-    if (spot.__wlPlanted) return;
     var data = window.WoodlandFoliage;
     var kind = spot.getAttribute('data-wl-foliage');
     if (!data || !data[kind]) return;
-    var art = data[kind];
+    var tree = treeOf(spot);
+    if (spot.__wlPlanted && spot.__wlTree === tree) return;
+    var art = data[kind], extras = art.extras[tree];
     var prefix = 'wl' + (++plantCount) + kind.charAt(0) + '-';
-    var markup = art.svg.split(data.token).join(prefix);
+    var markup = (data.defs[tree] + art.parts.map(function (part) {
+      return typeof part === 'number' ? extras[part] : part;
+    }).join('')).split(data.token).join(prefix);
     spot.setAttribute('aria-hidden', 'true');
-    spot.innerHTML = '<svg class="wl-foliage" xmlns="http://www.w3.org/2000/svg" width="' + art.w + '" height="' + art.h +
+    spot.innerHTML = '<svg class="wl-foliage wl-foliage--' + tree + '" xmlns="http://www.w3.org/2000/svg" width="' + art.w + '" height="' + art.h +
       '" viewBox="0 0 ' + art.w + ' ' + art.h + '" focusable="false">' + markup + '</svg>';
     spot.__wlPlanted = true;
+    spot.__wlTree = tree;
   }
+
+  Woodland.foliage = {
+    // 'vine' | 'maple' | 'oak' | 'pine' | 'birch' | 'cherry': what grows on an element.
+    treeOf: treeOf,
+    // Draws again any leaves in root whose tree has changed, e.g. after you change data-wl-tree.
+    // Changes of wood through js/woodland-woods.js do this for you. Leaves not yet drawn are left
+    // for Woodland.init.
+    refresh: function (root) {
+      root = root || document;
+      if (root.nodeType === 1 && root.matches('.wl-foliage-spot') && root.__wlPlanted) plant(root);
+      each(root, '.wl-foliage-spot[data-wl-foliage]', function (spot) {
+        if (spot.__wlPlanted) plant(spot);
+      });
+    }
+  };
 
   /* ------------------------------------------------------------------ */
   /* The breeze                                                         */
@@ -694,6 +725,8 @@
 
   Woodland.init = function (root) {
     root = root || document;
+    // In the forest, new pieces get their woods first, so their leaves can match them.
+    if (Woodland.woods && Woodland.woods.init) Woodland.woods.init(root);
     each(root, '.wl-foliage-spot[data-wl-foliage]', plant);
     initMenubars(root);
     initTabs(root);
@@ -715,6 +748,7 @@
       if (e.target.matches && e.target.matches('.wl-range input[type="range"]')) syncRange(e.target);
     });
     window.addEventListener('resize', function () { each(document, '.wl-folder-tabs', alignFolderTab); });
+    document.addEventListener('wl-woodchange', function () { Woodland.foliage.refresh(document); });
     Woodland.init(document);
     scheduleGust(true);
     flutter();

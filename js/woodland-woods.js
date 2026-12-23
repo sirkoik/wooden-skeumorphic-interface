@@ -12,6 +12,8 @@
  *     birch or cherry, or "forest", where every piece (frame, card, board, tabs...) is cut from its
  *     own pair of woods
  *   - wires up controls marked data-wl-control="wood": a <select>, or radios inside a fieldset
+ * js/woodland.js grows each wood's own tree in the leaves; in the forest, leaves on a piece match it,
+ * and leaves that grow outside any piece get a tree of their own (data-wl-tree).
  * Woodland.woods is the API.
  */
 (function () {
@@ -35,6 +37,15 @@
   // Two cycles of different lengths, so neighbouring pieces differ and the pairs keep changing.
   var FOREST_PANELS = ['oak', 'cherry', 'maple', 'pine', 'birch'];
   var FOREST_TRIMS = ['walnut', 'oak', 'cherry', 'pine', 'maple', 'birch'];
+  // Leaves that grow outside any piece get a tree of their own, from a list that starts at a
+  // different place on each page (walnut's is the kit's vine).
+  var SPOTS = '.wl-foliage-spot';
+  var FOREST_TREES = ['maple', 'pine', 'cherry', 'oak', 'birch', 'walnut'];
+  var treeStart = (function () {
+    var h = 0, path = location.pathname || '';
+    for (var i = 0; i < path.length; i++) h = (h * 31 + path.charCodeAt(i)) % 9973;
+    return h;
+  })();
 
   var memory = {};
   function load() {
@@ -58,7 +69,7 @@
   /* The forest mix                                                     */
   /* ------------------------------------------------------------------ */
 
-  var count = 0;
+  var count = 0, trees = 0;
   function mixIn(el) {
     // Skip pieces already mixed, and pieces the page pinned to a wood of its own.
     if (el.hasAttribute('data-wl-forest') || el.hasAttribute('data-wl-wood') || el.hasAttribute('data-wl-trim')) return;
@@ -67,11 +78,27 @@
     el.setAttribute('data-wl-trim', FOREST_TRIMS[count % FOREST_TRIMS.length]);
     count++;
   }
+  function loose(spot) {
+    for (var n = spot.parentElement; n && n !== html; n = n.parentElement) {
+      if (n.hasAttribute('data-wl-wood') || n.hasAttribute('data-wl-tree') || n.matches(PIECES)) return false;
+    }
+    return true;
+  }
+  function mixSpot(spot) {
+    if (spot.hasAttribute('data-wl-forest') || spot.hasAttribute('data-wl-tree') || spot.hasAttribute('data-wl-wood') || !loose(spot)) return;
+    spot.setAttribute('data-wl-forest', '');
+    spot.setAttribute('data-wl-tree', FOREST_TREES[(treeStart + trees++) % FOREST_TREES.length]);
+  }
+  // root: an element, or a shadow root or other fragment.
   function mix(root) {
-    if (root.nodeType !== 1) return;
-    if (root.matches(PIECES)) mixIn(root);
+    var element = root.nodeType === 1;
+    if (!element && root.nodeType !== 11) return;
+    if (element && root.matches(PIECES)) mixIn(root);
     var list = root.querySelectorAll(PIECES);
     for (var i = 0; i < list.length; i++) mixIn(list[i]);
+    if (element && root.matches(SPOTS)) mixSpot(root);
+    list = root.querySelectorAll(SPOTS);
+    for (i = 0; i < list.length; i++) mixSpot(list[i]);
   }
   function unmix() {
     var list = document.querySelectorAll('[data-wl-forest]');
@@ -79,8 +106,10 @@
       list[i].removeAttribute('data-wl-forest');
       list[i].removeAttribute('data-wl-wood');
       list[i].removeAttribute('data-wl-trim');
+      list[i].removeAttribute('data-wl-tree');
     }
     count = 0;
+    trees = 0;
   }
 
   // The wood under an element: the nearest data-wl-wood picks the panel; the nearest
@@ -134,7 +163,11 @@
     if (current !== 'forest') return;
     for (var i = 0; i < records.length; i++) {
       var added = records[i].addedNodes;
-      for (var j = 0; j < added.length; j++) mix(added[j]);
+      for (var j = 0; j < added.length; j++) {
+        mix(added[j]);
+        // Leaves drawn before their piece got its woods grow its tree now.
+        if (added[j].nodeType === 1 && window.Woodland && Woodland.foliage) Woodland.foliage.refresh(added[j]);
+      }
     }
   });
 
