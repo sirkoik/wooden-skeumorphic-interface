@@ -4,7 +4,8 @@
  * The look follows two attributes on <html>:
  *   data-wl-season="spring | summer | fall | winter"
  *   data-wl-weather="clear | wind | rain | storm | snow"
- * js/woodland-seasons.js sets both (from the date, the local weather or the person's choice)
+ *   data-wl-thaw (on a mild winter day: the snow has melted)
+ * js/woodland-seasons.js sets them (from the date, the local weather or the person's choice)
  * and adds the falling rain, snow, leaves and petals. Without the script, set them yourself.
  *
  * Summer is the kit's own look, so it needs almost nothing here.
@@ -89,7 +90,8 @@ html[data-wl-season="winter"] {
   --wl-select-wood-bg: #2c5f80; --wl-select-wood-fg: #f5fbff;
 }
 html[data-wl-season="winter"] .wl-leaf:not(.wl-leaf-hardy) { display: none; }
-html[data-wl-season="winter"] :is(.wl-buds, .wl-snow) { display: inline; }
+html[data-wl-season="winter"] .wl-buds { display: inline; }
+html[data-wl-season="winter"]:not([data-wl-thaw]) .wl-snow { display: inline; }
 
 /* ---------- Trees ---------- */
 /* Fruit, cones and catkins show in the seasons they name. */
@@ -196,17 +198,17 @@ html[data-wl-weather="snow"] { --wl-weather-sky: linear-gradient(rgba(214,226,24
 html[data-wl-weather="snow"] .wl-snow { display: inline; }
 /* Wind needs no styles: js/woodland.js makes the leaves rustle harder. */
 
-/* Snow lying along the top of frames, boards, cards and notes. */
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) :is(.wl-frame-bevel, .wl-board, .wl-card, .wl-note)::after {
+/* Snow lying along the top of frames, boards, cards and notes, all winter unless it has thawed. */
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) :is(.wl-frame-bevel, .wl-board, .wl-card, .wl-note)::after {
   content: ""; position: absolute; z-index: 4; left: 4px; right: 4px; top: -20px; height: 32px; pointer-events: none;
   background: url(../assets/weather/snow-drift.png) 0 0 / 240px 32px repeat-x;
   -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0), #000 22px, #000 calc(100% - 22px), rgba(0,0,0,0));
   mask-image: linear-gradient(90deg, rgba(0,0,0,0), #000 22px, #000 calc(100% - 22px), rgba(0,0,0,0));
   filter: drop-shadow(0 3px 2px rgba(10,20,35,.35));
 }
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-board::after { background-position: 70px 0; }
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-card::after { background-position: 150px 0; }
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-note::after { background-position: 200px 0; }
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) .wl-board::after { background-position: 70px 0; }
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) .wl-card::after { background-position: 150px 0; }
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) .wl-note::after { background-position: 200px 0; }
 
 /* ---------- The sky: canvases js/woodland-seasons.js draws falling things on ---------- */
 .wl-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }

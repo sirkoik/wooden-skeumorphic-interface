@@ -275,6 +275,7 @@ The script sets `data-wl-season` (`spring`, `summer`, `fall` or `winter`) and `d
 - **The weather** is clear until the person picks one, or asks for their local weather.
 - **Local weather** is opt-in. When the person asks for it (a button wired to `useLocalWeather()`), the browser asks them for their location. The script rounds it to one decimal place, about 10 km, and fetches the current weather from [Open-Meteo](https://open-meteo.com/). Only the rounded place and the weather are kept. Once a report is half an hour old it fetches a new one, when a page loads or while one stays open. A report older than six hours is not used. On page load it never prompts: if the permission has been withdrawn, it waits to be asked again.
 - **A person's choice** wins over both, and is kept in `localStorage` so it holds across pages.
+- **A thaw:** snow lies all winter, unless the local weather says it can't. When the weather comes from the person's location, it really is winter there, it isn't snowing and it is 5 °C (41 °F) or warmer, the snow on the branches and along the tops of frames, boards, cards and notes has melted. The script sets `data-wl-thaw` on `<html>`, and `state().thaw` is `true`. The frost and the cold winter light stay. A season or weather the person picks is a look they asked for, so it keeps its snow.
 
 Open-Meteo needs no key and is free for non-commercial use. A commercial site needs one of its subscriptions, or another weather service: see `setWeatherSource()` below.
 
@@ -327,7 +328,7 @@ Woodland.seasons.setWeatherSource(async ({ latitude, longitude }) => {
 });
 ```
 
-`fromWeatherCode(code, wind, gusts)` turns a [WMO weather code](https://open-meteo.com/en/docs) and wind speeds in km/h into `{ weather, strength, summary }`. Wind from 30 km/h, or gusts from 50 km/h, make a dry day windy and steady rain a storm.
+Give the `temperature` in °C: it decides whether winter's snow has thawed. `fromWeatherCode(code, wind, gusts)` turns a [WMO weather code](https://open-meteo.com/en/docs) and wind speeds in km/h into `{ weather, strength, summary }`. Wind from 30 km/h, or gusts from 50 km/h, make a dry day windy and steady rain a storm.
 
 The weather sets the breeze's wind through `Woodland.breeze.setWind(n)`, from 0.5 to 3, where 1 is a still day. You can call it yourself to make the leaves livelier or calmer; `getWind()` reads it.
 

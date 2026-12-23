@@ -205,6 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (s.weatherFrom === 'local') words = NAMES[s.weather] + ', from your local weather.';
     else words = 'Clear: local weather is off, so nothing is falling from the sky.';
     if (s.weatherChoice === 'auto' && s.local.on && s.weatherFrom !== 'local') words = 'Clear, until your local weather comes in.';
+    if (s.thaw) words += ' It\u2019s well above freezing, so the snow has melted.';
     if (!s.effects) words += ' Falling rain, snow and leaves are off.';
     else if (!s.falling && (s.weather !== 'clear' || s.season === 'fall' || s.season === 'spring')) {
       if (window.Woodland && Woodland.breeze && !Woodland.breeze.isOn()) words += ' Nothing falls while motion is off (see Breeze).';

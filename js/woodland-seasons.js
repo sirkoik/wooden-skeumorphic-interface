@@ -2,18 +2,20 @@
  * Woodland UI seasons and weather. Plain JavaScript, no dependencies.
  *
  * Load it in <head> without defer, after the stylesheets, so the season is in place before the
- * page first paints (at that point it only sets two attributes; the rest waits for the DOM):
+ * page first paints (at that point it only sets attributes on <html>; the rest waits for the DOM):
  *   <link rel="stylesheet" href="css/woodland.css">
  *   <link rel="stylesheet" href="css/woodland-seasons.css">
  *   <script src="js/woodland-seasons.js"></script>
  *
- * It sets data-wl-season and data-wl-weather on <html>:
- *   - the season follows the date, turned around in the southern hemisphere (worked out from the
+ * It sets on <html>:
+ *   - data-wl-season: it follows the date, turned around in the southern hemisphere (worked out from the
  *     clock and time zone, or from the location once the person shares it), unless the person
  *     picks one
- *   - the weather is clear unless the person picks one, or asks for their local weather: then the
+ *   - data-wl-weather: clear unless the person picks one, or asks for their local weather: then the
  *     browser asks for their location and the weather comes from Open-Meteo (open-meteo.com)
- * and, while motion is welcome, draws rain, snow, falling leaves, spring petals, summer motes and
+ *   - data-wl-thaw, on a mild winter day: when the weather comes from the person's location and it is
+ *     well above freezing and not snowing, the snow has melted
+ * While motion is welcome, it draws rain, snow, falling leaves, spring petals, summer motes and
  * drips from wet leaves on two canvases. Windy weather makes the leaves rustle harder through
  * Woodland.breeze (js/woodland.js), when that is on the page.
  *
@@ -39,6 +41,7 @@
   };
   var FRESH = 30 * 60 * 1000;      // check the local weather again after half an hour
   var USABLE = 6 * 60 * 60 * 1000; // and stop trusting an old report after six hours
+  var THAW = 5;                    // °C: in a real winter, warmer than this and not snowing, the snow melts
 
   function each(root, selector, fn) {
     Array.prototype.forEach.call(root.querySelectorAll(selector), fn);
@@ -264,6 +267,15 @@
     if (r && Date.now() - r.at < USABLE) return { weather: r.weather, strength: r.strength, from: 'local' };
     return { weather: 'clear', strength: 0, from: 'default' };
   }
+  // Snow lies all winter, unless the person's own weather says it can't: it really is winter
+  // where they are, it isn't snowing, and it is well above freezing. A season or weather the
+  // person picks is a look they asked for, so it keeps its snow.
+  function thawed(season, w) {
+    if (season !== 'winter' || w.from !== 'local' || w.weather === 'snow') return false;
+    var r = report();
+    return !!r && typeof r.temperature === 'number' && r.temperature >= THAW &&
+      seasonOn(new Date(), hemisphere().side) === 'winter';
+  }
 
   var LABELS = Woodland.seasonLabels || {
     spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter',
@@ -282,6 +294,7 @@
       weatherChoice: weatherChoice(),
       weatherFrom: current.from,       // 'choice' | 'local' | 'default'
       strength: current.strength,
+      thaw: current.thaw,              // true when the local weather has melted the winter snow
       hemisphere: h.side,
       hemisphereFrom: h.from,          // 'location' | 'clock' | 'time zone'
       local: { on: localOn(), status: localStatus, report: localOn() ? report() : null },
@@ -292,10 +305,12 @@
   }
 
   function apply() {
-    var season = resolveSeason(), w = resolveWeather();
+    var season = resolveSeason(), w = resolveWeather(), thaw = thawed(season, w);
     html.setAttribute('data-wl-season', season);
     html.setAttribute('data-wl-weather', w.weather);
-    current = { season: season, weather: w.weather, strength: w.strength, from: w.from };
+    if (thaw) html.setAttribute('data-wl-thaw', '');
+    else html.removeAttribute('data-wl-thaw');
+    current = { season: season, weather: w.weather, strength: w.strength, from: w.from, thaw: thaw };
     if (!ready) return;
     if (Woodland.breeze && Woodland.breeze.setWind) Woodland.breeze.setWind(WIND[w.weather]);
     sky.update();
@@ -988,7 +1003,7 @@
       apply();
     },
     // Use another weather service: fn({ latitude, longitude }) returns (a promise of)
-    // { weather: 'clear'|'wind'|'rain'|'storm'|'snow', strength: 0-1, summary, temperature, wind, source }.
+    // { weather: 'clear'|'wind'|'rain'|'storm'|'snow', strength: 0-1, summary, temperature (°C), wind (km/h), source }.
     setWeatherSource: function (fn) {
       source = typeof fn === 'function' ? fn : openMeteo;
     },
