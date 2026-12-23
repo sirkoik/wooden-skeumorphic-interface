@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/woodland.css">
 <link rel="stylesheet" href="../css/woodland-seasons.css">
 <script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
 <style>
@@ -25,7 +26,7 @@
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
 <a href="dialog.html">Dialog</a>
-<a href="buttons.html">Buttons &amp; text</a>
+<a href="buttons.html">Buttons</a>
 <a href="menus.html" aria-current="page">Menus</a>
 <a href="tabs.html">Tabs</a>
 <a href="form.html">Form</a>
@@ -34,7 +35,18 @@
 <a href="alerts.html">Alerts</a>
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
+<a href="woods.html">Woods</a>
 <div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
 <label class="wl-visually-hidden" for="nav-season">Season</label>
 <select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
 <option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>

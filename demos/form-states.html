@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/woodland.css">
 <link rel="stylesheet" href="../css/woodland-seasons.css">
 <script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
 </head>
@@ -17,7 +18,7 @@
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
 <a href="dialog.html">Dialog</a>
-<a href="buttons.html">Buttons &amp; text</a>
+<a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
 <a href="tabs.html">Tabs</a>
 <a href="form.html">Form</a>
@@ -26,7 +27,18 @@
 <a href="alerts.html">Alerts</a>
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
+<a href="woods.html">Woods</a>
 <div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
 <label class="wl-visually-hidden" for="nav-season">Season</label>
 <select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
 <option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
@@ -49,7 +61,7 @@
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 1080px">
 <h1 class="wl-page-title">Form controls</h1>
-<p class="wl-page-lede">Fields carved into maple, and choices that click into place.</p>
+<p class="wl-page-lede">Fields carved into <span data-wl-wood-name="panel"></span>, and choices that click into place.</p>
 
 <section aria-labelledby="st-fields" class="wl-board wl-maple wl-engrave" style="margin-top: 34px; padding: 30px 40px 36px; color: var(--wl-bark)">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
@@ -74,7 +86,7 @@
 </div>
 <input type="text" class="wl-field" value="Ridge walk" disabled aria-label="Hike name, disabled">
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Select</span><span class="wl-meta">Maple block</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Select</span><span class="wl-meta"><span data-wl-wood-name="Panel"></span> block</span></div>
 <select class="wl-select" aria-label="Trail, at rest"><option>Creek loop</option><option>Ridge path</option><option>Old mill trail</option></select>
 <select class="wl-select is-focus" aria-label="Trail, focused"><option>Ridge path</option><option>Creek loop</option><option>Old mill trail</option></select>
 <div>
@@ -97,7 +109,7 @@
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--br" aria-hidden="true"></span>
 <h2 id="st-choices" class="wl-heading" style="font-size: 25px; line-height: 30px">Choices</h2>
-<p class="wl-meta" style="margin: 4px 0 0; font-size: 17px; line-height: 24px">A walnut plug, a dowel in its hole, a knob on green felt.</p>
+<p class="wl-meta" style="margin: 4px 0 0; font-size: 17px; line-height: 24px">A plug of <span data-wl-wood-name="trim"></span>, a dowel in its hole, a knob on green felt.</p>
 <div style="margin-top: 20px; display: grid; grid-template-columns: 130px repeat(4, minmax(0, 1fr)); column-gap: 20px; row-gap: 22px; align-items: center">
 <div></div>
 <div class="wl-eyebrow">Off</div>
@@ -105,7 +117,7 @@
 <div class="wl-eyebrow">Focus</div>
 <div class="wl-eyebrow">Disabled</div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Checkbox</span><span class="wl-meta">Walnut plug</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Checkbox</span><span class="wl-meta"><span data-wl-wood-name="Trim"></span> plug</span></div>
 <label class="wl-choice"><input type="checkbox" class="wl-check">Deer</label>
 <label class="wl-choice"><input type="checkbox" class="wl-check" checked>Deer</label>
 <label class="wl-choice"><input type="checkbox" class="wl-check is-focus" checked>Deer</label>

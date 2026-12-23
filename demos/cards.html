@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/woodland.css">
 <link rel="stylesheet" href="../css/woodland-seasons.css">
 <script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
 </head>
@@ -17,7 +18,7 @@
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
 <a href="dialog.html">Dialog</a>
-<a href="buttons.html">Buttons &amp; text</a>
+<a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
 <a href="tabs.html">Tabs</a>
 <a href="form.html">Form</a>
@@ -26,7 +27,18 @@
 <a href="alerts.html">Alerts</a>
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
+<a href="woods.html">Woods</a>
 <div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
 <label class="wl-visually-hidden" for="nav-season">Season</label>
 <select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
 <option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
@@ -49,7 +61,7 @@
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 940px">
 <h1 class="wl-page-title">Cards</h1>
-<p class="wl-page-lede">Maple boards for everyday content, walnut for the one that matters most.</p>
+<p class="wl-page-lede"><span data-wl-wood-name="Panel"></span> boards for everyday content, <span data-wl-wood-name="trim"></span> for the one that matters most.</p>
 
 <div style="position: relative; isolation: isolate; margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: stretch">
 
@@ -121,7 +133,7 @@
 
 <div style="margin-top: 46px">
 <h2 id="cabin-h" class="wl-section-title">Choose a cabin</h2>
-<p style="margin: 4px 0 0; font-style: italic; font-size: 17px; line-height: 24px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,0.6)">Selectable cards: the chosen one lifts and gets a walnut inlay.</p>
+<p style="margin: 4px 0 0; font-style: italic; font-size: 17px; line-height: 24px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,0.6)">Selectable cards: the chosen one lifts and gets an inlay of <span data-wl-wood-name="trim"></span>.</p>
 </div>
 <div role="radiogroup" aria-labelledby="cabin-h" style="margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
 <label class="wl-card wl-card--pick wl-maple wl-engrave">

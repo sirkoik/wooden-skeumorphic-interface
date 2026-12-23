@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woods · Woodland UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
+<link rel="stylesheet" href="../css/woodland.css">
+<link rel="stylesheet" href="../css/woodland-seasons.css">
+<script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-woods.js"></script>
+<script src="../js/woodland-foliage.js" defer></script>
+<script src="../js/woodland.js" defer></script>
+<style>
+.wd-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.wd-pick { padding: 14px 14px 16px; }
+.wd-pick .wl-radio { z-index: 1; top: 24px; right: 24px; }
+.wd-pick--wide { grid-column: span 2; }
+.wd-swatch { position: relative; display: block; box-sizing: border-box; height: 78px; padding: 10px; border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 -2px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 1px 0 rgba(255,240,215,.6); }
+.wd-swatch > span { display: block; height: 100%; border-radius: 4px; box-shadow: inset 0 3px 7px rgba(40,18,4,.55), inset 0 0 0 1px rgba(45,22,6,.6), 0 1px 0 rgba(255,214,160,.25); }
+.wd-forest { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; height: 78px; }
+.wd-forest .wd-swatch { height: 78px; padding: 7px; }
+.wd-name { margin: 10px 0 0; font-size: 19px; line-height: 24px; }
+.wd-note { margin: 2px 0 0; font-size: 15px; line-height: 20px; color: var(--wl-ink-soft); }
+.wd-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 24px; }
+.wd-specimens { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 18px; margin-top: 16px; }
+.wd-specimen { margin: 0; }
+.wd-block { height: 92px; border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255,246,226,.35), inset 0 -2px 0 rgba(0,0,0,.3), inset 0 0 0 1px rgba(30,15,4,.6), 0 4px 0 rgba(20,10,3,.55), 0 10px 18px rgba(0,0,0,.45); }
+.wd-specimen figcaption { margin-top: 12px; }
+.wd-sp-name { display: block; font-family: var(--wl-font-display); font-weight: 600; font-size: 17px; line-height: 22px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
+.wd-sp-note { display: block; margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.wd-rack-label { margin: 30px 0 0; font-weight: 700; font-size: 13px; line-height: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.wd-code { margin: 16px 0 0; padding: 12px 16px; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; white-space: pre; background: rgba(255,249,236,.55); box-shadow: inset 0 2px 5px rgba(50,25,6,.4), inset 0 0 0 1px rgba(90,50,18,.4), 0 1px 0 rgba(255,240,215,.6); }
+</style>
+</head>
+<body class="wl-page wl-oak">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<a href="dialog.html">Dialog</a>
+<a href="buttons.html">Buttons</a>
+<a href="menus.html">Menus</a>
+<a href="tabs.html">Tabs</a>
+<a href="form.html">Form</a>
+<a href="form-states.html">Form states</a>
+<a href="cards.html">Cards</a>
+<a href="alerts.html">Alerts</a>
+<a href="breeze.html">Breeze</a>
+<a href="seasons.html">Seasons</a>
+<a href="woods.html" aria-current="page">Woods</a>
+<div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
+<label class="wl-visually-hidden" for="nav-season">Season</label>
+<select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
+<option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
+<option value="spring">Spring</option>
+<option value="summer">Summer</option>
+<option value="fall">Fall</option>
+<option value="winter">Winter</option>
+</select>
+<label class="wl-visually-hidden" for="nav-weather">Weather</label>
+<select id="nav-weather" class="wl-select wl-select--sm" data-wl-control="weather">
+<option value="auto" data-wl-auto-label="Auto: {weather}">Automatic</option>
+<option value="clear">Clear</option>
+<option value="wind">Windy</option>
+<option value="rain">Rain</option>
+<option value="storm">Storm</option>
+<option value="snow">Snow</option>
+</select>
+</div>
+</nav>
+<div class="wl-demo-area">
+<main class="wl-stage" style="padding-top: 56px; padding-bottom: 96px">
+<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 2; right: -28px; top: 8px"></div>
+
+<div style="width: 760px">
+<h1 class="wl-page-title">Woods</h1>
+<p class="wl-page-lede">Every piece is cut from two woods: a light panel wood where the words go, and a dark trim wood round the edges and on the main button. Choose the pair the kit is made from, or the forest, where every frame, card and board comes from a different pair.</p>
+</div>
+
+<fieldset class="wd-picks" data-wl-control="wood" style="margin-top: 34px">
+<legend class="wl-visually-hidden">Wood</legend>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick" data-wl-wood="walnut">
+<input type="radio" class="wl-radio" name="wood" value="walnut">
+<span class="wd-swatch wl-walnut" aria-hidden="true"><span class="wl-maple"></span></span>
+<span class="wl-heading wd-name">Walnut</span>
+<span class="wd-note">Walnut trim and maple panels, where the kit began.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick" data-wl-wood="maple">
+<input type="radio" class="wl-radio" name="wood" value="maple">
+<span class="wd-swatch wl-walnut" aria-hidden="true"><span class="wl-maple"></span></span>
+<span class="wl-heading wd-name">Maple</span>
+<span class="wd-note">Maple panels, trimmed in flame maple under amber varnish.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick" data-wl-wood="oak">
+<input type="radio" class="wl-radio" name="wood" value="oak">
+<span class="wd-swatch wl-walnut" aria-hidden="true"><span class="wl-maple"></span></span>
+<span class="wl-heading wd-name">Oak</span>
+<span class="wd-note">Quartersawn white oak with its silver fleck, trimmed in fumed oak.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick" data-wl-wood="pine">
+<input type="radio" class="wl-radio" name="wood" value="pine">
+<span class="wd-swatch wl-walnut" aria-hidden="true"><span class="wl-maple"></span></span>
+<span class="wl-heading wd-name">Pine</span>
+<span class="wd-note">Knotty pine, trimmed in pine gone amber with age.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick" data-wl-wood="birch">
+<input type="radio" class="wl-radio" name="wood" value="birch">
+<span class="wd-swatch wl-walnut" aria-hidden="true"><span class="wl-maple"></span></span>
+<span class="wl-heading wd-name">Birch</span>
+<span class="wd-note">Pale, fine birch, trimmed in birch stained the colour of espresso.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick" data-wl-wood="cherry">
+<input type="radio" class="wl-radio" name="wood" value="cherry">
+<span class="wd-swatch wl-walnut" aria-hidden="true"><span class="wl-maple"></span></span>
+<span class="wl-heading wd-name">Cherry</span>
+<span class="wd-note">Young cherry, trimmed in cherry darkened by the years.</span>
+</label>
+<label class="wl-card wl-card--pick wl-maple wl-engrave wd-pick wd-pick--wide">
+<input type="radio" class="wl-radio" name="wood" value="forest">
+<span class="wd-forest" aria-hidden="true">
+<span class="wd-swatch wl-walnut" data-wl-wood="oak" data-wl-trim="walnut"><span class="wl-maple"></span></span>
+<span class="wd-swatch wl-walnut" data-wl-wood="cherry" data-wl-trim="oak"><span class="wl-maple"></span></span>
+<span class="wd-swatch wl-walnut" data-wl-wood="maple" data-wl-trim="cherry"><span class="wl-maple"></span></span>
+<span class="wd-swatch wl-walnut" data-wl-wood="pine" data-wl-trim="pine"><span class="wl-maple"></span></span>
+<span class="wd-swatch wl-walnut" data-wl-wood="birch" data-wl-trim="maple"><span class="wl-maple"></span></span>
+<span class="wd-swatch wl-walnut" data-wl-wood="oak" data-wl-trim="birch"><span class="wl-maple"></span></span>
+</span>
+<span class="wl-heading wd-name">Forest</span>
+<span class="wd-note">A bit of everything: each frame, card, board and set of tabs is cut from its own pair, so no two pieces side by side match.</span>
+</label>
+</fieldset>
+
+<div style="display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 64px">
+<section aria-labelledby="wd-bench-h" class="wl-frame">
+<div class="wl-frame-bevel" aria-hidden="true"></div>
+<span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span><span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
+<span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span><span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
+<div class="wl-titlebar wl-walnut"><span class="wl-cookie" aria-hidden="true"></span><h2 id="wd-bench-h" style="margin: 0; font: inherit; line-height: 20px">Workbench</h2></div>
+<div class="wl-window-body wl-maple wl-engrave" style="padding: 26px 30px 30px">
+<div class="wl-eyebrow">Cut from</div>
+<p class="wl-heading" style="margin: 6px 0 0; font-size: 24px; line-height: 30px"><span data-wl-wood-name="Panel"></span>, trimmed in <span data-wl-wood-name="trim"></span></p>
+<p style="margin: 8px 0 0; font-size: 17px; line-height: 25px">Choose another wood above and this window, and every page you open next, is cut from it instead.</p>
+<div class="wd-row" style="margin-top: 22px">
+<div>
+<label class="wl-label" for="wd-project">Project</label>
+<input id="wd-project" type="text" class="wl-field" value="Porch bench" autocomplete="off">
+</div>
+<div>
+<label class="wl-label" for="wd-finish">Finish</label>
+<select id="wd-finish" class="wl-select">
+<option>Oil and wax</option>
+<option selected>Shellac</option>
+<option>Milk paint</option>
+</select>
+</div>
+<div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px">
+<label class="wl-label" for="wd-coats" style="margin: 0">Coats</label>
+<output for="wd-coats" class="wl-heading" style="font-size: 16px; line-height: 22px">Three</output>
+</div>
+<div class="wl-range" style="--wl-range: .5">
+<div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div>
+<input id="wd-coats" type="range" min="1" max="5" step="1" value="3" data-wl-labels="One,Two,Three,Four,Five">
+</div>
+</div>
+<div>
+<label class="wl-label" for="wd-sanded">Sanded to 220</label>
+<div style="display: flex; align-items: center; gap: 14px; min-height: 44px">
+<input id="wd-sanded" type="checkbox" role="switch" class="wl-switch" checked>
+<label class="wl-choice" style="margin: 0"><input type="checkbox" class="wl-check" checked>Grain raised</label>
+</div>
+</div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 14px; margin-top: 26px">
+<button type="button" class="wl-btn wl-btn--quiet">Not now</button>
+<button type="button" class="wl-btn wl-btn--maple">Measure</button>
+<button type="button" class="wl-btn wl-btn--walnut">Cut</button>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="wd-mix-h" class="wl-card wl-maple wl-engrave" style="padding: 26px 28px 28px">
+<h2 id="wd-mix-h" class="wl-heading" style="font-size: 22px; line-height: 28px">Mix your own</h2>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 23px">Any element can take its own woods. The panel wood sets the trim too, unless you name one.</p>
+<div class="wd-row" style="margin-top: 16px; gap: 14px">
+<div>
+<label class="wl-label" for="wd-panel">Panel</label>
+<select id="wd-panel" class="wl-select">
+<option value="maple">Maple</option>
+<option value="oak">White oak</option>
+<option value="pine">Pine</option>
+<option value="birch" selected>Birch</option>
+<option value="cherry">Cherry</option>
+</select>
+</div>
+<div>
+<label class="wl-label" for="wd-trim">Trim</label>
+<select id="wd-trim" class="wl-select">
+<option value="walnut">Walnut</option>
+<option value="maple">Flame maple</option>
+<option value="oak">Fumed oak</option>
+<option value="pine">Aged pine</option>
+<option value="birch">Stained birch</option>
+<option value="cherry" selected>Aged cherry</option>
+</select>
+</div>
+</div>
+<div id="wd-sample" class="wl-board wl-maple wl-engrave" data-wl-wood="birch" data-wl-trim="cherry" style="margin-top: 22px; padding: 20px 22px 22px">
+<span class="wl-peg wl-peg--tl" aria-hidden="true"></span><span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
+<p class="wl-heading" style="margin: 0 0 0 10px; font-size: 19px; line-height: 24px"><span data-wl-wood-name="Panel"></span> board</p>
+<p style="margin: 4px 0 0 10px; font-size: 15px; line-height: 21px; color: var(--wl-ink-soft)">With <span data-wl-wood-name="trim"></span> on the main button.</p>
+<div style="display: flex; gap: 10px; margin-top: 14px">
+<button type="button" class="wl-btn wl-btn--sm wl-btn--maple">Later</button>
+<button type="button" class="wl-btn wl-btn--sm wl-btn--walnut">Hang it</button>
+</div>
+</div>
+<pre class="wd-code"><code id="wd-code">&lt;div class="wl-board wl-maple"
+     data-wl-wood="birch"
+     data-wl-trim="cherry"&gt;</code></pre>
+</section>
+</div>
+
+<section aria-labelledby="wd-rack-h" style="margin-top: 64px">
+<h2 id="wd-rack-h" class="wl-section-title">The woods</h2>
+<p class="wd-rack-label" style="margin-top: 14px">Panels</p>
+<div class="wd-specimens">
+<figure class="wd-specimen" data-wl-wood="maple"><div class="wd-block wl-maple" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Maple</span><span class="wd-sp-note">Hard, pale and close-grained.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-wood="oak"><div class="wd-block wl-maple" aria-hidden="true"></div><figcaption><span class="wd-sp-name">White oak</span><span class="wd-sp-note">Quartersawn, so its rays show as silver fleck.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-wood="pine"><div class="wd-block wl-maple" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Pine</span><span class="wd-sp-note">Soft and resinous, with knots where branches grew.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-wood="birch"><div class="wd-block wl-maple" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Birch</span><span class="wd-sp-note">Pale and fine, the favourite of the north.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-wood="cherry"><div class="wd-block wl-maple" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Cherry</span><span class="wd-sp-note">Pinkish when new; it darkens in the light.</span></figcaption></figure>
+</div>
+<p class="wd-rack-label">Trim</p>
+<div class="wd-specimens">
+<figure class="wd-specimen" data-wl-trim="walnut"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Walnut</span><span class="wd-sp-note">Rich brown heartwood.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-trim="maple"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Flame maple</span><span class="wd-sp-note">Curly figure that shimmers under amber varnish.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-trim="oak"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Fumed oak</span><span class="wd-sp-note">Darkened with ammonia fumes, the Arts and Crafts way.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-trim="pine"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Aged pine</span><span class="wd-sp-note">Pine after decades of varnish and sun.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-trim="birch"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Stained birch</span><span class="wd-sp-note">Birch under an espresso stain.</span></figcaption></figure>
+<figure class="wd-specimen" data-wl-trim="cherry"><div class="wd-block wl-walnut" aria-hidden="true"></div><figcaption><span class="wd-sp-name">Aged cherry</span><span class="wd-sp-note">Cherry after years in the light.</span></figcaption></figure>
+</div>
+</section>
+</main>
+<script>
+(function () {
+  var panel = document.getElementById('wd-panel'), trim = document.getElementById('wd-trim');
+  var sample = document.getElementById('wd-sample'), code = document.getElementById('wd-code');
+  function mix() {
+    sample.setAttribute('data-wl-wood', panel.value);
+    sample.setAttribute('data-wl-trim', trim.value);
+    code.textContent = '<div class="wl-board wl-maple"\n     data-wl-wood="' + panel.value + '"\n     data-wl-trim="' + trim.value + '">';
+  }
+  panel.addEventListener('change', mix);
+  trim.addEventListener('change', mix);
+})();
+</script>
+</div>
+</body>
+</html>
