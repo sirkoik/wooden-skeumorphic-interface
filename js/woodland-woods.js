@@ -38,9 +38,9 @@
   var FOREST_PANELS = ['oak', 'cherry', 'maple', 'pine', 'birch'];
   var FOREST_TRIMS = ['walnut', 'oak', 'cherry', 'pine', 'maple', 'birch'];
   // Leaves that grow outside any piece get a tree of their own, from a list that starts at a
-  // different place on each page (walnut's is the kit's vine).
+  // different place on each page. A forest has vines too: the kit's own.
   var SPOTS = '.wl-foliage-spot';
-  var FOREST_TREES = ['maple', 'pine', 'cherry', 'oak', 'birch', 'walnut'];
+  var FOREST_TREES = ['maple', 'pine', 'cherry', 'vine', 'oak', 'birch', 'walnut'];
   var treeStart = (function () {
     var h = 0, path = location.pathname || '';
     for (var i = 0; i < path.length; i++) h = (h * 31 + path.charCodeAt(i)) % 9973;

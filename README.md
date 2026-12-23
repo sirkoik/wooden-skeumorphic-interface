@@ -1,14 +1,14 @@
 # Woodland UI
 
-A skeuomorphic interface kit cut from wood: carved text, wooden buttons and controls, resin-coloured alerts, and leaves that sway when you brush past them. Choose walnut, maple, oak, pine, birch or cherry, or a forest of them all, and the leaves grow to match: maple leaves on maple, needles on pine. It follows the seasons and the weather: blossom in spring, falling leaves in fall, snow in winter, and rain that beads on the wood. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
+A skeuomorphic interface kit cut from wood: carved text, wooden buttons and controls, resin-coloured alerts, and leaves that sway when you brush past them. Choose walnut, maple, oak, pine, birch or cherry, or a forest of them all, and the leaves grow to match: walnut leaves on walnut, maple leaves on maple, needles on pine. It follows the seasons and the weather: flowers in spring, falling leaves in fall, snow in winter, and rain that beads on the wood. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
 
-![The dialog: a maple panel in a walnut frame with a vine over its corner](assets/previews/dialog.jpg)
+![The dialog: a maple panel in a walnut frame with walnut leaves over its corner](assets/previews/dialog.jpg)
 
 ![Cards cut from walnut, maple, oak, pine, birch and cherry, and a forest of them mixed](assets/previews/woods.jpg)
 
-![A sprig of maple, oak, pine, birch, cherry and the vine, in spring, summer, fall and winter](assets/previews/leaves.jpg)
+![A sprig of maple, oak, pine, birch, cherry, walnut and the vine, in spring, summer, fall and winter](assets/previews/leaves.jpg)
 
-![The same vine in spring, summer, fall and winter](assets/previews/seasons.jpg)
+![The dialog's corner of walnut leaves in spring, summer, fall and winter](assets/previews/seasons.jpg)
 
 ## Look at it
 
@@ -156,11 +156,11 @@ Changing tabs fires `wl-tabchange`.
 - **`data-wl-flip`:** mirrors the leaves.
 - **`data-wl-zone="journal"`:** makes them sway when an element with the same `data-wl-zone` scrolls. Use the zone `page` for the page's own scroll.
 
-Spots you add later need `Woodland.init(container)`. For still leaves without the script, use the SVGs in `assets/foliage/`. They are the vine, drawn as in summer; only the drawings from the script change with the wood and the seasons.
+Spots you add later need `Woodland.init(container)`. For still leaves without the script, use the SVGs in `assets/foliage/`. They are the kit's vine, drawn as in summer; only the drawings from the script change with the wood and the seasons.
 
 #### Trees
 
-Leaves grow the tree of the wood they sit on: maple leaves on maple, oak leaves on oak, tufts of needles on pine, birch leaves on birch and cherry leaves on cherry. Walnut, and any wood without a tree of its own, grows the kit's vine. The nearest `data-wl-tree` or `data-wl-wood` decides, and `data-wl-tree` names a tree outright: `maple`, `oak`, `pine`, `birch`, `cherry` or `vine`.
+Leaves grow the tree of the wood they sit on: long walnut leaves of paired leaflets on walnut, maple leaves on maple, oak leaves on oak, tufts of needles on pine, birch leaves on birch and cherry leaves on cherry. Where no wood is named, the wood is walnut, and so are the leaves. A wood without a tree of its own, such as one you add, grows the kit's vine. The nearest `data-wl-tree` or `data-wl-wood` decides, and `data-wl-tree` names a tree outright: `walnut`, `maple`, `oak`, `pine`, `birch`, `cherry` or `vine`.
 
 ```html
 <div class="wl-foliage-spot" data-wl-foliage="garland" data-wl-tree="cherry"></div>
@@ -175,13 +175,14 @@ Each tree keeps its own seasons, with `woodland-seasons.css`:
 | Pine | Yellow pollen cones and new shoots | Cones | The oldest needles turn yellow | Evergreen, under the snow |
 | Birch | Long yellow catkins | Seed catkins | Gold, with next year's catkins | Bare but for a few dry leaves, with catkins |
 | Cherry | Pink blossom | Cherries | Reds and oranges | Bare but for a few dry leaves, with red-brown buds |
+| Walnut | Thick green catkins, and tiny flowers with red tufts | Green walnuts | Yellow, with the husks darkening | Bare but for a few dry leaves, with grey buds |
 | Vine | Blossom | Glossy leaves | Red, orange and gold | Bare but for a few dry leaves, with buds |
 
-What falls follows the trees on the page: in fall, each tree's leaves, and from pine its old brown needles; in spring, cherry and vine petals, spinning maple keys, pine pollen, and spent oak and birch catkins.
+What falls follows the trees on the page: in fall, each tree's leaves, walnut's one leaflet at a time, and from pine its old brown needles; in spring, cherry and vine petals, spinning maple keys, pine pollen, and spent oak, birch and walnut catkins.
 
 When the wood changes through `woodland-woods.js`, the leaves are drawn again. If you change `data-wl-tree` or `data-wl-wood` yourself, call `Woodland.foliage.refresh(container)` to redraw the leaves inside it whose tree has changed. `Woodland.foliage.treeOf(element)` says which tree grows there. Inside a shadow root with no wood of its own, leaves grow the page's wood.
 
-The drawings for every tree make `woodland-foliage.js` about 166 KB, or 25 KB gzipped.
+The drawings for every tree make `woodland-foliage.js` about 197 KB, or 30 KB gzipped.
 
 ## Woods
 
@@ -221,7 +222,7 @@ document.addEventListener('wl-woodchange', e => console.log(e.detail)); // { woo
 
 ### The forest
 
-With `forest` chosen, the script gives each piece (`wl-frame`, `wl-card`, `wl-board`, `wl-note`, `wl-banner`, `wl-toast`, `wl-folder`, `wl-segmented` and `wl-menubar`) its own panel and trim, in turn from two lists of different lengths, so neighbours differ and the pairings keep changing. Everything inside a piece shares its woods, so a dialog's buttons match its frame. The mix is the same each time a page loads. Pieces added later, such as toasts, get their woods as they arrive. A piece that already has `data-wl-wood` or `data-wl-trim` keeps it. Leaves on a piece grow its tree, and leaves outside any piece get a tree of their own (`data-wl-tree`), so a page grows several. The script marks what it mixed, the pieces and the leaves it gave a tree, with `data-wl-forest`.
+With `forest` chosen, the script gives each piece (`wl-frame`, `wl-card`, `wl-board`, `wl-note`, `wl-banner`, `wl-toast`, `wl-folder`, `wl-segmented` and `wl-menubar`) its own panel and trim, in turn from two lists of different lengths, so neighbours differ and the pairings keep changing. Everything inside a piece shares its woods, so a dialog's buttons match its frame. The mix is the same each time a page loads. Pieces added later, such as toasts, get their woods as they arrive. A piece that already has `data-wl-wood` or `data-wl-trim` keeps it. Leaves on a piece grow its tree, and leaves outside any piece get a tree of their own (`data-wl-tree`), the vine among them, so a page grows several. The script marks what it mixed, the pieces and the leaves it gave a tree, with `data-wl-forest`.
 
 ### Naming the wood
 
@@ -253,10 +254,10 @@ Each texture is 80 to 175 KB, and a browser only fetches the woods on the page, 
 
 | Season | What changes |
 | --- | --- |
-| Spring | Fresh, pale greens; apple and cherry blossom along the vines; a pink haze in the forest; pink selection |
-| Summer | The kit as it always was, with warm sunlight slanting in and motes drifting in it |
-| Fall | Red, orange, gold and russet leaves, a few already gone; an amber forest; leaves drift down |
-| Winter | Bare vines with buds and a few dry leaves hanging on; snow on the branches and the tops of frames, boards and cards; frost on the wood; a cold blue palette |
+| Spring | Fresh, pale greens; each tree's flowers and catkins (see Trees); a pink haze in the forest; pink selection |
+| Summer | Deep greens and each tree's fruit, with warm sunlight slanting in and motes drifting in it |
+| Fall | Each tree's colours, from walnut's yellow to maple's scarlet, a few leaves already gone; an amber forest; leaves drift down |
+| Winter | Bare branches with buds and a few dry leaves hanging on (oak keeps most, pine all its needles); snow on the branches and the tops of frames, boards and cards; frost on the wood; a cold blue palette |
 
 | Weather | What changes |
 | --- | --- |
@@ -341,7 +342,7 @@ html[data-wl-season="winter"][data-wl-weather="clear"] .my-card { box-shadow: 0 
 
 They work through custom properties that `woodland.css` reads, each defaulting to summer:
 
-- **Leaves:** `--wl-leaf-1-base` … `--wl-leaf-4-base`, with `-tip` and `-edge` for each, `--wl-leaf-vein`, `--wl-leaf-stalk`, `--wl-leaf-gloss`, `--wl-stem-from`, `--wl-stem-to` and `--wl-tendril` (the vine's). The trees add `--wl-twig-from` and `--wl-twig-to`, maple's keys `--wl-key-1`, `--wl-key-2` and `--wl-key-edge`, and oak's acorns `--wl-acorn-1`, `--wl-acorn-2`, `--wl-acorn-edge` and `--wl-acorn-cap`. Each tree's drawing has the class `wl-foliage--maple`, `wl-foliage--oak` and so on, so `html[data-wl-season="fall"] .wl-foliage--maple { --wl-leaf-1-base: #8a1a0c; }` colours one tree.
+- **Leaves:** `--wl-leaf-1-base` … `--wl-leaf-4-base`, with `-tip` and `-edge` for each, `--wl-leaf-vein`, `--wl-leaf-stalk`, `--wl-leaf-gloss`, `--wl-stem-from`, `--wl-stem-to` and `--wl-tendril` (the vine's). The trees add `--wl-twig-from` and `--wl-twig-to`, maple's keys `--wl-key-1`, `--wl-key-2` and `--wl-key-edge`, oak's acorns `--wl-acorn-1`, `--wl-acorn-2`, `--wl-acorn-edge` and `--wl-acorn-cap`, and walnut's husks `--wl-nut-1`, `--wl-nut-2` and `--wl-nut-edge`. Each tree's drawing has the class `wl-foliage--maple`, `wl-foliage--oak` and so on, so `html[data-wl-season="fall"] .wl-foliage--maple { --wl-leaf-1-base: #8a1a0c; }` colours one tree.
 - **Backdrop:** `--wl-forest-image`, `--wl-forest-color`, `--wl-sky` and `--wl-weather-sky` (extra background layers over the forest and the oak).
 - **Wood:** `--wl-maple-over`, `--wl-walnut-over` and `--wl-frame-over`, layered over each wood, which is how the frost and raindrops are added.
 - **Accents:** `--wl-felt`, `--wl-focus`, `--wl-focus-light`, `--wl-select-bg`, `--wl-select-fg`, `--wl-select-wood-bg` and `--wl-select-wood-fg`.

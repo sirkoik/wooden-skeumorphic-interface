@@ -374,8 +374,9 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
  * Place <div class="wl-foliage-spot" data-wl-foliage="vine|sprig|garland"></div> where leaves
  * should grow (usually position: absolute). js/woodland.js draws the leaves inside it.
  * data-wl-flip mirrors them; data-wl-zone="name" makes them sway when [data-wl-zone="name"] scrolls.
- * The leaves are the tree of the wood they grow on: maple, oak, pine, birch or cherry, from the
- * nearest data-wl-tree or data-wl-wood. Walnut, and any other wood, grows the kit's own vine. */
+ * The leaves are the tree of the wood they grow on: walnut, maple, oak, pine, birch or cherry,
+ * from the nearest data-wl-tree or data-wl-wood (walnut if none). A wood without a tree of its
+ * own grows the kit's vine. */
 .wl-foliage-spot { pointer-events: none; line-height: 0; }
 .wl-foliage-spot[data-wl-foliage="vine"] { filter: drop-shadow(0 7px 6px rgba(0,0,0,.5)); }
 .wl-foliage-spot[data-wl-foliage="sprig"] { filter: drop-shadow(0 8px 8px rgba(0,0,0,.5)); }

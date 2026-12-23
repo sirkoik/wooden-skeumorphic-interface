@@ -517,10 +517,11 @@
       treeList = list.length ? list : ['vine'];
       return treeList;
     }
-    // In the fall pine drops needles and the rest drop leaves; in spring cherry and the vine drop
-    // petals, maple its spinning keys, pine its pollen, and oak and birch their catkins.
-    var SPRING = { maple: 'samara', pine: 'pollen', oak: 'catkin', birch: 'catkin' };
-    var LEAF_SIZE = { maple: [22, 32], oak: [20, 30], birch: [14, 22], cherry: [16, 26], vine: [18, 30] };
+    // In the fall pine drops needles, walnut its leaflets and the rest their leaves; in spring cherry
+    // and the vine drop petals, maple its spinning keys, pine its pollen, and oak, birch and walnut
+    // their catkins.
+    var SPRING = { maple: 'samara', pine: 'pollen', oak: 'catkin', birch: 'catkin', walnut: 'catkin' };
+    var LEAF_SIZE = { maple: [22, 32], oak: [20, 30], birch: [14, 22], cherry: [16, 26], walnut: [16, 24], vine: [18, 30] };
     function shapeFor(kind, tree) {
       if (kind === 'leaf') return tree === 'pine' ? 'needle' : 'leaf';
       return SPRING[tree] || 'petal';
@@ -817,17 +818,19 @@
         g.fillRect(0, 0, s, s);
       });
     }
-    // A spent catkin: a short string of beads, yellow-green for oak, buff for birch.
+    // A spent catkin: a short string of beads, yellow-green for oak, buff for birch, and thick and
+    // green for walnut.
+    var CATKINS = { oak: ['#b8b04a', '#7a7428', 1.9], birch: ['#c4a24e', '#6a5420', 2.4], walnut: ['#8e9c42', '#4e5a20', 2.9] };
     function catkin(tree) {
       return sprite('catkin-' + tree, 32, function (g, s) {
-        var birch = tree === 'birch';
-        g.fillStyle = birch ? '#c4a24e' : '#b8b04a';
-        g.strokeStyle = birch ? '#6a5420' : '#7a7428';
+        var look = CATKINS[tree] || CATKINS.oak;
+        g.fillStyle = look[0];
+        g.strokeStyle = look[1];
         g.lineWidth = 0.6;
         for (var k = 0; k < 10; k++) {
           var t = k / 9, x = s / 2 + Math.sin(t * 3) * s * 0.08, y = s * 0.08 + t * s * 0.84;
           g.beginPath();
-          g.arc(x, y, (birch ? 2.4 : 1.9) * (1 - t * 0.3), 0, Math.PI * 2);
+          g.arc(x, y, look[2] * (1 - t * 0.3), 0, Math.PI * 2);
           g.fill();
           g.stroke();
         }

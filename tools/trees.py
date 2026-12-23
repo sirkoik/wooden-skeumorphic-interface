@@ -14,7 +14,7 @@ import math
 import random
 
 UNIT = 50.0
-TREES = ("maple", "oak", "pine", "birch", "cherry")
+TREES = ("maple", "oak", "pine", "birch", "cherry", "walnut")
 
 # Summer colours, used until a season sets --wl-leaf-N-base and so on: base (shadow end), tip, edge.
 PALETTES = {
@@ -28,13 +28,15 @@ PALETTES = {
               ("#4a7a26", "#a6cc5c", "#2a4a14"), ("#264814", "#5a9430", "#142c0a")],
     "cherry": [("#1a3412", "#46702a", "#0e2009"), ("#22401a", "#567f34", "#12270c"),
                ("#335a1e", "#7a9c40", "#1c3510"), ("#18300f", "#3c6424", "#0c1d07")],
+    "walnut": [("#1c3a12", "#4c7c2a", "#0e2208"), ("#24461a", "#5c8c34", "#12290c"),
+               ("#365e1e", "#7ea244", "#1c3610"), ("#183210", "#406c24", "#0c1e07")],
 }
-VEINS = {"maple": "#d8e6a4", "oak": "#c4d68e", "pine": "#cfe6c2", "birch": "#e2efb0", "cherry": "#cfdf98"}
-STALKS = {"maple": "#8a3a26", "oak": "#55602c", "pine": "#6b4a2a", "birch": "#5f6a2c", "cherry": "#7a3a28"}
+VEINS = {"maple": "#d8e6a4", "oak": "#c4d68e", "pine": "#cfe6c2", "birch": "#e2efb0", "cherry": "#cfdf98", "walnut": "#d6e4a2"}
+STALKS = {"maple": "#8a3a26", "oak": "#55602c", "pine": "#6b4a2a", "birch": "#5f6a2c", "cherry": "#7a3a28", "walnut": "#5e6a2a"}
 # Twigs instead of a green vine: woody, and the same all year.
 TWIGS = {"maple": ("#4f3d30", "#6b5646"), "oak": ("#4a3e32", "#66584a"), "pine": ("#6a4226", "#8c5a32"),
-         "birch": ("#40221c", "#6a3428"), "cherry": ("#4e241a", "#7c3a2a")}
-GLOSS = {"maple": 0.14, "oak": 0.2, "pine": 0.24, "birch": 0.12, "cherry": 0.28}
+         "birch": ("#40221c", "#6a3428"), "cherry": ("#4e241a", "#7c3a2a"), "walnut": ("#4a3c2e", "#706050")}
+GLOSS = {"maple": 0.14, "oak": 0.2, "pine": 0.24, "birch": 0.12, "cherry": 0.28, "walnut": 0.18}
 
 
 def f(v):
@@ -185,6 +187,59 @@ def cherry_leaf():
             "glands": [(-1.25, -pet + 1.6), (1.25, -pet + 0.6)]}
 
 
+def leaflet(bx, by, ang, length, width, bend=0.0):
+    """One pointed leaflet from bx, by, heading ang radians clockwise from straight up: its outline
+    points, its shaded half and its midrib. bend curves it toward the top of the leaf."""
+    dx, dy = math.sin(ang), -math.cos(ang)
+    nx, ny = -dy, dx
+
+    def w(t):  # broadest a little below the middle, with a drawn-out tip
+        return width * (t ** 0.55) * ((1 - t) ** 0.9) / (0.38 ** 0.55 * 0.62 ** 0.9)
+
+    def c(t):  # the midrib, bending toward the top of the leaf
+        return bx + dx * length * t, by + dy * length * t - bend * length * t * t
+
+    ts = (0.08, 0.2, 0.34, 0.5, 0.65, 0.79, 0.9)
+    right = [(c(t)[0] + nx * w(t), c(t)[1] + ny * w(t), False) for t in reversed(ts)]
+    left = [(c(t)[0] - nx * w(t) * 0.9, c(t)[1] - ny * w(t) * 0.9, False) for t in ts]
+    tip = (*c(1.0), True)
+    base = (*c(0.02), False)
+    mid = "M" + " L".join(f"{f(c(t)[0])} {f(c(t)[1])}" for t in (0.02, 0.35, 0.7, 0.93))
+    return [tip] + right + [base] + left, [base] + left + [tip], mid
+
+
+def walnut_leaf():
+    """Walnut: a compound leaf, four pairs of pointed leaflets along a green stalk and one at its end.
+    It is bigger than the other trees' leaves, as a walnut's are."""
+    k = 1.2
+    end, top = -38.0 * k, -53.0 * k
+    outline, half, mids = [], [], []
+    # Where each pair joins the stalk, how long its leaflets are, and their angle from the stalk.
+    for y, ln, a in ((-12.0, 10.5, 74), (-20.0, 13.5, 66), (-28.5, 15.0, 58), (-36.0, 13.0, 50)):
+        for sg in (1, -1):
+            o, h, m = leaflet(sg * 0.6, y * k, math.radians(a) * sg, ln * k, ln * k * 0.2, 0.12)
+            outline.append(path(o))
+            half.append(path(h))
+            mids.append(m)
+    o, h, m = leaflet(0.0, end, 0.0, end - top, (end - top) * 0.21)
+    outline.append(path(o))
+    half.append(path(h))
+    mids.append(m)
+    return {"stalk": f"M0 0L0 {f(end + 0.5)}", "stalk_w": 1.5, "outline": "".join(outline), "half": "".join(half),
+            "veins": "", "mid": "".join(mids), "mid_w": 0.5}
+
+
+def walnut_leaflet():
+    """One walnut leaflet on its own, as they fall in autumn."""
+    o, _, m = leaflet(0.0, -4.0, 0.0, 46.0, 9.5)
+    veins = []
+    for j in range(6):
+        t = 0.16 + j * 0.12
+        for sg in (1, -1):
+            veins.append(f"M0 {f(-4 - 46 * t)}L{f(sg * 6.5 * (1 - t) ** 0.4)} {f(-4 - 46 * (t + 0.1))}")
+    return {"stalk": "M0 0L0 -4", "outline": path(o), "veins": m + "".join(veins)}
+
+
 def pine_tuft():
     """A tuft of long pine needles fanning out from a papery sheath."""
     rnd = random.Random(1)
@@ -207,13 +262,17 @@ def pine_tuft():
             "sheath": "M-1.3 1.2L1.3 1.2L0.9 -3.4L-0.9 -3.4Z"}
 
 
-LEAVES = {"maple": maple_leaf, "oak": oak_leaf, "birch": birch_leaf, "cherry": cherry_leaf}
+LEAVES = {"maple": maple_leaf, "oak": oak_leaf, "birch": birch_leaf, "cherry": cherry_leaf, "walnut": walnut_leaf}
 
 
 def shapes():
-    """Outlines for the falling leaves js/woodland-seasons.js draws in the fall."""
+    """Outlines for the falling leaves js/woodland-seasons.js draws in the fall. Walnut drops its
+    leaflets one by one."""
     out = {}
     for tree, fn in LEAVES.items():
+        if tree == "walnut":
+            out[tree] = walnut_leaflet()
+            continue
         s = fn()
         out[tree] = {"outline": s["outline"], "veins": s["mid"] + s["veins"], "stalk": s["stalk"]}
     return out
@@ -402,6 +461,42 @@ def extra_defs(p, tree):
                  f'<path d="{rings}" fill="none" stroke="#2e160c" stroke-width="0.4" stroke-opacity="0.6"></path></g>')
         o.append(f'<g id="{p}bw3"><use href="#{p}bwin" transform="rotate(28)"></use><use href="#{p}bwin" transform="rotate(-4) scale(0.9)"></use>'
                  f'<use href="#{p}bwin" transform="rotate(-32) scale(0.8)"></use></g>')
+    elif tree == "walnut":
+        # Male catkins: thick, green and knobbly, hanging from last year's wood.
+        o.append(f'<linearGradient id="{p}wg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b4bc5a"></stop>'
+                 f'<stop offset="0.55" stop-color="#7c8a34"></stop><stop offset="1" stop-color="#4e5a20"></stop></linearGradient>')
+        knobs = []
+        for row in range(14):
+            y = 3.4 + row * 1.75
+            r = 2.5 - row * 0.05
+            for x in ((-1.3, 0.3, 1.6) if row % 2 else (-0.6, 1.0)):
+                knobs.append(f'<circle cx="{f(x * r / 2.5 + math.sin(row * 0.5) * 0.5)}" cy="{f(y)}" r="0.95"></circle>')
+        o.append(f'<g id="{p}wcat"><path d="M0 0L0.3 2.6" stroke="#4a5420" stroke-width="0.9" stroke-linecap="round"></path>'
+                 f'<path d="M-2.4 2.4C-2.9 10 -2.2 20 -0.2 28.6C0.8 30.4 2.6 30 3 28.4C3.6 20 3.4 10 2.6 2.4C1.8 1.4 -1.6 1.4 -2.4 2.4Z" fill="url(#{p}wg)" stroke="#3e4818" stroke-width="0.5"></path>'
+                 f'<g fill="#c8cc6a" stroke="#56621e" stroke-width="0.3" fill-opacity="0.85">{"".join(knobs)}</g></g>')
+        o.append(f'<g id="{p}wc2"><use href="#{p}wcat" transform="rotate(12)"></use><use href="#{p}wcat" transform="rotate(-14) scale(-0.82 0.82)"></use></g>')
+        # Female flowers at the shoot tips: little green flasks with two feathery red stigmas each.
+        fem = []
+        for x, a, sc in ((-1.6, -14, 0.9), (1.7, 16, 1.0)):
+            fem.append(f'<g transform="translate({f(x)} 0) rotate({a}) scale({sc})"><path d="M0 0L0 2" stroke="#5e6a2a" stroke-width="0.7"></path>'
+                       f'<ellipse cx="0" cy="4.2" rx="1.6" ry="2.4" fill="#8aa040" stroke="#4e6020" stroke-width="0.4"></ellipse>'
+                       f'<path d="M-0.4 6.2C-1.4 7.4 -2.8 7.6 -3.4 9.4M0.4 6.2C1.4 7.4 2.8 7.6 3.4 9.4" fill="none" stroke="#c43c56" stroke-width="1.1" stroke-linecap="round"></path>'
+                       f'<path d="M-1.6 7.2L-2 6.4M-2.6 8L-3.3 7.6M1.6 7.2L2 6.4M2.6 8L3.3 7.6" stroke="#e07890" stroke-width="0.45"></path></g>')
+        o.append(f'<g id="{p}wff">{"".join(fem)}</g>')
+        # Green walnuts: round husks speckled with pale dots, one, two or three together.
+        o.append(f'<radialGradient id="{p}wng" cx="0.36" cy="0.34" r="0.7"><stop offset="0" style="stop-color:var(--wl-nut-1,#a8bc56)"></stop>'
+                 f'<stop offset="1" style="stop-color:var(--wl-nut-2,#4a6a22)"></stop></radialGradient>')
+        dots = "".join(f'<circle cx="{f(math.cos(k * 2.4) * (1 + k % 3) * 1.15)}" cy="{f(6.6 + math.sin(k * 2.4) * (1 + k % 3) * 1.2)}" r="0.42"></circle>' for k in range(11))
+        o.append(f'<g id="{p}wnut"><path d="M0 0L0 1.8" stroke="#56622a" stroke-width="1.3" stroke-linecap="round"></path>'
+                 f'<ellipse cx="0" cy="6.6" rx="4.9" ry="5.2" fill="url(#{p}wng)" style="stroke:var(--wl-nut-edge,#34481a)" stroke-width="0.5"></ellipse>'
+                 f'<g fill="#e2ecb0" fill-opacity="0.55">{dots}</g>'
+                 f'<ellipse cx="-1.8" cy="4.6" rx="1.3" ry="1.8" fill="#fff" opacity="0.22" transform="rotate(-30 -1.8 4.6)"></ellipse>'
+                 f'<circle cx="0" cy="11.7" r="0.5" style="fill:var(--wl-nut-edge,#34481a)"></circle></g>')
+        o.append(f'<g id="{p}wn2"><path d="M0 0L-3.6 2.8M0 0L3.8 2.2" stroke="#56622a" stroke-width="1.1" stroke-linecap="round"></path>'
+                 f'<use href="#{p}wnut" transform="translate(-3.6 2.2) rotate(8)"></use><use href="#{p}wnut" transform="translate(3.8 1.6) rotate(-10) scale(0.92)"></use></g>')
+        o.append(f'<g id="{p}wn3"><path d="M0 0L-4.4 2.8M0 0L4.4 2.4M0 0L0.2 6.4" stroke="#56622a" stroke-width="1.1" stroke-linecap="round"></path>'
+                 f'<use href="#{p}wnut" transform="translate(-4.4 2.2) rotate(10) scale(0.94)"></use><use href="#{p}wnut" transform="translate(4.4 1.8) rotate(-8) scale(0.9)"></use>'
+                 f'<use href="#{p}wnut" transform="translate(0.2 5.8)"></use></g>')
     return "".join(o)
 
 
@@ -492,4 +587,11 @@ def extras(p, tree, v):
                 hang("wl-leaf wl-extra", "fall winter", ox, oy, *unit(ax, ay * 0.5 + 0.4), 10, "bw3", rnd.uniform(0.85, 1.1), flip, 18)
             if rnd.random() < 0.38:
                 hang("wl-leaf wl-extra", "summer", ox, oy, *down, 18, rnd.choice(["bseed", "bs2"]), rnd.uniform(1.3, 1.5), flip, 12)
+        elif tree == "walnut":
+            if rnd.random() < 0.42:
+                hang("wl-leaf wl-bloom", None, ox, oy, *down, 29, rnd.choice(["wcat", "wc2"]), rnd.uniform(1.0, 1.2), flip, 14)
+            elif rnd.random() < 0.3:
+                hang("wl-leaf wl-bloom", None, ox, oy, *unit(ax, ay - 1.6), 10, "wff", rnd.uniform(1.0, 1.2), flip, 12)
+            if rnd.random() < 0.26:
+                hang("wl-leaf wl-extra", "summer fall", ox, oy, *down, 14, rnd.choice(["wnut", "wn2", "wn2", "wn3"]), rnd.uniform(0.95, 1.1), False, 10)
     return "".join(out)

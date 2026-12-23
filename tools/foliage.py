@@ -27,7 +27,7 @@ The markup in js/woodland-foliage.js can change with the seasons
 The extras carry display="none", so without the seasons stylesheet the
 leaves look exactly as the still SVG files do.
 
-The trees (maple, oak, pine, birch, cherry) grow on the same vines, with their own leaf shapes and,
+The trees (maple, oak, pine, birch, cherry, walnut) grow on the same vines, with their own leaf shapes and,
 instead of blossom, their own extras: .wl-bloom for spring flowers and catkins, and .wl-extra for
 fruit, cones and catkins, shown in the seasons their data-wl-when lists. The still SVGs are the
 vine only.

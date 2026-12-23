@@ -36,6 +36,9 @@
 .wd-plot { padding: 8px 22px 22px; }
 .wd-plot .wl-foliage-spot { width: 300px; height: 250px; margin: 0 auto; }
 .wd-plot .wd-name { margin-top: 0; }
+.wd-plot--wide { grid-column: 1 / -1; }
+.wd-plot code { font: 13px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #3a2210; }
+.wd-plot--wide .wl-foliage-spot { width: 580px; height: 92px; margin: 10px auto 8px; }
 .wd-when { display: none; }
 .wd-when--summer, html[data-wl-season="spring"] .wd-when--spring, html[data-wl-season="fall"] .wd-when--fall, html[data-wl-season="winter"] .wd-when--winter { display: inline; }
 html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: none; }
@@ -269,7 +272,8 @@ html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: 
 <div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="pine"><div class="wl-foliage-spot" data-wl-foliage="sprig"></div><p class="wd-name wl-heading">Pine</p><p class="wd-note"><span class="wd-when wd-when--spring">Yellow pollen cones, and new shoots like candles.</span><span class="wd-when wd-when--summer">Tufts of needles and last year's cones.</span><span class="wd-when wd-when--fall">The oldest needles turn yellow and drop.</span><span class="wd-when wd-when--winter">Evergreen under the snow.</span></p></div>
 <div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="birch"><div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip></div><p class="wd-name wl-heading">Birch</p><p class="wd-note"><span class="wd-when wd-when--spring">Long yellow catkins among the first small leaves.</span><span class="wd-when wd-when--summer">Seed catkins, green going olive.</span><span class="wd-when wd-when--fall">Gold, with next year's catkins already formed.</span><span class="wd-when wd-when--winter">Bare, its catkins waiting for spring.</span></p></div>
 <div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="cherry"><div class="wl-foliage-spot" data-wl-foliage="sprig"></div><p class="wd-name wl-heading">Cherry</p><p class="wd-note"><span class="wd-when wd-when--spring">Clusters of pale pink blossom.</span><span class="wd-when wd-when--summer">Cherries in pairs and threes.</span><span class="wd-when wd-when--fall">Reds and oranges.</span><span class="wd-when wd-when--winter">Bare, with red-brown buds.</span></p></div>
-<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="walnut"><div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip></div><p class="wd-name wl-heading">Walnut, and the rest</p><p class="wd-note">Walnut, and any wood without a tree of its own, grows the kit's own vine.</p></div>
+<div class="wd-plot wl-board wl-maple wl-engrave" data-wl-wood="walnut"><div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip></div><p class="wd-name wl-heading">Walnut</p><p class="wd-note"><span class="wd-when wd-when--spring">Thick green catkins, and tiny red-tufted flowers at the tips.</span><span class="wd-when wd-when--summer">Long leaves of paired leaflets, and green walnuts.</span><span class="wd-when wd-when--fall">Yellow early; the husks darken round the nuts.</span><span class="wd-when wd-when--winter">Bare, with grey buds.</span></p></div>
+<div class="wd-plot wd-plot--wide wl-board wl-maple wl-engrave" data-wl-tree="vine"><div class="wl-foliage-spot" data-wl-foliage="garland"></div><p class="wd-name wl-heading">The vine</p><p class="wd-note"><span class="wd-when wd-when--spring">Apple and cherry blossom along its stems.</span><span class="wd-when wd-when--summer">Glossy leaves and curling tendrils.</span><span class="wd-when wd-when--fall">Red, orange and gold.</span><span class="wd-when wd-when--winter">Bare, but for a few dry leaves, with buds.</span> A wood without a tree of its own, such as one you add, grows the kit's own vine; <code>data-wl-tree="vine"</code> grows it anywhere.</p></div>
 </div>
 </section>
 </main>

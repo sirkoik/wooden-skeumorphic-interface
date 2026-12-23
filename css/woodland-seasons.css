@@ -9,7 +9,7 @@
  *
  * Summer is the kit's own look, so it needs almost nothing here.
  *
- * Trees (leaves drawn as maple, oak, pine, birch or cherry, see js/woodland.js) have their own
+ * Trees (leaves drawn as walnut, maple, oak, pine, birch or cherry, see js/woodland.js) have their own
  * colours in each season, their own spring flowers, and fruit, cones and catkins (.wl-extra) that
  * show in the seasons their data-wl-when lists. Pine stays green all year; oak keeps its dry leaves.
  */
@@ -108,7 +108,7 @@ html[data-wl-season="spring"] .wl-foliage--pine {
   --wl-leaf-vein: #d8eccf;
 }
 
-/* Fall: maple scarlet and orange, oak russet, birch gold, cherry every colour; pine sheds a few. */
+/* Fall: maple scarlet and orange, oak russet, birch gold, cherry every colour, walnut yellow; pine sheds a few. */
 html[data-wl-season="fall"] .wl-foliage--maple {
   --wl-leaf-1-base: #6a0e0c; --wl-leaf-1-tip: #d8281c; --wl-leaf-1-edge: #420806;
   --wl-leaf-2-base: #8a2a0c; --wl-leaf-2-tip: #f06a1e; --wl-leaf-2-edge: #561806;
@@ -145,6 +145,15 @@ html[data-wl-season="fall"] .wl-foliage--pine {
   --wl-leaf-vein: #cfe6c2;
 }
 html[data-wl-season="fall"] .wl-foliage--pine .wl-leaf-early { display: inline; }
+/* Walnut turns yellow early, some leaflets browning, and its husks yellow and darken. */
+html[data-wl-season="fall"] .wl-foliage--walnut {
+  --wl-leaf-1-base: #7a6a10; --wl-leaf-1-tip: #e4c42e; --wl-leaf-1-edge: #4e4208;
+  --wl-leaf-2-base: #6a6a14; --wl-leaf-2-tip: #ccc444; --wl-leaf-2-edge: #42420a;
+  --wl-leaf-3-base: #8a7418; --wl-leaf-3-tip: #f2d85a; --wl-leaf-3-edge: #5a4a0c;
+  --wl-leaf-4-base: #5a3c14; --wl-leaf-4-tip: #a8762c; --wl-leaf-4-edge: #3a260a;
+  --wl-leaf-vein: #fff0b0; --wl-leaf-stalk: #8a7a3a;
+  --wl-nut-1: #b8ac4c; --wl-nut-2: #5a4a1c; --wl-nut-edge: #3a2e10;
+}
 
 /* Winter: pine stays dark green under the snow; oak keeps most of its dry leaves till spring. */
 html[data-wl-season="winter"] .wl-foliage--pine {
@@ -165,6 +174,7 @@ html[data-wl-season="winter"] .wl-foliage--oak {
 }
 html[data-wl-season="winter"] .wl-foliage--maple .wl-buds { fill: #8a2a1c; }
 html[data-wl-season="winter"] .wl-foliage--cherry .wl-buds { fill: #6a2a1e; }
+html[data-wl-season="winter"] .wl-foliage--walnut .wl-buds { fill: #8a7a62; }
 
 /* ---------- Weather ---------- */
 /* Rain: the wood darkens, beads of water sit on it and the leaves shine. */

@@ -7,8 +7,8 @@
  *
  * On DOMContentLoaded it wires up everything already in the page:
  *   - foliage: draws leaves into .wl-foliage-spot elements: the tree of the wood each grows on
- *     (maple, oak, pine, birch or cherry), or the kit's own vine, and draws them again when the
- *     wood changes
+ *     (walnut, maple, oak, pine, birch or cherry), or the kit's own vine, and draws them again
+ *     when the wood changes
  *   - the breeze: leaves sway when the pointer brushes past or a zone scrolls,
  *     and now and then a soft gust crosses them on its own
  *   - menus: menu bars and menu buttons ([aria-haspopup="menu"])
@@ -38,13 +38,14 @@
   var plantCount = 0;
 
   // The tree a spot grows: named by the nearest data-wl-tree, or else by the nearest data-wl-wood.
-  // Walnut, the forest itself and any wood without a tree of its own grow the kit's vine.
+  // With no wood named, the wood is the kit's walnut, so walnut grows. A wood without a tree of its
+  // own, such as one you add, grows the kit's vine.
   function treeOf(el) {
     var data = window.WoodlandFoliage;
     // Inside a shadow root, closest stops at the root: then the page's own wood counts.
     var n = (el && el.closest && el.closest('[data-wl-tree], [data-wl-wood]')) || document.documentElement;
-    var name = n.getAttribute('data-wl-tree') || n.getAttribute('data-wl-wood');
-    return data && data.defs && name && name !== 'vine' && data.defs[name] ? name : 'vine';
+    var name = n.getAttribute('data-wl-tree') || n.getAttribute('data-wl-wood') || 'walnut';
+    return data && data.defs && data.defs[name] ? name : 'vine';
   }
 
   // Draws leaves into one .wl-foliage-spot, or draws them again if its tree has changed. Every
@@ -68,7 +69,7 @@
   }
 
   Woodland.foliage = {
-    // 'vine' | 'maple' | 'oak' | 'pine' | 'birch' | 'cherry': what grows on an element.
+    // 'walnut' | 'maple' | 'oak' | 'pine' | 'birch' | 'cherry' | 'vine': what grows on an element.
     treeOf: treeOf,
     // Draws again any leaves in root whose tree has changed, e.g. after you change data-wl-tree.
     // Changes of wood through js/woodland-woods.js do this for you. Leaves not yet drawn are left
@@ -216,7 +217,7 @@
     }), { duration: 1300 + leaf.L * 18, delay: delay, composite: 'add' });
   }
 
-  // A season can hide leaves (bare vines in winter, blossoms outside spring); those keep still.
+  // A season can hide leaves (bare branches in winter, flowers outside spring); those keep still.
   function shown(el) {
     return el.getClientRects().length > 0;
   }
