@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/woodland.css">
 <link rel="stylesheet" href="../css/woodland-seasons.css">
 <script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
 </head>
@@ -17,7 +18,7 @@
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
 <a href="dialog.html">Dialog</a>
-<a href="buttons.html" aria-current="page">Buttons &amp; text</a>
+<a href="buttons.html" aria-current="page">Buttons</a>
 <a href="menus.html">Menus</a>
 <a href="tabs.html">Tabs</a>
 <a href="form.html">Form</a>
@@ -26,7 +27,18 @@
 <a href="alerts.html">Alerts</a>
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
+<a href="woods.html">Woods</a>
 <div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
 <label class="wl-visually-hidden" for="nav-season">Season</label>
 <select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
 <option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
@@ -49,7 +61,7 @@
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 1040px">
 <h1 class="wl-page-title">Buttons &amp; dialog text</h1>
-<p class="wl-page-lede">Walnut for the main action, maple for the rest, and words burned into the grain.</p>
+<p class="wl-page-lede"><span data-wl-wood-name="Trim"></span> for the main action, <span data-wl-wood-name="panel"></span> for the rest, and words burned into the grain.</p>
 
 <section aria-labelledby="kit-buttons" class="wl-board wl-maple wl-engrave" style="margin-top: 34px; padding: 32px 40px 38px">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
@@ -67,13 +79,13 @@
 <div class="wl-eyebrow">Pressed</div>
 <div class="wl-eyebrow">Focus</div>
 <div class="wl-eyebrow">Disabled</div>
-<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Primary</span><span class="wl-meta">Walnut</span></div>
+<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Primary</span><span class="wl-meta"><span data-wl-wood-name="Trim"></span></span></div>
 <button type="button" class="wl-btn wl-btn--walnut">Save</button>
 <button type="button" class="wl-btn wl-btn--walnut is-hover">Save</button>
 <button type="button" class="wl-btn wl-btn--walnut is-pressed">Save</button>
 <button type="button" class="wl-btn wl-btn--walnut is-focus">Save</button>
 <button type="button" class="wl-btn wl-btn--walnut" disabled>Save</button>
-<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Secondary</span><span class="wl-meta">Maple</span></div>
+<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Secondary</span><span class="wl-meta"><span data-wl-wood-name="Panel"></span></span></div>
 <button type="button" class="wl-btn wl-btn--maple">Cancel</button>
 <button type="button" class="wl-btn wl-btn--maple is-hover">Cancel</button>
 <button type="button" class="wl-btn wl-btn--maple is-pressed">Cancel</button>
@@ -111,7 +123,7 @@
 <div style="display: flex; flex-direction: column; gap: 6px">
 <div class="wl-eyebrow">Button label</div>
 <div class="wl-heading" style="font-size: 17px; line-height: 28px">Save · Cancel · Don’t save</div>
-<div style="font-size: 15px; line-height: 20px; color: var(--wl-ink-soft)">Fraunces Semibold · 17 · cream on walnut, bark on maple</div>
+<div style="font-size: 15px; line-height: 20px; color: var(--wl-ink-soft)">Fraunces Semibold · 17 · cream on <span data-wl-wood-name="trim"></span>, bark on <span data-wl-wood-name="panel"></span></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px">
 <div class="wl-eyebrow">Helper</div>

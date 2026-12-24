@@ -1,6 +1,7 @@
 /*
  * Woodland UI: a skeuomorphic wooden interface kit.
- * Walnut, maple and dark oak surfaces, carved text, wooden controls and swaying leaves.
+ * Panels of light wood, trim of dark wood, carved text, wooden controls and swaying leaves.
+ * The woods are walnut trim and maple panels unless data-wl-wood or data-wl-trim says otherwise.
  *
  * Fonts: Fraunces 600/700 (titles, buttons) and Alegreya 400/700/italic (body), from Google Fonts.
  * Every class starts with "wl-". State classes are "is-…" (is-on, is-open, is-error and the
@@ -31,6 +32,84 @@
   --wl-font-body: 'Alegreya', Georgia, serif;
 }
 
+/* ---------- Woods ----------
+ * Every surface is either panel wood (light: .wl-maple, panels, cards, fields, the open half of a
+ * control) or trim wood (dark: .wl-walnut, frames, title bars, the main button, menus). The kit
+ * reads both from the custom properties below, so a wood is just a set of them.
+ *   data-wl-wood="walnut | maple | oak | pine | birch | cherry"   panels and trim, as a set
+ *   data-wl-trim="walnut | maple | oak | pine | birch | cherry"   just the trim, over the set's own
+ * Put either on <html> for the whole page or on any element for the part inside it; js/woodland-woods.js
+ * keeps a person's choice and mixes them all for the "forest" look. Each set also names itself, for
+ * data-wl-wood-name below. */
+:root, [data-wl-wood="walnut"], [data-wl-wood="maple"] {
+  --wl-panel-wood: url(../assets/wood/maple.jpg); --wl-panel-color: #dcb682; --wl-panel-field: #efdcb8;
+  --wl-panel-edge: #7d4f2a; --wl-panel-edge-deep: #4a2c16; --wl-panel-lip: #8f5d30;
+  --wl-knob-1: #e2bd88; --wl-knob-2: #c9965c; --wl-knob-3: #a8743f; --wl-knob-4: #dcb47d;
+  --wl-panel-name: "maple"; --wl-panel-name-cap: "Maple";
+}
+[data-wl-wood="oak"] { /* quartersawn white oak, with ray fleck */
+  --wl-panel-wood: url(../assets/wood/white-oak.jpg); --wl-panel-color: #d6b886; --wl-panel-field: #eedcba;
+  --wl-panel-edge: #7a5530; --wl-panel-edge-deep: #47301a; --wl-panel-lip: #8c6338;
+  --wl-knob-1: #e0c290; --wl-knob-2: #c49d66; --wl-knob-3: #9f784a; --wl-knob-4: #d9ba88;
+  --wl-panel-name: "white oak"; --wl-panel-name-cap: "White oak";
+}
+[data-wl-wood="pine"] { /* knotty pine */
+  --wl-panel-wood: url(../assets/wood/pine.jpg); --wl-panel-color: #e4c286; --wl-panel-field: #f4e2b8;
+  --wl-panel-edge: #8a5626; --wl-panel-edge-deep: #52300f; --wl-panel-lip: #9b6430;
+  --wl-knob-1: #f0d39a; --wl-knob-2: #d6a860; --wl-knob-3: #b4782f; --wl-knob-4: #e8c98e;
+  --wl-panel-name: "pine"; --wl-panel-name-cap: "Pine";
+}
+[data-wl-wood="birch"] { /* pale birch */
+  --wl-panel-wood: url(../assets/wood/birch.jpg); --wl-panel-color: #eadabb; --wl-panel-field: #f7eedb;
+  --wl-panel-edge: #94764f; --wl-panel-edge-deep: #5a432d; --wl-panel-lip: #a38157;
+  --wl-knob-1: #f1e3c4; --wl-knob-2: #dbc49b; --wl-knob-3: #bb9e70; --wl-knob-4: #ebdcbb;
+  --wl-panel-name: "birch"; --wl-panel-name-cap: "Birch";
+}
+[data-wl-wood="cherry"] { /* young cherry */
+  --wl-panel-wood: url(../assets/wood/cherry.jpg); --wl-panel-color: #e0b088; --wl-panel-field: #f2d9c0;
+  --wl-panel-edge: #7f4126; --wl-panel-edge-deep: #4a2414; --wl-panel-lip: #92502e;
+  --wl-knob-1: #ebbd94; --wl-knob-2: #cd8f62; --wl-knob-3: #a8643c; --wl-knob-4: #e3b288;
+  --wl-panel-name: "cherry"; --wl-panel-name-cap: "Cherry";
+}
+:root, [data-wl-wood="walnut"]:not([data-wl-trim]), [data-wl-trim="walnut"] {
+  --wl-trim-wood: url(../assets/wood/walnut-h.jpg); --wl-trim-wood-v: url(../assets/wood/walnut-v.jpg);
+  --wl-trim-color: #4a2c18; --wl-trim-deep: #3a2213; --wl-trim-lip: #26150a; --wl-trim-lip-deep: #120a04;
+  --wl-trim-name: "walnut"; --wl-trim-name-cap: "Walnut";
+}
+[data-wl-wood="maple"]:not([data-wl-trim]), [data-wl-trim="maple"] { /* flame maple under amber varnish */
+  --wl-trim-wood: url(../assets/wood/flame-maple-h.jpg); --wl-trim-wood-v: url(../assets/wood/flame-maple-v.jpg);
+  --wl-trim-color: #5a3015; --wl-trim-deep: #45250f; --wl-trim-lip: #2a1509; --wl-trim-lip-deep: #130904;
+  --wl-trim-name: "flame maple"; --wl-trim-name-cap: "Flame maple";
+}
+[data-wl-wood="oak"]:not([data-wl-trim]), [data-wl-trim="oak"] { /* fumed oak */
+  --wl-trim-wood: url(../assets/wood/fumed-oak-h.jpg); --wl-trim-wood-v: url(../assets/wood/fumed-oak-v.jpg);
+  --wl-trim-color: #4c3422; --wl-trim-deep: #3a2819; --wl-trim-lip: #231810; --wl-trim-lip-deep: #100b06;
+  --wl-trim-name: "fumed oak"; --wl-trim-name-cap: "Fumed oak";
+}
+[data-wl-wood="pine"]:not([data-wl-trim]), [data-wl-trim="pine"] { /* pine gone amber with age */
+  --wl-trim-wood: url(../assets/wood/aged-pine-h.jpg); --wl-trim-wood-v: url(../assets/wood/aged-pine-v.jpg);
+  --wl-trim-color: #5c361a; --wl-trim-deep: #472a14; --wl-trim-lip: #2a170a; --wl-trim-lip-deep: #130a04;
+  --wl-trim-name: "aged pine"; --wl-trim-name-cap: "Aged pine";
+}
+[data-wl-wood="birch"]:not([data-wl-trim]), [data-wl-trim="birch"] { /* birch under an espresso stain */
+  --wl-trim-wood: url(../assets/wood/stained-birch-h.jpg); --wl-trim-wood-v: url(../assets/wood/stained-birch-v.jpg);
+  --wl-trim-color: #4a3326; --wl-trim-deep: #39271d; --wl-trim-lip: #22170f; --wl-trim-lip-deep: #0f0a07;
+  --wl-trim-name: "stained birch"; --wl-trim-name-cap: "Stained birch";
+}
+[data-wl-wood="cherry"]:not([data-wl-trim]), [data-wl-trim="cherry"] { /* cherry darkened by the years */
+  --wl-trim-wood: url(../assets/wood/aged-cherry-h.jpg); --wl-trim-wood-v: url(../assets/wood/aged-cherry-v.jpg);
+  --wl-trim-color: #5a2a1a; --wl-trim-deep: #452014; --wl-trim-lip: #2a120a; --wl-trim-lip-deep: #130804;
+  --wl-trim-name: "aged cherry"; --wl-trim-name-cap: "Aged cherry";
+}
+/* In the forest every piece names its own woods; text outside them speaks of woods in general. */
+[data-wl-wood="forest"] { --wl-panel-name: "light wood"; --wl-panel-name-cap: "Light wood"; --wl-trim-name: "dark wood"; --wl-trim-name-cap: "Dark wood"; }
+/* The name of the wood an element sits on: <span data-wl-wood-name="trim"></span> says "walnut";
+ * "Trim" and "Panel" start it with a capital. */
+[data-wl-wood-name="panel"]::before { content: var(--wl-panel-name); }
+[data-wl-wood-name="Panel"]::before { content: var(--wl-panel-name-cap); }
+[data-wl-wood-name="trim"]::before { content: var(--wl-trim-name); }
+[data-wl-wood-name="Trim"]::before { content: var(--wl-trim-name-cap); }
+
 /* ---------- Page ---------- */
 .wl-page { margin: 0; min-height: 100vh; font-family: var(--wl-font-body); color: var(--wl-ink); }
 :where(.wl-page a) { color: inherit; }
@@ -47,9 +126,9 @@
  * --wl-frame-over on the wood (frost in winter, rain beading on it when it is wet). */
 .wl-forest { background: var(--wl-weather-sky, none), var(--wl-sky, none), radial-gradient(ellipse at 50% 45%, rgba(4,9,4,.1) 30%, rgba(4,9,4,.6) 100%), var(--wl-forest-color, #0f1a10) var(--wl-forest-image, url(../assets/forest.jpg)) center / cover no-repeat; background-attachment: fixed; }
 .wl-oak { background: var(--wl-weather-sky, none), var(--wl-sky, none), repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 196px, rgba(0,0,0,.55) 196px 198px, rgba(255,210,160,.09) 198px 199px, rgba(0,0,0,0) 199px 200px), radial-gradient(ellipse at 50% 35%, rgba(255,200,140,.1), rgba(0,0,0,.45) 95%), #3e2716 url(../assets/wood/oak-dark.jpg) 0 0 / 1400px auto; }
-.wl-maple { background: var(--wl-maple-over, none), radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), #dcb682 url(../assets/wood/maple.jpg) 30% 40% / 1000px auto; }
-.wl-walnut { background: var(--wl-walnut-over, none), linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 30% / 760px auto; }
-.wl-walnut-v { background: var(--wl-walnut-over, none), #4a2c18 url(../assets/wood/walnut-v.jpg) 0 0 / auto 760px; }
+.wl-maple { background: var(--wl-maple-over, none), radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), var(--wl-panel-color) var(--wl-panel-wood) 30% 40% / 1000px auto; }
+.wl-walnut { background: var(--wl-walnut-over, none), linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), var(--wl-trim-color) var(--wl-trim-wood) 20% 30% / 760px auto; }
+.wl-walnut-v { background: var(--wl-walnut-over, none), var(--wl-trim-color) var(--wl-trim-wood-v) 0 0 / auto 760px; }
 .wl-engrave { text-shadow: 0 1px 0 rgba(255,238,205,.6), 0 -1px 0 rgba(70,35,10,.22); }
 
 /* ---------- Type ---------- */
@@ -64,9 +143,9 @@
 .wl-error-text svg { flex: none; }
 
 /* ---------- Frame: walnut with mitred rails, a bevel and dowels ---------- */
-.wl-frame { --wl-rail: 30px; --wl-frame-radius: 12px; position: relative; isolation: isolate; box-sizing: border-box; padding: var(--wl-rail); border-radius: var(--wl-frame-radius); background: #4a2c18 url(../assets/wood/walnut-h.jpg) 0 0 / 760px auto; box-shadow: 0 34px 70px rgba(0,0,0,.6), 0 12px 24px rgba(0,0,0,.45); }
+.wl-frame { --wl-rail: 30px; --wl-frame-radius: 12px; position: relative; isolation: isolate; box-sizing: border-box; padding: var(--wl-rail); border-radius: var(--wl-frame-radius); background: var(--wl-trim-color) var(--wl-trim-wood) 0 0 / 760px auto; box-shadow: 0 34px 70px rgba(0,0,0,.6), 0 12px 24px rgba(0,0,0,.45); }
 .wl-frame--thin { --wl-rail: 16px; --wl-frame-radius: 14px; box-shadow: 0 24px 50px rgba(0,0,0,.55), 0 8px 16px rgba(0,0,0,.4); }
-.wl-frame::before, .wl-frame::after { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; width: var(--wl-rail); background: #4a2c18 url(../assets/wood/walnut-v.jpg) 0 0 / auto 760px; }
+.wl-frame::before, .wl-frame::after { content: ''; position: absolute; z-index: 0; top: 0; bottom: 0; width: var(--wl-rail); background: var(--wl-trim-color) var(--wl-trim-wood-v) 0 0 / auto 760px; }
 .wl-frame::before { left: 0; border-radius: var(--wl-frame-radius) 0 0 var(--wl-frame-radius); clip-path: polygon(0 0, 100% var(--wl-rail), 100% calc(100% - var(--wl-rail)), 0 100%); }
 .wl-frame::after { right: 0; border-radius: 0 var(--wl-frame-radius) var(--wl-frame-radius) 0; background-position: 40% 60%; clip-path: polygon(100% 0, 100% 100%, 0 calc(100% - var(--wl-rail)), 0 var(--wl-rail)); }
 .wl-frame-bevel { position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; background: var(--wl-frame-over, none), linear-gradient(180deg, rgba(255,214,160,.14), rgba(0,0,0,0) 30%, rgba(0,0,0,.24)); box-shadow: inset 0 2px 0 rgba(255,214,160,.32), inset 0 -3px 0 rgba(0,0,0,.42), inset 2px 0 0 rgba(255,214,160,.1), inset -2px 0 0 rgba(0,0,0,.25), inset 0 0 0 1px rgba(25,12,4,.75); }
@@ -97,15 +176,15 @@
 .wl-note p { margin: 0; font-family: var(--wl-font-display); font-weight: 600; font-size: 21px; line-height: 28px; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
 
 /* ---------- Boards and cards ---------- */
-.wl-board { position: relative; box-sizing: border-box; border-radius: 10px; padding: 32px 40px 36px; color: var(--wl-ink); box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 #7d4f2a, 0 8px 0 #4a2c16, 0 20px 36px rgba(0,0,0,.55); }
+.wl-board { position: relative; box-sizing: border-box; border-radius: 10px; padding: 32px 40px 36px; color: var(--wl-ink); box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 var(--wl-panel-edge), 0 8px 0 var(--wl-panel-edge-deep), 0 20px 36px rgba(0,0,0,.55); }
 .wl-peg { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #c99a62 0 1.4px, #9c6a37 2px, #c6955c 2.8px); box-shadow: inset 0 1px 2px rgba(0,0,0,.55), 0 1px 0 rgba(255,245,225,.5); }
 .wl-peg--tl { left: 12px; top: 12px; } .wl-peg--tr { right: 12px; top: 12px; }
 .wl-peg--bl { left: 12px; bottom: 12px; } .wl-peg--br { right: 12px; bottom: 12px; }
-.wl-card { position: relative; box-sizing: border-box; border-radius: 12px; color: var(--wl-ink); box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 #7d4f2a, 0 8px 0 #4a2c16, 0 20px 36px rgba(0,0,0,.55); }
-.wl-card--dark { --wl-focus: var(--wl-focus-light); color: #ead6b2; text-shadow: 0 -1px 0 rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 6px 0 #26150a, 0 8px 0 #120a04, 0 20px 36px rgba(0,0,0,.6); }
+.wl-card { position: relative; box-sizing: border-box; border-radius: 12px; color: var(--wl-ink); box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 var(--wl-panel-edge), 0 8px 0 var(--wl-panel-edge-deep), 0 20px 36px rgba(0,0,0,.55); }
+.wl-card--dark { --wl-focus: var(--wl-focus-light); color: #ead6b2; text-shadow: 0 -1px 0 rgba(0,0,0,.6); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 6px 0 var(--wl-trim-lip), 0 8px 0 var(--wl-trim-lip-deep), 0 20px 36px rgba(0,0,0,.6); }
 .wl-card--pick { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px 22px; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
 .wl-card--pick:hover { transform: translateY(-3px); }
-.wl-card--pick:has(input:checked) { transform: translateY(-3px); box-shadow: inset 0 0 0 3px #4a2c18, inset 0 0 0 4px rgba(255,220,170,.4), inset 0 1px 0 rgba(255,250,235,.7), 0 9px 0 #7d4f2a, 0 11px 0 #4a2c16, 0 26px 40px rgba(0,0,0,.6); }
+.wl-card--pick:has(input:checked) { transform: translateY(-3px); box-shadow: inset 0 0 0 3px var(--wl-trim-color), inset 0 0 0 4px rgba(255,220,170,.4), inset 0 1px 0 rgba(255,250,235,.7), 0 9px 0 var(--wl-panel-edge), 0 11px 0 var(--wl-panel-edge-deep), 0 26px 40px rgba(0,0,0,.6); }
 .wl-card--pick .wl-radio { position: absolute; top: 18px; right: 18px; }
 .wl-tag { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 13px; font: 700 12px/1 var(--wl-font-body); letter-spacing: .1em; text-transform: uppercase; color: #4a2a12; background: rgba(90,50,18,.12); box-shadow: inset 0 1px 2px rgba(60,30,8,.4), 0 1px 0 rgba(255,240,215,.6); }
 .wl-tag--light { color: var(--wl-cream-soft); background: rgba(255,230,190,.1); text-shadow: 0 -1px 0 rgba(0,0,0,.6); box-shadow: inset 0 1px 2px rgba(0,0,0,.5), 0 1px 0 rgba(255,220,170,.18); }
@@ -120,10 +199,10 @@
 .wl-btn:active:not(:disabled), .wl-btn.is-pressed, .wl-btn.is-open { transform: translateY(calc(var(--wl-depth) - 1px)); }
 .wl-btn:focus-visible, .wl-btn.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 4px; }
 .wl-btn:disabled { cursor: not-allowed; opacity: .5; filter: saturate(.45); }
-.wl-btn--walnut { color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: linear-gradient(180deg, rgba(255,214,160,.24), rgba(255,214,160,0) 45%, rgba(0,0,0,.25)), #4a2c18 url(../assets/wood/walnut-h.jpg) 30% 45% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,220,170,.45), inset 0 -2px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(20,10,3,.6), 0 var(--wl-depth) 0 #26150a, 0 calc(var(--wl-depth) + 3px) 14px rgba(40,20,5,.5); }
-.wl-btn--walnut:active:not(:disabled), .wl-btn--walnut.is-pressed { box-shadow: inset 0 1px 0 rgba(255,220,170,.3), inset 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,10,3,.6), 0 1px 0 #26150a, 0 2px 4px rgba(40,20,5,.45); }
-.wl-btn--maple { color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); background: linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), #dcb682 url(../assets/wood/maple.jpg) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 var(--wl-depth) 0 #8f5d30, 0 calc(var(--wl-depth) + 3px) 14px rgba(60,30,8,.4); }
-.wl-btn--maple:active:not(:disabled), .wl-btn--maple.is-pressed, .wl-btn--maple.is-open { box-shadow: inset 0 1px 0 rgba(255,252,240,.5), inset 0 2px 6px rgba(110,60,20,.4), inset 0 0 0 1px rgba(110,62,25,.55), 0 1px 0 #8f5d30, 0 2px 4px rgba(60,30,8,.35); }
+.wl-btn--walnut { color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: linear-gradient(180deg, rgba(255,214,160,.24), rgba(255,214,160,0) 45%, rgba(0,0,0,.25)), var(--wl-trim-color) var(--wl-trim-wood) 30% 45% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,220,170,.45), inset 0 -2px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(20,10,3,.6), 0 var(--wl-depth) 0 var(--wl-trim-lip), 0 calc(var(--wl-depth) + 3px) 14px rgba(40,20,5,.5); }
+.wl-btn--walnut:active:not(:disabled), .wl-btn--walnut.is-pressed { box-shadow: inset 0 1px 0 rgba(255,220,170,.3), inset 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,10,3,.6), 0 1px 0 var(--wl-trim-lip), 0 2px 4px rgba(40,20,5,.45); }
+.wl-btn--maple { color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); background: linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), var(--wl-panel-color) var(--wl-panel-wood) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 var(--wl-depth) 0 var(--wl-panel-lip), 0 calc(var(--wl-depth) + 3px) 14px rgba(60,30,8,.4); }
+.wl-btn--maple:active:not(:disabled), .wl-btn--maple.is-pressed, .wl-btn--maple.is-open { box-shadow: inset 0 1px 0 rgba(255,252,240,.5), inset 0 2px 6px rgba(110,60,20,.4), inset 0 0 0 1px rgba(110,62,25,.55), 0 1px 0 var(--wl-panel-lip), 0 2px 4px rgba(60,30,8,.35); }
 .wl-btn--quiet { min-width: 0; padding: 0 18px; color: #4a2a12; background: transparent; text-decoration: underline; text-decoration-color: rgba(74,42,18,.45); text-underline-offset: 5px; text-shadow: 0 1px 0 rgba(255,238,205,.55); }
 .wl-btn--sm.wl-btn--quiet, .wl-btn--sm.wl-btn--quiet-light { padding: 0 12px; }
 .wl-btn--quiet:hover:not(:disabled), .wl-btn--quiet.is-hover { background: rgba(90,50,18,.1); box-shadow: inset 0 1px 3px rgba(70,35,10,.3), 0 1px 0 rgba(255,238,205,.45); }
@@ -148,26 +227,26 @@
 .wl-fav[aria-pressed="true"] svg { fill: var(--wl-ok); }
 
 /* ---------- Menus ---------- */
-.wl-menubar { position: relative; z-index: 5; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 60px; padding: 0 12px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.28)), #3a2213 url(../assets/wood/walnut-h.jpg) 40% 70% / 900px auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,214,160,.22), 0 3px 6px rgba(20,8,2,.45); }
-.wl-menubar-cookie { flex: none; width: 26px; height: 26px; margin: 0 8px 0 4px; border-radius: 50%; background: repeating-radial-gradient(circle at 46% 54%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 0 0 2px #2e1b0e, 0 2px 4px rgba(0,0,0,.55), inset 0 0 4px rgba(80,40,10,.5); }
+.wl-menubar { position: relative; z-index: 5; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 60px; padding: 0 12px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.28)), var(--wl-trim-deep) var(--wl-trim-wood) 40% 70% / 900px auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,214,160,.22), 0 3px 6px rgba(20,8,2,.45); }
+.wl-menubar-cookie { flex: none; width: 26px; height: 26px; margin: 0 8px 0 4px; border-radius: 50%; background: repeating-radial-gradient(circle at 46% 54%, var(--wl-knob-1) 0 1.6px, var(--wl-knob-2) 2.4px, var(--wl-knob-3) 3px, var(--wl-knob-4) 3.6px 4.2px); box-shadow: 0 0 0 2px #2e1b0e, 0 2px 4px rgba(0,0,0,.55), inset 0 0 4px rgba(80,40,10,.5); }
 .wl-menubar-title { margin-right: 14px; font-family: var(--wl-font-display); font-weight: 700; font-size: 18px; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.75); }
 .wl-menu-wrap { position: relative; }
 .wl-menu-trigger { height: 44px; padding: 0 15px; border: 0; border-radius: 8px; background: transparent; color: var(--wl-cream-soft); font: 600 16px/1 var(--wl-font-display); text-shadow: 0 -1px 0 rgba(0,0,0,.75); cursor: pointer; }
 .wl-menu-trigger:hover { background: rgba(255,220,170,.1); }
 .wl-menu-trigger[aria-expanded="true"] { background: rgba(0,0,0,.32); box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.18); }
 .wl-menu-trigger:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
-.wl-menu { position: absolute; z-index: 10; left: -6px; top: calc(100% + 8px); width: 300px; box-sizing: border-box; padding: 5px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 30% / 760px auto; box-shadow: 0 22px 40px rgba(0,0,0,.55), 0 6px 12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,214,160,.3), inset 0 0 0 1px rgba(20,10,3,.7); }
+.wl-menu { position: absolute; z-index: 10; left: -6px; top: calc(100% + 8px); width: 300px; box-sizing: border-box; padding: 5px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), var(--wl-trim-color) var(--wl-trim-wood) 20% 30% / 760px auto; box-shadow: 0 22px 40px rgba(0,0,0,.55), 0 6px 12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,214,160,.3), inset 0 0 0 1px rgba(20,10,3,.7); }
 .wl-menu[hidden] { display: none; }
 .wl-menu--end { left: auto; right: -4px; top: calc(100% + 12px); width: 250px; }
 .wl-menu-sub { position: relative; }
 .wl-menu--sub { left: calc(100% + 7px); top: -11px; width: 240px; }
 .wl-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
-.wl-menu-list { border-radius: 8px; padding: 6px; background: radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), #dcb682 url(../assets/wood/maple.jpg) 40% 30% / 900px auto; box-shadow: inset 0 2px 6px rgba(40,18,4,.45), inset 0 0 0 1px rgba(45,22,6,.55); }
+.wl-menu-list { border-radius: 8px; padding: 6px; background: radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), var(--wl-panel-color) var(--wl-panel-wood) 40% 30% / 900px auto; box-shadow: inset 0 2px 6px rgba(40,18,4,.45), inset 0 0 0 1px rgba(45,22,6,.55); }
 .wl-menu-heading { padding: 8px 12px 6px; }
 .wl-menu-item { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--wl-bark); font: 400 17px/1 var(--wl-font-body); text-align: left; text-shadow: 0 1px 0 rgba(255,238,205,.55); cursor: pointer; }
 .wl-menu-item svg { flex: none; }
 .wl-menu-key { margin-left: auto; font-size: 15px; color: var(--wl-ink-soft); }
-.wl-menu-item:focus, .wl-menu-item.is-active, .wl-menu-item[aria-expanded="true"] { outline: none; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: linear-gradient(180deg, rgba(255,214,160,.16), rgba(0,0,0,.18)), #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 50% / 760px auto; box-shadow: inset 0 1px 3px rgba(0,0,0,.6), 0 1px 0 rgba(255,238,205,.6); }
+.wl-menu-item:focus, .wl-menu-item.is-active, .wl-menu-item[aria-expanded="true"] { outline: none; color: var(--wl-cream); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: linear-gradient(180deg, rgba(255,214,160,.16), rgba(0,0,0,.18)), var(--wl-trim-color) var(--wl-trim-wood) 20% 50% / 760px auto; box-shadow: inset 0 1px 3px rgba(0,0,0,.6), 0 1px 0 rgba(255,238,205,.6); }
 .wl-menu-item:focus .wl-menu-key, .wl-menu-item.is-active .wl-menu-key, .wl-menu-item[aria-expanded="true"] .wl-menu-key { color: #ecd7b2; }
 .wl-menu-item:focus-visible { outline: 2px solid var(--wl-focus); outline-offset: 1px; }
 .wl-menu-item:disabled { color: rgba(58,32,13,.42); cursor: not-allowed; }
@@ -180,15 +259,15 @@
 /* Folder tabs: the selected tab is cut from the same maple as its panel */
 .wl-folder { position: relative; }
 .wl-folder-tabs { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 6px; height: 54px; }
-.wl-folder-tab { position: relative; width: 132px; height: 46px; padding: 0; border: 0; border-radius: 12px 12px 0 0; font: 600 17px/1 var(--wl-font-display); cursor: pointer; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.75); background: linear-gradient(180deg, rgba(255,214,160,.14), rgba(0,0,0,.3)), #4a2c18 url(../assets/wood/walnut-h.jpg) 30% 40% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 -10px 10px -8px rgba(0,0,0,.6), inset 0 0 0 1px rgba(20,10,3,.6); }
+.wl-folder-tab { position: relative; width: 132px; height: 46px; padding: 0; border: 0; border-radius: 12px 12px 0 0; font: 600 17px/1 var(--wl-font-display); cursor: pointer; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.75); background: linear-gradient(180deg, rgba(255,214,160,.14), rgba(0,0,0,.3)), var(--wl-trim-color) var(--wl-trim-wood) 30% 40% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 -10px 10px -8px rgba(0,0,0,.6), inset 0 0 0 1px rgba(20,10,3,.6); }
 .wl-folder-tab:hover { filter: brightness(1.12); }
-.wl-folder-tab[aria-selected="true"] { z-index: 3; height: 56px; margin-bottom: -2px; filter: none; color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,238,205,.6); background: linear-gradient(180deg, rgba(255,246,226,.3), rgba(255,246,226,.18)), #dcb682 url(../assets/wood/maple.jpg) 0 54px / 1000px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 1px 0 0 rgba(255,250,235,.35), inset -1px 0 0 rgba(110,62,25,.4); }
+.wl-folder-tab[aria-selected="true"] { z-index: 3; height: 56px; margin-bottom: -2px; filter: none; color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,238,205,.6); background: linear-gradient(180deg, rgba(255,246,226,.3), rgba(255,246,226,.18)), var(--wl-panel-color) var(--wl-panel-wood) 0 54px / 1000px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 1px 0 0 rgba(255,250,235,.35), inset -1px 0 0 rgba(110,62,25,.4); }
 .wl-folder-tab:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
-.wl-folder-panel { position: relative; z-index: 1; min-height: 262px; box-sizing: border-box; padding: 32px 40px 34px; border-radius: 12px; color: var(--wl-ink); background: linear-gradient(180deg, rgba(255,246,226,.18), rgba(255,246,226,0) 140px), #dcb682 url(../assets/wood/maple.jpg) 0 0 / 1000px auto; box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 #7d4f2a, 0 8px 0 #4a2c16, 0 20px 36px rgba(0,0,0,.55); }
+.wl-folder-panel { position: relative; z-index: 1; min-height: 262px; box-sizing: border-box; padding: 32px 40px 34px; border-radius: 12px; color: var(--wl-ink); background: linear-gradient(180deg, rgba(255,246,226,.18), rgba(255,246,226,0) 140px), var(--wl-panel-color) var(--wl-panel-wood) 0 0 / 1000px auto; box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 6px 0 var(--wl-panel-edge), 0 8px 0 var(--wl-panel-edge-deep), 0 20px 36px rgba(0,0,0,.55); }
 .wl-folder:has(.wl-folder-tab:first-child[aria-selected="true"]) .wl-folder-panel { border-top-left-radius: 0; }
 /* Segmented: a maple block slides along a walnut track */
 .wl-segmented { --wl-tab-index: 0; --wl-tab-count: 3; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 5px; border-radius: 12px; box-shadow: inset 0 2px 6px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.5), 0 1px 0 rgba(255,240,215,.6); }
-.wl-segment-slide { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--wl-tab-count)); border-radius: 9px; transform: translateX(calc(var(--wl-tab-index) * 100%)); transition: transform .24s cubic-bezier(.3,.7,.2,1); background: linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), #dcb682 url(../assets/wood/maple.jpg) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.85), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45); }
+.wl-segment-slide { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--wl-tab-count)); border-radius: 9px; transform: translateX(calc(var(--wl-tab-index) * 100%)); transition: transform .24s cubic-bezier(.3,.7,.2,1); background: linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), var(--wl-panel-color) var(--wl-panel-wood) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.85), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 3px 0 var(--wl-panel-lip), 0 5px 8px rgba(0,0,0,.45); }
 .wl-segment { position: relative; z-index: 1; height: 46px; border: 0; border-radius: 9px; background: transparent; font: 600 16px/1 var(--wl-font-display); color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.75); cursor: pointer; transition: color .2s ease; }
 .wl-segment[aria-selected="true"] { color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,238,205,.65); }
 .wl-segment:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
@@ -209,14 +288,14 @@
 .wl-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .wl-choice { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 18px; line-height: 24px; color: var(--wl-bark); }
 .wl-choice:has(:disabled) { cursor: not-allowed; opacity: .6; }
-.wl-field { box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 9px; font: 400 18px/24px var(--wl-font-body); color: #2a1608; caret-color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), #efdcb8 url(../assets/wood/maple.jpg) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
+.wl-field { box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 9px; font: 400 18px/24px var(--wl-font-body); color: #2a1608; caret-color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), var(--wl-panel-field) var(--wl-panel-wood) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
 textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-height: 26px; resize: vertical; }
 .wl-field::placeholder { color: var(--wl-ink-soft); font-style: italic; opacity: 1; }
 .wl-field:focus, .wl-field.is-focus { outline: none; box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 1px rgba(90,50,18,.6), 0 0 0 3px var(--wl-focus), 0 0 0 7px rgba(127,174,78,.3); }
 .wl-field.is-error, .wl-field[aria-invalid="true"] { box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 2px var(--wl-error), 0 1px 0 rgba(255,240,215,.75); }
 .wl-field.is-error:focus, .wl-field[aria-invalid="true"]:focus { box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 2px var(--wl-error), 0 0 0 3px var(--wl-error), 0 0 0 7px rgba(122,34,12,.22); }
-.wl-select { appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 44px 0 16px; border: 0; border-radius: 9px; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233a200d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center / 18px no-repeat, linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), #dcb682 url(../assets/wood/maple.jpg) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 4px 0 #8f5d30, 0 7px 12px rgba(60,30,8,.4); }
-.wl-select--sm { width: auto; height: 38px; padding: 0 34px 0 12px; border-radius: 8px; font-size: 15px; background-position: right 11px center, 0 0, 60% 20%; background-size: 15px, auto, 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 3px 0 #8f5d30, 0 5px 9px rgba(20,10,3,.45); }
+.wl-select { appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 44px 0 16px; border: 0; border-radius: 9px; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233a200d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center / 18px no-repeat, linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), var(--wl-panel-color) var(--wl-panel-wood) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 4px 0 var(--wl-panel-lip), 0 7px 12px rgba(60,30,8,.4); }
+.wl-select--sm { width: auto; height: 38px; padding: 0 34px 0 12px; border-radius: 8px; font-size: 15px; background-position: right 11px center, 0 0, 60% 20%; background-size: 15px, auto, 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 3px 0 var(--wl-panel-lip), 0 5px 9px rgba(20,10,3,.45); }
 .wl-select:focus-visible, .wl-select.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 3px; }
 .wl-select.is-error, .wl-select[aria-invalid="true"] { outline: 2px solid var(--wl-error); outline-offset: 3px; }
 .wl-select option { background: #f1dcb6; color: var(--wl-bark); }
@@ -225,21 +304,21 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
   .wl-select, .wl-select::picker(select) { appearance: base-select; }
   .wl-select { display: flex; align-items: center; }
   .wl-select::picker-icon { display: none; }
-  .wl-select::picker(select) { margin-top: 10px; padding: 6px; border: 0; border-radius: 10px; background: linear-gradient(180deg, rgba(255,246,226,.35), rgba(255,246,226,.12)), #dcb682 url(../assets/wood/maple.jpg) 30% 40% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 0 0 1px rgba(110,62,25,.6), 0 4px 0 #8f5d30, 0 16px 28px rgba(20,10,3,.5); }
+  .wl-select::picker(select) { margin-top: 10px; padding: 6px; border: 0; border-radius: 10px; background: linear-gradient(180deg, rgba(255,246,226,.35), rgba(255,246,226,.12)), var(--wl-panel-color) var(--wl-panel-wood) 30% 40% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 0 0 1px rgba(110,62,25,.6), 0 4px 0 var(--wl-panel-lip), 0 16px 28px rgba(20,10,3,.5); }
   .wl-select option { gap: 10px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 7px; background: transparent; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); }
   .wl-select option::checkmark { color: var(--wl-focus); }
-  .wl-select option:hover, .wl-select option:focus-visible { outline: none; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: #4a2c18 url(../assets/wood/walnut-h.jpg) 20% 30% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 0 0 1px rgba(20,10,3,.6); }
+  .wl-select option:hover, .wl-select option:focus-visible { outline: none; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); background: var(--wl-trim-color) var(--wl-trim-wood) 20% 30% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,214,160,.3), inset 0 0 0 1px rgba(20,10,3,.6); }
   .wl-select option:hover::checkmark, .wl-select option:focus-visible::checkmark { color: var(--wl-focus-light); }
 }
 .wl-check, .wl-radio { appearance: none; -webkit-appearance: none; margin: 0; flex: none; display: grid; place-content: center; cursor: pointer; background: rgba(90,50,18,.12); box-shadow: inset 0 2px 5px rgba(50,25,6,.55), inset 0 0 0 1px rgba(90,50,18,.5), 0 1px 0 rgba(255,240,215,.75); }
 .wl-check { width: 26px; height: 26px; border-radius: 6px; }
 .wl-check::before { content: ''; width: 14px; height: 14px; background: var(--wl-cream); clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%); transform: scale(0); transition: transform .12s ease; }
-.wl-check:checked { background: linear-gradient(180deg, rgba(255,214,160,.2), rgba(0,0,0,.2)), #4a2c18 url(../assets/wood/walnut-h.jpg) 30% 40% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,220,170,.35), inset 0 0 0 1px rgba(20,10,3,.65), 0 1px 0 rgba(255,240,215,.75); }
+.wl-check:checked { background: linear-gradient(180deg, rgba(255,214,160,.2), rgba(0,0,0,.2)), var(--wl-trim-color) var(--wl-trim-wood) 30% 40% / 760px auto; box-shadow: inset 0 1px 0 rgba(255,220,170,.35), inset 0 0 0 1px rgba(20,10,3,.65), 0 1px 0 rgba(255,240,215,.75); }
 .wl-radio { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, rgba(40,20,5,.35), rgba(90,50,18,.12) 70%); }
 .wl-radio::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #7a4a26 0 1.3px, #4e2d16 1.9px, #74462a 2.6px); box-shadow: 0 1px 2px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,220,170,.4); transform: scale(0); transition: transform .12s ease; }
 .wl-check:checked::before, .wl-radio:checked::before { transform: scale(1); }
-.wl-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 64px; height: 34px; margin: 0; border-radius: 17px; cursor: pointer; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.1)), #4a2c18 url(../assets/wood/walnut-h.jpg) 0 0 / 760px auto; box-shadow: inset 0 2px 5px rgba(0,0,0,.65), inset 0 0 0 1px rgba(20,10,3,.6), 0 1px 0 rgba(255,240,215,.75); }
-.wl-switch::before { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 2px 0 #8f5d30, 0 3px 6px rgba(0,0,0,.5), inset 0 0 0 1px rgba(110,62,25,.6); transition: transform .2s cubic-bezier(.3,.7,.2,1); }
+.wl-switch { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 64px; height: 34px; margin: 0; border-radius: 17px; cursor: pointer; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.1)), var(--wl-trim-color) var(--wl-trim-wood) 0 0 / 760px auto; box-shadow: inset 0 2px 5px rgba(0,0,0,.65), inset 0 0 0 1px rgba(20,10,3,.6), 0 1px 0 rgba(255,240,215,.75); }
+.wl-switch::before { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, var(--wl-knob-1) 0 1.6px, var(--wl-knob-2) 2.4px, var(--wl-knob-3) 3px, var(--wl-knob-4) 3.6px 4.2px); box-shadow: 0 2px 0 var(--wl-panel-lip), 0 3px 6px rgba(0,0,0,.5), inset 0 0 0 1px rgba(110,62,25,.6); transition: transform .2s cubic-bezier(.3,.7,.2,1); }
 .wl-switch:checked { background: radial-gradient(circle at 30% 40%, rgba(255,255,255,.06) 0 1px, rgba(0,0,0,0) 2px) 0 0 / 5px 5px, linear-gradient(180deg, rgba(0,0,0,.3), rgba(255,255,255,.04)), var(--wl-felt); }
 .wl-switch:checked::before { transform: translateX(30px); }
 .wl-check:focus-visible, .wl-radio:focus-visible, .wl-switch:focus-visible, .wl-check.is-focus, .wl-radio.is-focus, .wl-switch.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 3px; }
@@ -251,16 +330,16 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-range input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; }
 .wl-range input::-webkit-slider-runnable-track { height: 34px; background: transparent; }
 .wl-range input::-moz-range-track { height: 34px; background: transparent; }
-.wl-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(110,62,25,.6); }
-.wl-range input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, #e2bd88 0 1.6px, #c9965c 2.4px, #a8743f 3px, #dcb47d 3.6px 4.2px); box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(110,62,25,.6); }
+.wl-range input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: 2px; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, var(--wl-knob-1) 0 1.6px, var(--wl-knob-2) 2.4px, var(--wl-knob-3) 3px, var(--wl-knob-4) 3.6px 4.2px); box-shadow: 0 3px 0 var(--wl-panel-lip), 0 5px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(110,62,25,.6); }
+.wl-range input::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: repeating-radial-gradient(circle at 45% 55%, var(--wl-knob-1) 0 1.6px, var(--wl-knob-2) 2.4px, var(--wl-knob-3) 3px, var(--wl-knob-4) 3.6px 4.2px); box-shadow: 0 3px 0 var(--wl-panel-lip), 0 5px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(110,62,25,.6); }
 .wl-range input:focus-visible { outline: none; }
-.wl-range input:focus-visible::-webkit-slider-thumb, .wl-range input.is-focus::-webkit-slider-thumb { box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), 0 0 0 3px var(--wl-focus); }
-.wl-range input:focus-visible::-moz-range-thumb, .wl-range input.is-focus::-moz-range-thumb { box-shadow: 0 3px 0 #8f5d30, 0 5px 8px rgba(0,0,0,.45), 0 0 0 3px var(--wl-focus); }
+.wl-range input:focus-visible::-webkit-slider-thumb, .wl-range input.is-focus::-webkit-slider-thumb { box-shadow: 0 3px 0 var(--wl-panel-lip), 0 5px 8px rgba(0,0,0,.45), 0 0 0 3px var(--wl-focus); }
+.wl-range input:focus-visible::-moz-range-thumb, .wl-range input.is-focus::-moz-range-thumb { box-shadow: 0 3px 0 var(--wl-panel-lip), 0 5px 8px rgba(0,0,0,.45), 0 0 0 3px var(--wl-focus); }
 .wl-range:has(input:disabled) { opacity: .5; }
 .wl-range input:disabled { cursor: not-allowed; }
 
 /* ---------- Alerts and toasts: resin set into the grain ---------- */
-.wl-alert.wl-card { box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 5px 0 #7d4f2a, 0 7px 0 #4a2c16, 0 16px 30px rgba(0,0,0,.5); }
+.wl-alert.wl-card { box-shadow: inset 0 1px 0 rgba(255,250,235,.7), inset 0 0 0 1px rgba(110,62,25,.5), 0 5px 0 var(--wl-panel-edge), 0 7px 0 var(--wl-panel-edge-deep), 0 16px 30px rgba(0,0,0,.5); }
 .wl-alert { display: flex; align-items: flex-start; gap: 16px; padding: 18px 12px 18px 18px; }
 .wl-alert[hidden] { display: none; }
 .wl-alert-title { font-family: var(--wl-font-display); font-weight: 600; font-size: 18px; line-height: 24px; color: var(--wl-bark); }
@@ -276,9 +355,9 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-hangers > span { display: flex; flex-direction: column; align-items: center; }
 .wl-hangers > span::before { content: ''; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #b0aaa0, #3b3833 70%); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
 .wl-hangers > span::after { content: ''; width: 5px; height: 16px; border-radius: 2px; background: repeating-linear-gradient(160deg, #c9a675 0 2px, #86653c 2px 4px); box-shadow: 0 1px 1px rgba(0,0,0,.4); }
-.wl-banner { --wl-focus: var(--wl-focus-light); margin-top: -2px; display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; border-radius: 9px; transform: rotate(-.8deg); color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 4px 0 #26150a, 0 10px 18px rgba(30,15,4,.5); }
+.wl-banner { --wl-focus: var(--wl-focus-light); margin-top: -2px; display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; border-radius: 9px; transform: rotate(-.8deg); color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 4px 0 var(--wl-trim-lip), 0 10px 18px rgba(30,15,4,.5); }
 .wl-toasts { display: flex; flex-direction: column; gap: 10px; }
-.wl-toast { --wl-focus: var(--wl-focus-light); display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; border-radius: 10px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 4px 0 #26150a, 0 12px 22px rgba(20,10,3,.55); animation: wl-toast-in .26s cubic-bezier(.3,.7,.2,1); }
+.wl-toast { --wl-focus: var(--wl-focus-light); display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; border-radius: 10px; color: var(--wl-cream-soft); text-shadow: 0 -1px 0 rgba(0,0,0,.7); box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.7), 0 4px 0 var(--wl-trim-lip), 0 12px 22px rgba(20,10,3,.55); animation: wl-toast-in .26s cubic-bezier(.3,.7,.2,1); }
 .wl-toast-text { flex: 1; min-width: 0; font-size: 16px; line-height: 21px; }
 .wl-toast .wl-btn--quiet-light { padding: 0 8px; }
 @keyframes wl-toast-in { from { transform: translateY(16px); opacity: 0; } }
@@ -287,14 +366,17 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-scroll { overflow-y: auto; }
 .wl-scroll::-webkit-scrollbar { width: 14px; }
 .wl-scroll::-webkit-scrollbar-track { margin: 10px 0; border-radius: 7px; background: rgba(90,50,18,.16); box-shadow: inset 0 2px 4px rgba(60,30,8,.45), inset 0 0 0 1px rgba(90,50,18,.35); }
-.wl-scroll::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 7px; background: #4a2c18 url(../assets/wood/walnut-v.jpg) 0 0 / auto 500px padding-box; box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.6); }
+.wl-scroll::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 7px; background: var(--wl-trim-color) var(--wl-trim-wood-v) 0 0 / auto 500px padding-box; box-shadow: inset 0 1px 0 rgba(255,214,160,.35), inset 0 0 0 1px rgba(20,10,3,.6); }
 @supports not selector(::-webkit-scrollbar) { .wl-scroll { scrollbar-color: #5a3418 rgba(90,50,18,.2); } }
 .wl-scroll:focus-visible { outline: 3px solid var(--wl-focus); outline-offset: -3px; }
 
 /* ---------- Foliage ----------
  * Place <div class="wl-foliage-spot" data-wl-foliage="vine|sprig|garland"></div> where leaves
  * should grow (usually position: absolute). js/woodland.js draws the leaves inside it.
- * data-wl-flip mirrors them; data-wl-zone="name" makes them sway when [data-wl-zone="name"] scrolls. */
+ * data-wl-flip mirrors them; data-wl-zone="name" makes them sway when [data-wl-zone="name"] scrolls.
+ * The leaves are the tree of the wood they grow on: walnut, maple, oak, pine, birch or cherry,
+ * from the nearest data-wl-tree or data-wl-wood (walnut if none). A wood without a tree of its
+ * own grows the kit's vine. */
 .wl-foliage-spot { pointer-events: none; line-height: 0; }
 .wl-foliage-spot[data-wl-foliage="vine"] { filter: drop-shadow(0 7px 6px rgba(0,0,0,.5)); }
 .wl-foliage-spot[data-wl-foliage="sprig"] { filter: drop-shadow(0 8px 8px rgba(0,0,0,.5)); }
@@ -303,6 +385,11 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-foliage-spot[data-wl-flip] .wl-foliage { transform: scaleX(-1); }
 .wl-hide-foliage .wl-foliage-spot { display: none; }
 .wl-leaf { transform-box: view-box; }
+/* Trees grow twigs, not tendrils, and keep their own leaf stalks whatever the season. */
+.wl-foliage:not(.wl-foliage--vine) .wl-tendril { display: none; }
+.wl-foliage--maple { --wl-leaf-stalk: #8a3a26; }
+.wl-foliage--cherry { --wl-leaf-stalk: #7a3a28; }
+.wl-foliage--pine { --wl-leaf-stalk: #6b4a2a; }
 
 /* ---------- Selected text: leaf green ---------- */
 ::selection { background: var(--wl-select-bg); color: var(--wl-select-fg); text-shadow: none; }
@@ -310,12 +397,12 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-walnut ::selection, .wl-card--dark ::selection, .wl-toast ::selection, .wl-banner ::selection { background: var(--wl-select-bg); color: var(--wl-select-fg); }
 
 /* ---------- Demo navigation ---------- */
-.wl-demo-nav { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 8px 20px; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.28)), #3a2213 url(../assets/wood/walnut-h.jpg) 40% 70% / 900px auto; box-shadow: inset 0 -1px 0 rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.45); }
-.wl-demo-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: var(--wl-cream-soft); font: 600 15px/1 var(--wl-font-display); text-decoration: none; text-shadow: 0 -1px 0 rgba(0,0,0,.75); }
+.wl-demo-nav { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 1px; padding: 8px 20px; background: linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.28)), var(--wl-trim-deep) var(--wl-trim-wood) 40% 70% / 900px auto; box-shadow: inset 0 -1px 0 rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.45); }
+.wl-demo-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 9px; border-radius: 8px; color: var(--wl-cream-soft); font: 600 15px/1 var(--wl-font-display); text-decoration: none; text-shadow: 0 -1px 0 rgba(0,0,0,.75); }
 .wl-demo-nav a:hover { background: rgba(255,220,170,.1); }
 .wl-demo-nav a[aria-current="page"] { background: rgba(0,0,0,.32); box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.18); }
 .wl-demo-nav a:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
-.wl-demo-nav .wl-demo-home { margin-right: 10px; font-weight: 700; font-size: 17px; color: var(--wl-cream); }
+.wl-demo-nav .wl-demo-home { margin-right: 6px; font-weight: 700; font-size: 17px; color: var(--wl-cream); }
 
 .wl-demo-nav .wl-demo-seasons { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .wl-demo-nav .wl-select--sm { height: 34px; padding-left: 11px; padding-right: 30px; font-size: 14px; background-position: right 9px center, 0 0, 60% 20%; }

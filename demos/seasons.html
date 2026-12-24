@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/woodland.css">
 <link rel="stylesheet" href="../css/woodland-seasons.css">
 <script src="../js/woodland-seasons.js"></script>
+<script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
 <style>
@@ -34,7 +35,7 @@
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
 <a href="dialog.html">Dialog</a>
-<a href="buttons.html">Buttons &amp; text</a>
+<a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
 <a href="tabs.html">Tabs</a>
 <a href="form.html">Form</a>
@@ -43,7 +44,18 @@
 <a href="alerts.html">Alerts</a>
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html" aria-current="page">Seasons</a>
+<a href="woods.html">Woods</a>
 <div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
 <label class="wl-visually-hidden" for="nav-season">Season</label>
 <select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
 <option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
@@ -69,7 +81,7 @@
 
 <div style="width: 720px">
 <h1 class="wl-page-title">Seasons and weather</h1>
-<p class="wl-page-lede">Blossom in spring, warm light in summer, falling leaves in fall, bare vines and snow in winter. Rain darkens the wood and drips from the leaves, and wind makes them rustle. The page can follow the date and your local weather, or you can choose.</p>
+<p class="wl-page-lede">Flowers in spring, warm light in summer, falling leaves in fall, bare branches and snow in winter. Rain darkens the wood and drips from the leaves, and wind makes them rustle. The page can follow the date and your local weather, or you can choose.</p>
 </div>
 
 <fieldset class="ss-picks" data-wl-control="season" style="margin-top: 34px">
@@ -84,7 +96,7 @@
 <input type="radio" class="wl-radio" name="season" value="spring">
 <span class="ss-view" aria-hidden="true" style="background-image: url(../assets/seasons/forest-spring.jpg)"></span>
 <span class="wl-heading ss-name">Spring</span>
-<span class="ss-note">Fresh leaves, blossom and drifting petals.</span>
+<span class="ss-note">Fresh leaves, and each tree in flower.</span>
 </label>
 <label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
 <input type="radio" class="wl-radio" name="season" value="summer">
@@ -96,13 +108,13 @@
 <input type="radio" class="wl-radio" name="season" value="fall">
 <span class="ss-view" aria-hidden="true" style="background-image: url(../assets/seasons/forest-fall.jpg)"></span>
 <span class="wl-heading ss-name">Fall</span>
-<span class="ss-note">Red and gold, with leaves coming down.</span>
+<span class="ss-note">Each tree turns, and leaves come down.</span>
 </label>
 <label class="wl-card wl-card--pick wl-maple wl-engrave ss-pick">
 <input type="radio" class="wl-radio" name="season" value="winter">
 <span class="ss-view" aria-hidden="true" style="background-image: url(../assets/seasons/forest-winter.jpg)"></span>
 <span class="wl-heading ss-name">Winter</span>
-<span class="ss-note">Bare vines, frost and snow on the wood.</span>
+<span class="ss-note">Bare branches, frost and snow on the wood.</span>
 </label>
 </fieldset>
 
@@ -193,6 +205,7 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (s.weatherFrom === 'local') words = NAMES[s.weather] + ', from your local weather.';
     else words = 'Clear: local weather is off, so nothing is falling from the sky.';
     if (s.weatherChoice === 'auto' && s.local.on && s.weatherFrom !== 'local') words = 'Clear, until your local weather comes in.';
+    if (s.thaw) words += ' It\u2019s well above freezing, so the snow has melted.';
     if (!s.effects) words += ' Falling rain, snow and leaves are off.';
     else if (!s.falling && (s.weather !== 'clear' || s.season === 'fall' || s.season === 'spring')) {
       if (window.Woodland && Woodland.breeze && !Woodland.breeze.isOn()) words += ' Nothing falls while motion is off (see Breeze).';

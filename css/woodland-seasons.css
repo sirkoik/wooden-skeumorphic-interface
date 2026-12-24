@@ -4,10 +4,15 @@
  * The look follows two attributes on <html>:
  *   data-wl-season="spring | summer | fall | winter"
  *   data-wl-weather="clear | wind | rain | storm | snow"
- * js/woodland-seasons.js sets both (from the date, the local weather or the person's choice)
+ *   data-wl-thaw (on a mild winter day: the snow has melted)
+ * js/woodland-seasons.js sets them (from the date, the local weather or the person's choice)
  * and adds the falling rain, snow, leaves and petals. Without the script, set them yourself.
  *
  * Summer is the kit's own look, so it needs almost nothing here.
+ *
+ * Trees (leaves drawn as walnut, maple, oak, pine, birch or cherry, see js/woodland.js) have their own
+ * colours in each season, their own spring flowers, and fruit, cones and catkins (.wl-extra) that
+ * show in the seasons their data-wl-when lists. Pine stays green all year; oak keeps its dry leaves.
  */
 
 /* ---------- Spring: fresh leaves, blossom, a soft pink light ---------- */
@@ -85,7 +90,93 @@ html[data-wl-season="winter"] {
   --wl-select-wood-bg: #2c5f80; --wl-select-wood-fg: #f5fbff;
 }
 html[data-wl-season="winter"] .wl-leaf:not(.wl-leaf-hardy) { display: none; }
-html[data-wl-season="winter"] :is(.wl-buds, .wl-snow) { display: inline; }
+html[data-wl-season="winter"] .wl-buds { display: inline; }
+html[data-wl-season="winter"]:not([data-wl-thaw]) .wl-snow { display: inline; }
+
+/* ---------- Trees ---------- */
+/* Fruit, cones and catkins show in the seasons they name. */
+html[data-wl-season] .wl-extra { display: none; }
+html[data-wl-season="spring"] .wl-leaf.wl-extra[data-wl-when~="spring"],
+html[data-wl-season="summer"] .wl-leaf.wl-extra[data-wl-when~="summer"],
+html[data-wl-season="fall"] .wl-leaf.wl-extra[data-wl-when~="fall"],
+html[data-wl-season="winter"] .wl-leaf.wl-extra[data-wl-when~="winter"] { display: inline; }
+
+/* Pine keeps last year's needles; only the new growth is pale. */
+html[data-wl-season="spring"] .wl-foliage--pine {
+  --wl-leaf-1-base: #133620; --wl-leaf-1-tip: #4a7e52; --wl-leaf-1-edge: #0a2214;
+  --wl-leaf-2-base: #1a422e; --wl-leaf-2-tip: #5a9062; --wl-leaf-2-edge: #0e2a1a;
+  --wl-leaf-3-base: #3a6e34; --wl-leaf-3-tip: #a8cc6c; --wl-leaf-3-edge: #1e3e1a;
+  --wl-leaf-4-base: #10301e; --wl-leaf-4-tip: #3a6a44; --wl-leaf-4-edge: #081c10;
+  --wl-leaf-vein: #d8eccf;
+}
+
+/* Fall: maple scarlet and orange, oak russet, birch gold, cherry every colour, walnut yellow; pine sheds a few. */
+html[data-wl-season="fall"] .wl-foliage--maple {
+  --wl-leaf-1-base: #6a0e0c; --wl-leaf-1-tip: #d8281c; --wl-leaf-1-edge: #420806;
+  --wl-leaf-2-base: #8a2a0c; --wl-leaf-2-tip: #f06a1e; --wl-leaf-2-edge: #561806;
+  --wl-leaf-3-base: #9a5a0e; --wl-leaf-3-tip: #f6b22c; --wl-leaf-3-edge: #603608;
+  --wl-leaf-4-base: #5a0a16; --wl-leaf-4-tip: #b81c2a; --wl-leaf-4-edge: #38060c;
+  --wl-leaf-vein: #ffd8a0;
+  --wl-key-1: #c8a464; --wl-key-2: #e6cc8a; --wl-key-edge: #7a5a2a;
+}
+html[data-wl-season="fall"] .wl-foliage--oak {
+  --wl-leaf-1-base: #4a1a10; --wl-leaf-1-tip: #9a3a1e; --wl-leaf-1-edge: #2e0e08;
+  --wl-leaf-2-base: #5a3214; --wl-leaf-2-tip: #a86a2e; --wl-leaf-2-edge: #3a1e0a;
+  --wl-leaf-3-base: #6a4a1c; --wl-leaf-3-tip: #b88a42; --wl-leaf-3-edge: #42300e;
+  --wl-leaf-4-base: #3a1a12; --wl-leaf-4-tip: #7a2e22; --wl-leaf-4-edge: #24100a;
+  --wl-acorn-1: #b47a3a; --wl-acorn-2: #6a3a16; --wl-acorn-edge: #3a200a; --wl-acorn-cap: #8a6a40;
+}
+html[data-wl-season="fall"] .wl-foliage--birch {
+  --wl-leaf-1-base: #8a6a0e; --wl-leaf-1-tip: #f2cc2a; --wl-leaf-1-edge: #5a4406;
+  --wl-leaf-2-base: #9a7a14; --wl-leaf-2-tip: #fadc4a; --wl-leaf-2-edge: #604a0a;
+  --wl-leaf-3-base: #7a6a18; --wl-leaf-3-tip: #e8d870; --wl-leaf-3-edge: #4e420c;
+  --wl-leaf-4-base: #7a5410; --wl-leaf-4-tip: #dcaa26; --wl-leaf-4-edge: #4e3408;
+  --wl-leaf-vein: #fff2b4;
+}
+html[data-wl-season="fall"] .wl-foliage--cherry {
+  --wl-leaf-1-base: #7a1c0e; --wl-leaf-1-tip: #d8461e; --wl-leaf-1-edge: #4a0e06;
+  --wl-leaf-2-base: #8a4a0e; --wl-leaf-2-tip: #ee9a2a; --wl-leaf-2-edge: #561e06;
+  --wl-leaf-3-base: #8a7014; --wl-leaf-3-tip: #f0cc4a; --wl-leaf-3-edge: #564408;
+  --wl-leaf-4-base: #6a1a1a; --wl-leaf-4-tip: #b8302e; --wl-leaf-4-edge: #420c0c;
+}
+html[data-wl-season="fall"] .wl-foliage--pine {
+  --wl-leaf-1-base: #10301f; --wl-leaf-1-tip: #3a6c48; --wl-leaf-1-edge: #08200f;
+  --wl-leaf-2-base: #153a29; --wl-leaf-2-tip: #467a57; --wl-leaf-2-edge: #0a2717;
+  --wl-leaf-3-base: #6a5a1c; --wl-leaf-3-tip: #c4a44a; --wl-leaf-3-edge: #42360e;
+  --wl-leaf-4-base: #0e2a1a; --wl-leaf-4-tip: #305c3c; --wl-leaf-4-edge: #071a0e;
+  --wl-leaf-vein: #cfe6c2;
+}
+html[data-wl-season="fall"] .wl-foliage--pine .wl-leaf-early { display: inline; }
+/* Walnut turns yellow early, some leaflets browning, and its husks yellow and darken. */
+html[data-wl-season="fall"] .wl-foliage--walnut {
+  --wl-leaf-1-base: #7a6a10; --wl-leaf-1-tip: #e4c42e; --wl-leaf-1-edge: #4e4208;
+  --wl-leaf-2-base: #6a6a14; --wl-leaf-2-tip: #ccc444; --wl-leaf-2-edge: #42420a;
+  --wl-leaf-3-base: #8a7418; --wl-leaf-3-tip: #f2d85a; --wl-leaf-3-edge: #5a4a0c;
+  --wl-leaf-4-base: #5a3c14; --wl-leaf-4-tip: #a8762c; --wl-leaf-4-edge: #3a260a;
+  --wl-leaf-vein: #fff0b0; --wl-leaf-stalk: #8a7a3a;
+  --wl-nut-1: #b8ac4c; --wl-nut-2: #5a4a1c; --wl-nut-edge: #3a2e10;
+}
+
+/* Winter: pine stays dark green under the snow; oak keeps most of its dry leaves till spring. */
+html[data-wl-season="winter"] .wl-foliage--pine {
+  --wl-leaf-1-base: #0c2a1c; --wl-leaf-1-tip: #2e5a40; --wl-leaf-1-edge: #061a0e;
+  --wl-leaf-2-base: #10322a; --wl-leaf-2-tip: #3a684c; --wl-leaf-2-edge: #082014;
+  --wl-leaf-3-base: #16402c; --wl-leaf-3-tip: #4a7656; --wl-leaf-3-edge: #0c2818;
+  --wl-leaf-4-base: #0a2418; --wl-leaf-4-tip: #284e36; --wl-leaf-4-edge: #05140b;
+  --wl-leaf-vein: #cfe6d2; --wl-leaf-gloss: .12;
+}
+html[data-wl-season="winter"] .wl-foliage--pine .wl-leaf:not(.wl-bloom):not(.wl-extra) { display: inline; }
+html[data-wl-season="winter"] .wl-foliage--pine .wl-buds { display: none; }
+html[data-wl-season="winter"] .wl-foliage--oak .wl-leaf:not(.wl-leaf-early):not(.wl-bloom):not(.wl-extra) { display: inline; }
+html[data-wl-season="winter"] .wl-foliage--oak {
+  --wl-leaf-1-base: #5a3420; --wl-leaf-1-tip: #a8703e; --wl-leaf-1-edge: #3a2010;
+  --wl-leaf-2-base: #6a4428; --wl-leaf-2-tip: #b88a58; --wl-leaf-2-edge: #432a14;
+  --wl-leaf-3-base: #6a4a30; --wl-leaf-3-tip: #c49c6c; --wl-leaf-3-edge: #44301a;
+  --wl-leaf-4-base: #4e2c1a; --wl-leaf-4-tip: #8e5a36; --wl-leaf-4-edge: #301a0e;
+}
+html[data-wl-season="winter"] .wl-foliage--maple .wl-buds { fill: #8a2a1c; }
+html[data-wl-season="winter"] .wl-foliage--cherry .wl-buds { fill: #6a2a1e; }
+html[data-wl-season="winter"] .wl-foliage--walnut .wl-buds { fill: #8a7a62; }
 
 /* ---------- Weather ---------- */
 /* Rain: the wood darkens, beads of water sit on it and the leaves shine. */
@@ -107,17 +198,17 @@ html[data-wl-weather="snow"] { --wl-weather-sky: linear-gradient(rgba(214,226,24
 html[data-wl-weather="snow"] .wl-snow { display: inline; }
 /* Wind needs no styles: js/woodland.js makes the leaves rustle harder. */
 
-/* Snow lying along the top of frames, boards, cards and notes. */
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) :is(.wl-frame-bevel, .wl-board, .wl-card, .wl-note)::after {
+/* Snow lying along the top of frames, boards, cards and notes, all winter unless it has thawed. */
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) :is(.wl-frame-bevel, .wl-board, .wl-card, .wl-note)::after {
   content: ""; position: absolute; z-index: 4; left: 4px; right: 4px; top: -20px; height: 32px; pointer-events: none;
   background: url(../assets/weather/snow-drift.png) 0 0 / 240px 32px repeat-x;
   -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0), #000 22px, #000 calc(100% - 22px), rgba(0,0,0,0));
   mask-image: linear-gradient(90deg, rgba(0,0,0,0), #000 22px, #000 calc(100% - 22px), rgba(0,0,0,0));
   filter: drop-shadow(0 3px 2px rgba(10,20,35,.35));
 }
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-board::after { background-position: 70px 0; }
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-card::after { background-position: 150px 0; }
-html:is([data-wl-season="winter"], [data-wl-weather="snow"]) .wl-note::after { background-position: 200px 0; }
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) .wl-board::after { background-position: 70px 0; }
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) .wl-card::after { background-position: 150px 0; }
+html:is([data-wl-season="winter"]:not([data-wl-thaw]), [data-wl-weather="snow"]) .wl-note::after { background-position: 200px 0; }
 
 /* ---------- The sky: canvases js/woodland-seasons.js draws falling things on ---------- */
 .wl-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }

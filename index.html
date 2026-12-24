@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Woodland UI</title>
-<meta name="description" content="A skeuomorphic wooden interface kit in plain HTML, CSS and JavaScript: walnut and maple controls, carved text, leaves that sway in a breeze, and four seasons of weather.">
+<meta name="description" content="A skeuomorphic wooden interface kit in plain HTML, CSS and JavaScript: controls in six woods or a forest of them, carved text, leaves that sway in a breeze, and four seasons of weather.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
 <link rel="stylesheet" href="css/woodland.css">
 <link rel="stylesheet" href="css/woodland-seasons.css">
 <script src="js/woodland-seasons.js"></script>
+<script src="js/woodland-woods.js"></script>
 <script src="js/woodland-foliage.js" defer></script>
 <script src="js/woodland.js" defer></script>
 <style>
@@ -26,7 +27,7 @@
 .demo-card--wide div { flex: 1; padding: 0 16px 4px; }
 .demo-card--wide h3 { margin-top: 0; font-size: 25px; line-height: 30px; }
 .demo-card--wide p { font-size: 17px; line-height: 25px; }
-.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), #efdcb8 url(assets/wood/maple.jpg) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
+.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), var(--wl-panel-field) var(--wl-panel-wood) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
 @media (prefers-reduced-motion: reduce) { .demo-card { transition: none; } .demo-card:hover { transform: none; } }
 </style>
 </head>
@@ -44,9 +45,10 @@
 <span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
 <div class="wl-frame-panel wl-maple wl-engrave" style="padding: 62px 56px 40px; text-align: center">
 <h1 id="hero-title" class="wl-heading" style="font-size: 44px; line-height: 52px; letter-spacing: -0.01em">Woodland UI</h1>
-<p style="margin: 14px auto 0; max-width: 560px; font-size: 20px; line-height: 30px">A skeuomorphic interface kit cut from walnut and maple, with words burned into the grain and leaves that stir when you brush past them.</p>
+<p style="margin: 14px auto 0; max-width: 560px; font-size: 20px; line-height: 30px">A skeuomorphic interface kit cut from <span data-wl-wood-name="panel"></span>, with <span data-wl-wood-name="trim"></span> trim, words burned into the grain and leaves that stir when you brush past them.</p>
 <p class="wl-meta" style="margin: 10px 0 0; font-size: 17px">Plain HTML, CSS and JavaScript. No build step, no dependencies.</p>
 <div style="margin-top: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px">
+<a class="wl-btn wl-btn--maple" href="demos/woods.html">Woods</a>
 <a class="wl-btn wl-btn--maple" href="demos/seasons.html">Seasons</a>
 <a class="wl-btn wl-btn--maple" href="demos/breeze.html">Motion settings</a>
 <a class="wl-btn wl-btn--walnut" href="demos/dialog.html">Open the dialog</a>
@@ -63,7 +65,8 @@
 <h2 id="parts-title" class="wl-section-title">The pieces</h2>
 <p style="margin: 4px 0 0; font-style: italic; font-size: 17px; line-height: 24px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,0.6)">Each page shows one part of the kit, working.</p>
 <div class="demo-grid">
-<a class="wl-card wl-maple wl-engrave demo-card demo-card--wide" href="demos/seasons.html"><img src="assets/previews/seasons.jpg" alt="" width="1200" height="500" loading="lazy"><div><h3>Seasons and weather</h3><p>Blossom in spring, warm light in summer, falling leaves in fall, bare vines and snow in winter. Rain beads on the wood and drips from the leaves; wind makes them rustle. It follows the date and, if you like, your local weather.</p></div></a>
+<a class="wl-card wl-maple wl-engrave demo-card demo-card--wide" href="demos/woods.html"><img src="assets/previews/woods.jpg" alt="" width="1200" height="500" loading="lazy"><div><h3>Woods</h3><p>Walnut, maple, oak, pine, birch or cherry: choose the woods the kit is cut from, or the forest, where every frame, card and board comes from a different pair. The leaves grow to match, each tree with its own flowers, fruit and fall colours.</p></div></a>
+<a class="wl-card wl-maple wl-engrave demo-card demo-card--wide" href="demos/seasons.html"><img src="assets/previews/seasons.jpg" alt="" width="1200" height="500" loading="lazy"><div><h3>Seasons and weather</h3><p>Flowers in spring, warm light in summer, falling leaves in fall, bare branches and snow in winter. Rain beads on the wood and drips from the leaves; wind makes them rustle. It follows the date and, if you like, your local weather.</p></div></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/dialog.html"><img src="assets/previews/dialog.jpg" alt="" width="720" height="450" loading="lazy"><h3>Dialog</h3><p>A walnut frame with mitred rails, a carved title and three kinds of button.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/buttons.html"><img src="assets/previews/buttons.jpg" alt="" width="720" height="450" loading="lazy"><h3>Buttons &amp; text</h3><p>Walnut, maple and burned-in buttons in every state, and the type that sits in the grain.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/menus.html"><img src="assets/previews/menus.jpg" alt="" width="720" height="450" loading="lazy"><h3>Menus</h3><p>A menu bar and a menu button, with checkable items, a submenu and full keyboard control.</p></a>
@@ -82,9 +85,10 @@
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--br" aria-hidden="true"></span>
 <h2 id="use-title" class="wl-heading" style="font-size: 25px; line-height: 30px">Use it in a page</h2>
-<p style="margin: 6px 0 0; font-size: 18px; line-height: 27px">Link the stylesheet and the two scripts, then use the <code>wl-</code> classes. The scripts are only needed for leaves, menus, tabs, sliders and toasts; buttons, fields and cards are pure CSS. For the seasons, add their stylesheet and script too.</p>
+<p style="margin: 6px 0 0; font-size: 18px; line-height: 27px">Link the stylesheet and the two scripts, then use the <code>wl-</code> classes. The scripts are only needed for leaves, menus, tabs, sliders and toasts; buttons, fields and cards are pure CSS. Set <code>data-wl-wood</code> on <code>&lt;html&gt;</code> for another wood; add the woods script to let people choose, or for the forest. The seasons need their stylesheet and script.</p>
 <pre class="code"><code>&lt;link rel="stylesheet" href="css/woodland.css"&gt;
 &lt;link rel="stylesheet" href="css/woodland-seasons.css"&gt;  &lt;!-- optional --&gt;
+&lt;script src="js/woodland-woods.js"&gt;&lt;/script&gt;               &lt;!-- optional, no defer --&gt;
 &lt;script src="js/woodland-seasons.js"&gt;&lt;/script&gt;             &lt;!-- optional, no defer --&gt;
 &lt;script src="js/woodland-foliage.js" defer&gt;&lt;/script&gt;
 &lt;script src="js/woodland.js" defer&gt;&lt;/script&gt;

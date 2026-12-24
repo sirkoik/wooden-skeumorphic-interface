@@ -6,6 +6,8 @@ Writes seamlessly tiling wood textures and the blurred forest backdrop:
 
 Outputs (in the folder you pass):
     wood/walnut-h.jpg  wood/walnut-v.jpg  wood/maple.jpg  wood/oak-dark.jpg  forest.jpg
+    wood/white-oak.jpg  wood/pine.jpg  wood/birch.jpg  wood/cherry.jpg  (light woods, for panels)
+    wood/{flame-maple,fumed-oak,aged-pine,stained-birch,aged-cherry}-{h,v}.jpg  (dark woods, for trim)
     seasons/forest-spring.jpg  seasons/forest-fall.jpg  seasons/forest-winter.jpg
     weather/droplets.png  weather/droplets-sparse.png  (water beads on wood, 2x, tile both ways)
     weather/snow-drift.png  (snow lying along a top edge, 2x, tiles across)
@@ -50,14 +52,20 @@ def lerp(a, b, t):
     return a + (b - a) * t[..., None]
 
 
-def wood(w, h, seed, light, dark, rings, warp, pores, fiber_str=0.22, figure=1.0):
-    """rings = number of growth rings across the height (integer, keeps y periodic)."""
+def wood(w, h, seed, light, dark, rings, warp, pores, fiber_str=0.22, figure=1.0, bend=None, shade=None, paint=None):
+    """rings = number of growth rings across the height (integer, keeps y periodic).
+    Optional figure, each called with the pixel grids x and y:
+      bend(x, y)          how far the grain is pushed up or down, e.g. around a knot
+      shade(t, x, y)      the 0..1 light-to-dark value, changed, e.g. darker wood round a knot
+      paint(col, x, y)    the colour, changed, e.g. knots, ray fleck, curl"""
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     n1 = pfbm(w, h, max(2, w // 420), max(2, h // 60), seed, 4) - 0.5
     n2 = pfbm(w, h, max(2, w // 160), max(2, h // 22), seed + 100, 3) - 0.5
     # gentle cathedral arches: periodic bump along the grain
     arch = (np.sin(2 * np.pi * x / w) * 0.5 + np.sin(4 * np.pi * x / w + 1.3) * 0.25)
     yy = y + n1 * warp + n2 * warp * 0.35 + arch * warp * 0.6
+    if bend is not None:
+        yy = yy - bend(x, y)
     period = h / rings
     ring = (yy / period + n2 * 0.6 * figure) % 1.0
     late = np.clip((ring - 0.62) / 0.38, 0, 1) ** 1.6
@@ -73,10 +81,149 @@ def wood(w, h, seed, light, dark, rings, warp, pores, fiber_str=0.22, figure=1.0
     p = np.asarray(Image.fromarray(pm, "L").resize((w, h), Image.NEAREST), np.float32) / 255.0
     p = wrap_blur(p, 0.6)
     t = np.clip(t + p * 0.35, 0, 1)
+    if shade is not None:
+        t = np.clip(shade(t, x, y), 0, 1)
     col = lerp(np.array(light, np.float32), np.array(dark, np.float32), t)
+    if paint is not None:
+        col = paint(col, x, y)
     sheen = pfbm(w, h, max(2, w // 260), max(2, h // 260), seed + 600, 2)
     col *= (0.93 + 0.14 * sheen)[..., None]
     return Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), "RGB")
+
+
+def _wrapped(x, y, cx, cy, w, h):
+    """Offsets from (cx, cy) on a tile that wraps both ways."""
+    return (x - cx + w / 2) % w - w / 2, (y - cy + h / 2) % h - h / 2
+
+
+class Knots:
+    """Knots, as in pine: the grain flows round each one, darkens near it, and the knot shows its
+    own rings in reddish brown."""
+
+    def __init__(self, w, h, seed, count, rmin, rmax, core, rim, edge=0.32):
+        r = np.random.default_rng(seed)
+        self.w, self.h, self.core, self.rim = w, h, np.array(core, np.float32), np.array(rim, np.float32)
+        self.edge = edge
+        self.knots = []
+        while len(self.knots) < count:
+            k = (r.random() * w, r.random() * h, rmin + (rmax - rmin) * r.random(), 1.15 + r.random() * 0.3)
+            if all(np.hypot(*_wrapped(k[0], k[1], o[0], o[1], w, h)) > (k[2] + o[2]) * 6 for o in self.knots):
+                self.knots.append(k)
+
+    def _d(self, x, y, k):
+        dx, dy = _wrapped(x, y, k[0], k[1], self.w, self.h)
+        return dx, dy, np.sqrt((dx / (k[2] * k[3])) ** 2 + (dy / k[2]) ** 2)
+
+    def bend(self, x, y):
+        out = np.zeros_like(x)
+        for k in self.knots:
+            dx, dy, _ = self._d(x, y, k)
+            out += np.tanh(dy / k[2]) * k[2] * 1.7 * np.exp(-(dx / (k[2] * 3.6)) ** 2 - (dy / (k[2] * 4.5)) ** 2)
+        return out
+
+    def shade(self, t, x, y):
+        for k in self.knots:
+            _, _, d = self._d(x, y, k)
+            t = t + 0.3 * np.exp(-((d - 1.05) / 0.45) ** 2) * (d > 0.7)
+        return t
+
+    def paint(self, col, x, y):
+        for k in self.knots:
+            dx, dy, d = self._d(x, y, k)
+            inside = np.clip((1.04 - d) / 0.1, 0, 1)
+            ring = 0.5 + 0.5 * np.sin(d * k[2] * 2 * np.pi / 3.4 + np.arctan2(dy, dx) * 0.6)
+            knot = lerp(self.core, self.rim, np.clip(d ** 1.6, 0, 1)) * (0.9 + 0.16 * ring)[..., None]
+            edge = np.exp(-((d - 0.97) / 0.06) ** 2)
+            knot = knot * (1 - self.edge * edge)[..., None]
+            col = col * (1 - inside[..., None]) + knot * inside[..., None]
+        return col
+
+
+def streaks(w, h, seed, count, length, thick, tilt=0.18):
+    """A 0..1 mask of short streaks lying along the grain, wrapped: oak's ray fleck, cherry's gum."""
+    r = np.random.default_rng(seed)
+    im = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(im)
+    a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
+    for _ in range(count):
+        cx, cy = r.random() * w, r.random() * h
+        ln = length[0] + (length[1] - length[0]) * r.random() ** 1.8
+        th = thick[0] + (thick[1] - thick[0]) * r.random()
+        ang = (r.random() - 0.5) * tilt
+        wob = r.random() * 6.28
+        # a ribbon that tapers at both ends and swells a little off centre
+        px = np.cos(a) * ln / 2
+        py = np.sin(a) * th / 2 * (1 + 0.35 * np.sin(a * 2 + wob))
+        xs = cx + px * np.cos(ang) - py * np.sin(ang)
+        ys = cy + px * np.sin(ang) + py * np.cos(ang)
+        val = int(140 + 115 * r.random())
+        for ox in (-w, 0, w):
+            for oy in (-h, 0, h):
+                if xs.max() + ox < 0 or xs.min() + ox > w or ys.max() + oy < 0 or ys.min() + oy > h:
+                    continue
+                d.polygon(list(zip((xs + ox).tolist(), (ys + oy).tolist())), fill=val)
+    return wrap_blur(np.asarray(im, np.float32) / 255.0, 0.7)
+
+
+def curl(w, h, seed, stripes, amp):
+    """Curly figure, as in flame maple: bands across the grain that catch the light, wavering and
+    stronger in some places than others. Returns a brightness factor around 1."""
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    phase = (pfbm(w, h, 3, 5, seed, 3) - 0.5) * 1.6 + y / h * 2  # leans and wavers
+    strength = 0.25 + 0.75 * pfbm(w, h, 5, 2, seed + 1, 2) ** 1.4
+    s = np.sin(2 * np.pi * (x * stripes / w + phase))
+    s = s + 0.35 * np.sin(4 * np.pi * (x * stripes / w + phase) + 1.1)  # bands with a soft shoulder
+    return 1 + amp * strength * s / 1.2
+
+
+def species(name):
+    """The light woods (panels) and dark woods (trim) beside walnut and maple."""
+    def blend(mask, colour, amount):
+        c = np.array(colour, np.float32)
+        return lambda col, x, y: col + (c - col) * (mask * amount)[..., None]
+
+    def shimmer(factor):
+        return lambda col, x, y: col * factor[..., None]
+
+    if name == "white-oak":  # quartersawn: straight grain and silvery ray fleck
+        rays = streaks(1400, 900, 52, 400, (8, 96), (2, 7))
+        return wood(1400, 900, 51, light=(232, 205, 156), dark=(184, 141, 89), rings=44, warp=12, pores=0.01,
+                    fiber_str=0.2, figure=0.25, paint=blend(rays, (242, 224, 186), 0.62))
+    if name == "pine":  # wide, bold rings and a few knots
+        # few, small and fairly light, so text that crosses one stays readable
+        k = Knots(1400, 900, 62, 3, 13, 20, core=(196, 134, 76), rim=(166, 104, 52), edge=0.2)
+        return wood(1400, 900, 61, light=(244, 220, 166), dark=(208, 152, 84), rings=15, warp=60, pores=0.001,
+                    fiber_str=0.12, figure=1.2, bend=k.bend, shade=k.shade, paint=k.paint)
+    if name == "birch":  # pale and fine
+        return wood(1400, 900, 71, light=(246, 236, 212), dark=(212, 186, 142), rings=34, warp=34, pores=0.002,
+                    fiber_str=0.14, figure=0.5)
+    if name == "cherry":  # pinkish, fine, with the odd gum streak
+        gum = streaks(1400, 900, 82, 34, (6, 30), (0.8, 2.0), tilt=0.06)
+        return wood(1400, 900, 81, light=(236, 196, 155), dark=(202, 136, 93), rings=34, warp=36, pores=0.003,
+                    fiber_str=0.16, figure=0.5, paint=blend(gum, (120, 52, 30), 0.6))
+    if name == "flame-maple":  # curly maple under an amber varnish
+        return wood(1400, 700, 91, light=(124, 69, 31), dark=(66, 34, 15), rings=24, warp=30, pores=0.002,
+                    fiber_str=0.16, figure=0.3, paint=shimmer(curl(1400, 700, 92, 44, 0.15)))
+    if name == "fumed-oak":  # oak darkened with ammonia fumes; the fleck still shows
+        rays = streaks(1400, 700, 102, 330, (6, 70), (1.6, 5.5))
+        return wood(1400, 700, 101, light=(108, 76, 50), dark=(42, 28, 18), rings=36, warp=12, pores=0.01,
+                    fiber_str=0.24, figure=0.25, paint=blend(rays, (128, 96, 66), 0.5))
+    if name == "aged-pine":  # pine gone amber-brown under old varnish
+        k = Knots(1400, 700, 112, 4, 8, 16, core=(70, 36, 16), rim=(40, 20, 9))
+        return wood(1400, 700, 111, light=(130, 80, 40), dark=(62, 34, 16), rings=12, warp=55, pores=0.001,
+                    fiber_str=0.16, figure=1.2, bend=k.bend, shade=k.shade, paint=k.paint)
+    if name == "stained-birch":  # birch under an espresso stain
+        return wood(1400, 700, 121, light=(98, 68, 50), dark=(40, 28, 22), rings=30, warp=30, pores=0.002,
+                    fiber_str=0.16, figure=0.5)
+    if name == "aged-cherry":  # cherry darkened by years of light
+        gum = streaks(1400, 700, 132, 26, (6, 30), (0.8, 2.0), tilt=0.06)
+        return wood(1400, 700, 131, light=(132, 62, 40), dark=(58, 24, 16), rings=28, warp=36, pores=0.003,
+                    fiber_str=0.2, figure=0.5, paint=blend(gum, (44, 16, 10), 0.6))
+    raise ValueError(name)
+
+
+LIGHT_WOODS = ("white-oak", "pine", "birch", "cherry")
+DARK_WOODS = ("flame-maple", "fumed-oak", "aged-pine", "stained-birch", "aged-cherry")
 
 
 def summer_light(r, alpha):
@@ -258,6 +405,12 @@ if __name__ == "__main__":
     oak = wood(1400, 1000, 41, light=(96, 64, 40), dark=(38, 22, 13), rings=45, warp=80,
                pores=0.008, fiber_str=0.3)
     oak.save(os.path.join(out, "wood", "oak-dark.jpg"), quality=84)
+    for name in LIGHT_WOODS:
+        species(name).save(os.path.join(out, "wood", name + ".jpg"), quality=84)
+    for name in DARK_WOODS:
+        im = species(name)
+        im.save(os.path.join(out, "wood", name + "-h.jpg"), quality=84)
+        im.rotate(90, expand=True).save(os.path.join(out, "wood", name + "-v.jpg"), quality=84)
     forest(1400, 900, 5).save(os.path.join(out, "forest.jpg"), quality=84)
     os.makedirs(os.path.join(out, "seasons"), exist_ok=True)
     for season in ("spring", "fall", "winter"):

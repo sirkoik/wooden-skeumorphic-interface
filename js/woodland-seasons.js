@@ -2,18 +2,20 @@
  * Woodland UI seasons and weather. Plain JavaScript, no dependencies.
  *
  * Load it in <head> without defer, after the stylesheets, so the season is in place before the
- * page first paints (at that point it only sets two attributes; the rest waits for the DOM):
+ * page first paints (at that point it only sets attributes on <html>; the rest waits for the DOM):
  *   <link rel="stylesheet" href="css/woodland.css">
  *   <link rel="stylesheet" href="css/woodland-seasons.css">
  *   <script src="js/woodland-seasons.js"></script>
  *
- * It sets data-wl-season and data-wl-weather on <html>:
- *   - the season follows the date, turned around in the southern hemisphere (worked out from the
+ * It sets on <html>:
+ *   - data-wl-season: it follows the date, turned around in the southern hemisphere (worked out from the
  *     clock and time zone, or from the location once the person shares it), unless the person
  *     picks one
- *   - the weather is clear unless the person picks one, or asks for their local weather: then the
+ *   - data-wl-weather: clear unless the person picks one, or asks for their local weather: then the
  *     browser asks for their location and the weather comes from Open-Meteo (open-meteo.com)
- * and, while motion is welcome, draws rain, snow, falling leaves, spring petals, summer motes and
+ *   - data-wl-thaw, on a mild winter day: when the weather comes from the person's location and it is
+ *     well above freezing and not snowing, the snow has melted
+ * While motion is welcome, it draws rain, snow, falling leaves, spring petals, summer motes and
  * drips from wet leaves on two canvases. Windy weather makes the leaves rustle harder through
  * Woodland.breeze (js/woodland.js), when that is on the page.
  *
@@ -39,6 +41,7 @@
   };
   var FRESH = 30 * 60 * 1000;      // check the local weather again after half an hour
   var USABLE = 6 * 60 * 60 * 1000; // and stop trusting an old report after six hours
+  var THAW = 5;                    // °C: in a real winter, warmer than this and not snowing, the snow melts
 
   function each(root, selector, fn) {
     Array.prototype.forEach.call(root.querySelectorAll(selector), fn);
@@ -264,6 +267,15 @@
     if (r && Date.now() - r.at < USABLE) return { weather: r.weather, strength: r.strength, from: 'local' };
     return { weather: 'clear', strength: 0, from: 'default' };
   }
+  // Snow lies all winter, unless the person's own weather says it can't: it really is winter
+  // where they are, it isn't snowing, and it is well above freezing. A season or weather the
+  // person picks is a look they asked for, so it keeps its snow.
+  function thawed(season, w) {
+    if (season !== 'winter' || w.from !== 'local' || w.weather === 'snow') return false;
+    var r = report();
+    return !!r && typeof r.temperature === 'number' && r.temperature >= THAW &&
+      seasonOn(new Date(), hemisphere().side) === 'winter';
+  }
 
   var LABELS = Woodland.seasonLabels || {
     spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter',
@@ -282,6 +294,7 @@
       weatherChoice: weatherChoice(),
       weatherFrom: current.from,       // 'choice' | 'local' | 'default'
       strength: current.strength,
+      thaw: current.thaw,              // true when the local weather has melted the winter snow
       hemisphere: h.side,
       hemisphereFrom: h.from,          // 'location' | 'clock' | 'time zone'
       local: { on: localOn(), status: localStatus, report: localOn() ? report() : null },
@@ -292,10 +305,12 @@
   }
 
   function apply() {
-    var season = resolveSeason(), w = resolveWeather();
+    var season = resolveSeason(), w = resolveWeather(), thaw = thawed(season, w);
     html.setAttribute('data-wl-season', season);
     html.setAttribute('data-wl-weather', w.weather);
-    current = { season: season, weather: w.weather, strength: w.strength, from: w.from };
+    if (thaw) html.setAttribute('data-wl-thaw', '');
+    else html.removeAttribute('data-wl-thaw');
+    current = { season: season, weather: w.weather, strength: w.strength, from: w.from, thaw: thaw };
     if (!ready) return;
     if (Woodland.breeze && Woodland.breeze.setWind) Woodland.breeze.setWind(WIND[w.weather]);
     sky.update();
@@ -348,7 +363,7 @@
     var api = { running: false, update: update };
     var back, front, bx, fx, w = 0, h = 0, dpr = 1, raf = 0, last = 0, clock = 0;
     var parts = [], drips = [], tips = [], tipsAt = -1e9, dripIn = 0;
-    var sprites = {}, leafSprites = null;
+    var sprites = {}, leafSprites = {}, treeList = null, treesAt = -1e9;
     var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
     function motionWelcome() {
@@ -462,7 +477,8 @@
         p.x = rand(-40, w + 40);
         p.y = anywhere ? rand(-10, h) : rand(-30, -8);
       } else if (kind === 'leaf' || kind === 'petal') {
-        var leaf = kind === 'leaf';
+        var leaf = kind === 'leaf', here = treesHere();
+        p.tree = here[Math.floor(Math.random() * here.length)];
         p.front = Math.random() < 0.35;
         p.size = leaf ? rand(18, 30) * (p.front ? 1.15 : 0.9) : rand(9, 15) * (p.front ? 1.2 : 0.9);
         p.vy = leaf ? rand(36, 66) : rand(18, 36);
@@ -483,8 +499,10 @@
             p.x = from.mx;
             p.y = from.my;
             p.look = from.look;
+            p.tree = from.tree;
           }
         }
+        shape(p);
       } else if (kind === 'mote') {
         p.front = Math.random() < 0.6;
         p.r = rand(1.1, 2.8);
@@ -498,6 +516,64 @@
       return p;
     }
 
+    // What falls matches what grows: the tree of the page's wood, or, in the forest or with no
+    // wood chosen, the trees growing on the page.
+    function treesHere() {
+      if (treeList && clock - treesAt < 2) return treeList;
+      treesAt = clock;
+      var wood = html.getAttribute('data-wl-wood'), list = [];
+      if (Woodland.foliage && wood && wood !== 'forest') list.push(Woodland.foliage.treeOf(html));
+      else {
+        each(document, '.wl-foliage', function (svg) {
+          var m = /wl-foliage--(\w+)/.exec(svg.getAttribute('class') || '');
+          if (m) list.push(m[1]);
+        });
+      }
+      treeList = list.length ? list : ['vine'];
+      return treeList;
+    }
+    // In the fall pine drops needles, walnut its leaflets and the rest their leaves; in spring cherry
+    // and the vine drop petals, maple its spinning keys, pine its pollen, and oak, birch and walnut
+    // their catkins.
+    var SPRING = { maple: 'samara', pine: 'pollen', oak: 'catkin', birch: 'catkin', walnut: 'catkin' };
+    var LEAF_SIZE = { maple: [22, 32], oak: [20, 30], birch: [14, 22], cherry: [16, 26], walnut: [16, 24], vine: [18, 30] };
+    function shapeFor(kind, tree) {
+      if (kind === 'leaf') return tree === 'pine' ? 'needle' : 'leaf';
+      return SPRING[tree] || 'petal';
+    }
+
+    // Size and fall to suit what is falling.
+    function shape(p) {
+      p.shape = shapeFor(p.kind, p.tree);
+      var near = p.front ? 1.15 : 0.9;
+      if (p.shape === 'leaf') {
+        var r = LEAF_SIZE[p.tree] || LEAF_SIZE.vine;
+        p.size = rand(r[0], r[1]) * near;
+      } else if (p.shape === 'needle') {
+        p.size = rand(13, 20) * near;
+        p.vy = rand(50, 90);
+        p.sway = rand(12, 28);
+        p.vrot = rand(2.5, 6) * (Math.random() < 0.5 ? -1 : 1);
+      } else if (p.shape === 'samara') {
+        // A key spins round its seed like a helicopter and comes down fairly straight.
+        p.size = rand(15, 21) * near;
+        p.vy = rand(42, 70);
+        p.sway = rand(6, 14);
+        p.vrot = rand(9, 14) * (Math.random() < 0.5 ? -1 : 1);
+        p.vflip = rand(0.3, 0.8);
+      } else if (p.shape === 'pollen') {
+        p.size = rand(3, 6) * near;
+        p.vy = rand(8, 20);
+        p.sway = rand(20, 45);
+        p.vrot = 0;
+      } else if (p.shape === 'catkin') {
+        p.size = rand(12, 18) * near;
+        p.vy = rand(30, 52);
+        p.sway = rand(14, 30);
+        p.vrot = rand(-2.2, 2.2);
+      }
+    }
+
     // Tips of the hanging leaves in view, where rain gathers and drips.
     function refreshTips() {
       if (clock - tipsAt < 1.5) return;
@@ -508,7 +584,8 @@
         if (!r.width || r.bottom < 0 || r.top > h || r.right < 0 || r.left > w) return;
         var vb = svg.viewBox.baseVal, sx = r.width / vb.width, sy = r.height / vb.height;
         var flip = svg.parentNode && svg.parentNode.hasAttribute && svg.parentNode.hasAttribute('data-wl-flip');
-        each(svg, '.wl-leaf:not(.wl-bloom)', function (el) {
+        var tree = (/wl-foliage--(\w+)/.exec(svg.getAttribute('class') || '') || [0, 'vine'])[1];
+        each(svg, '.wl-leaf:not(.wl-bloom):not(.wl-extra)', function (el) {
           if (!el.getClientRects().length) return;
           var m = el.__wlM || (el.__wlM = el.getAttribute('data-m').split(' ').map(Number));
           var tx = m[0] + m[2] * m[4] / 2, ty = m[1] + m[3] * m[4] / 2;
@@ -520,7 +597,8 @@
             mx: r.left + (flip ? vb.width - m[0] : m[0]) * sx,
             my: r.top + m[1] * sy,
             hangs: m[3] > 0.3,
-            look: look
+            look: look,
+            tree: tree
           });
         });
       });
@@ -642,21 +720,45 @@
         g.stroke();
       });
     }
-    // Falling leaves take their colours from the leaves on the page (--wl-leaf-1-base and so on).
-    function leaves() {
-      if (leafSprites) return leafSprites;
-      var css = getComputedStyle(html);
+    // Falling leaves take their shape and colours from the leaves on the page: the colours from
+    // --wl-leaf-1-base and so on on a drawing of their tree, the shape from js/woodland-foliage.js.
+    function leafSprite(tree, look) {
+      var key = tree + look;
+      if (leafSprites[key]) return leafSprites[key];
+      var src = document.querySelector('.wl-foliage--' + tree) || html;
+      var css = getComputedStyle(src);
       function v(name, fallback) {
         return (css.getPropertyValue(name) || '').trim() || fallback;
       }
-      leafSprites = [0, 1, 2, 3].map(function (i) {
-        var n = i + 1, c = document.createElement('canvas'), s = 48;
-        c.width = c.height = s;
-        var g = c.getContext('2d');
-        var grad = g.createLinearGradient(0, s * 0.95, s * 0.15, s * 0.05);
-        grad.addColorStop(0, v('--wl-leaf-' + n + '-base', '#7c3612'));
-        grad.addColorStop(0.55, v('--wl-leaf-' + n + '-tip', '#e2802a'));
-        grad.addColorStop(1, v('--wl-leaf-' + n + '-tip', '#e2802a'));
+      var n = look + 1, c = document.createElement('canvas'), s = 48;
+      c.width = c.height = s;
+      var g = c.getContext('2d');
+      var grad = g.createLinearGradient(0, s * 0.95, s * 0.15, s * 0.05);
+      grad.addColorStop(0, v('--wl-leaf-' + n + '-base', '#7c3612'));
+      grad.addColorStop(0.55, v('--wl-leaf-' + n + '-tip', '#e2802a'));
+      grad.addColorStop(1, v('--wl-leaf-' + n + '-tip', '#e2802a'));
+      var art = window.WoodlandFoliage && window.WoodlandFoliage.shapes && window.WoodlandFoliage.shapes[tree];
+      if (art && window.Path2D) {
+        // Drawn as on the vine: stalk at 0,0, tip at 0,-50.
+        g.translate(s / 2, s * 0.96);
+        g.scale(0.86, 0.86);
+        g.lineCap = 'round';
+        g.strokeStyle = v('--wl-leaf-stalk', '#6c4a22');
+        g.lineWidth = 1.4;
+        g.stroke(new Path2D(art.stalk));
+        var outline = new Path2D(art.outline);
+        g.fillStyle = grad;
+        g.setTransform(0.86, 0, 0, 0.86, s / 2, s * 0.96);
+        g.fill(outline);
+        g.globalAlpha = 0.6;
+        g.lineWidth = 0.8;
+        g.strokeStyle = v('--wl-leaf-' + n + '-edge', '#4e1f08');
+        g.stroke(outline);
+        g.globalAlpha = 0.4;
+        g.lineWidth = 0.8;
+        g.strokeStyle = v('--wl-leaf-vein', '#f8dfa4');
+        g.stroke(new Path2D(art.veins));
+      } else {
         var L = s * 0.9, W = L * 0.5, x0 = s / 2, y0 = s * 0.95;
         g.beginPath();
         g.moveTo(x0, y0);
@@ -675,9 +777,87 @@
         g.moveTo(x0, y0);
         g.quadraticCurveTo(x0 + 0.08 * W, y0 - 0.5 * L, x0, y0 - 0.94 * L);
         g.stroke();
-        return c;
+      }
+      leafSprites[key] = c;
+      return c;
+    }
+    // Two old pine needles, still joined at their sheath, gone brown.
+    function needle() {
+      return sprite('needle', 32, function (g, s) {
+        g.lineCap = 'round';
+        g.strokeStyle = '#a8743c';
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(s / 2, s * 0.92);
+        g.quadraticCurveTo(s * 0.44, s * 0.5, s * 0.36, s * 0.06);
+        g.moveTo(s / 2, s * 0.92);
+        g.quadraticCurveTo(s * 0.54, s * 0.5, s * 0.6, s * 0.05);
+        g.stroke();
+        g.strokeStyle = '#6a4220';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(s / 2, s * 0.96);
+        g.lineTo(s / 2, s * 0.86);
+        g.stroke();
       });
-      return leafSprites;
+    }
+    // A maple key, its wing reddening as it ripens.
+    function samara() {
+      return sprite('samara', 32, function (g, s) {
+        if (!window.Path2D) return;
+        g.translate(s * 0.3, s * 0.08);
+        g.scale(1.05, 1.05);
+        var wing = g.createLinearGradient(0, 0, 10, 24);
+        wing.addColorStop(0, '#b4683e');
+        wing.addColorStop(1, '#e8bc84');
+        g.fillStyle = wing;
+        g.strokeStyle = '#7a3e22';
+        g.lineWidth = 0.6;
+        var p = new Path2D('M-1.2 6.4C-1.4 12 0 18.6 3.4 23.4C5.6 26.2 9.8 25.6 10.2 21.6C10.4 16.4 7 10.6 2.6 5.4Z');
+        g.fill(p);
+        g.stroke(p);
+        g.beginPath();
+        g.ellipse(0.5, 4.2, 3, 3.9, 0, 0, Math.PI * 2);
+        g.fillStyle = '#a4522e';
+        g.fill();
+        g.stroke();
+      });
+    }
+    function pollen() {
+      return sprite('pollen', 16, function (g, s) {
+        var r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+        r.addColorStop(0, 'rgba(255,232,130,1)');
+        r.addColorStop(0.45, 'rgba(240,196,70,0.7)');
+        r.addColorStop(1, 'rgba(230,180,50,0)');
+        g.fillStyle = r;
+        g.fillRect(0, 0, s, s);
+      });
+    }
+    // A spent catkin: a short string of beads, yellow-green for oak, buff for birch, and thick and
+    // green for walnut.
+    var CATKINS = { oak: ['#b8b04a', '#7a7428', 1.9], birch: ['#c4a24e', '#6a5420', 2.4], walnut: ['#8e9c42', '#4e5a20', 2.9] };
+    function catkin(tree) {
+      return sprite('catkin-' + tree, 32, function (g, s) {
+        var look = CATKINS[tree] || CATKINS.oak;
+        g.fillStyle = look[0];
+        g.strokeStyle = look[1];
+        g.lineWidth = 0.6;
+        for (var k = 0; k < 10; k++) {
+          var t = k / 9, x = s / 2 + Math.sin(t * 3) * s * 0.08, y = s * 0.08 + t * s * 0.84;
+          g.beginPath();
+          g.arc(x, y, look[2] * (1 - t * 0.3), 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+        }
+      });
+    }
+    function look(p) {
+      if (p.shape === 'leaf') return leafSprite(p.tree, p.look);
+      if (p.shape === 'needle') return needle();
+      if (p.shape === 'samara') return samara();
+      if (p.shape === 'pollen') return pollen();
+      if (p.shape === 'catkin') return catkin(p.tree);
+      return petal(p.look);
     }
 
     function draw() {
@@ -712,9 +892,9 @@
           g.globalAlpha = p.alpha * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(p.phase * 2.3)));
           g.drawImage(glow(), p.x - p.r * 3, p.y - p.r * 3, p.r * 6, p.r * 6);
         } else if (p.kind === 'leaf' || p.kind === 'petal') {
-          var img = p.kind === 'leaf' ? leaves()[p.look] : petal(p.look);
-          var turn = Math.cos(p.flip);
-          g.globalAlpha = p.kind === 'leaf' ? 0.96 : 0.92;
+          var img = look(p);
+          var turn = p.shape === 'pollen' ? 1 : Math.cos(p.flip);
+          g.globalAlpha = p.shape === 'pollen' ? 0.8 : p.kind === 'leaf' ? 0.96 : 0.92;
           g.save();
           g.translate(p.x, p.y);
           g.rotate(p.rot);
@@ -757,8 +937,19 @@
       }
     };
     api.reset = function () {
-      leafSprites = null;
+      leafSprites = {};
       tipsAt = -1e9;
+      treeList = null;
+      // What is falling takes the new trees as it comes round again.
+      parts.forEach(function (p) {
+        if (p.kind === 'leaf' || p.kind === 'petal') {
+          var here = treesHere();
+          p.tree = here[Math.floor(Math.random() * here.length)];
+          var size = p.size;
+          shape(p);
+          if (p.shape === 'leaf' || p.shape === 'petal') p.size = size;
+        }
+      });
     };
     return api;
   })();
@@ -812,7 +1003,7 @@
       apply();
     },
     // Use another weather service: fn({ latitude, longitude }) returns (a promise of)
-    // { weather: 'clear'|'wind'|'rain'|'storm'|'snow', strength: 0-1, summary, temperature, wind, source }.
+    // { weather: 'clear'|'wind'|'rain'|'storm'|'snow', strength: 0-1, summary, temperature (°C), wind (km/h), source }.
     setWeatherSource: function (fn) {
       source = typeof fn === 'function' ? fn : openMeteo;
     },
@@ -835,6 +1026,8 @@
     document.addEventListener('change', onChange);
     document.addEventListener('click', onClick);
     document.addEventListener('wl-breezechange', function () { sky.update(); });
+    // A new wood grows new trees, and what falls follows them once their leaves are drawn.
+    document.addEventListener('wl-woodchange', function () { setTimeout(sky.reset, 0); });
     document.addEventListener('visibilitychange', function () { sky.update(); });
     window.addEventListener('resize', sky.resize);
     // Also changes on another page of the same site.
