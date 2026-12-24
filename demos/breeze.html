@@ -13,10 +13,41 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.bz-stage { height: 900px; padding: 0; }
+.bz-garland { position: absolute; z-index: 2; left: 600px; top: -20px; }
+.wl-foliage-spot.bz-sprig { position: absolute; z-index: 0; left: 860px; top: 70px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55)); }
+.bz-intro { position: absolute; left: 64px; top: 56px; width: 700px; }
+.bz-motion { position: absolute; z-index: 1; left: 64px; top: 230px; width: 470px; }
+.bz-journal { position: absolute; z-index: 1; left: 590px; top: 230px; width: 546px; }
+.bz-journal-body { height: 410px; box-sizing: border-box; padding: 0 18px 8px 22px; }
+/* Narrower: the pieces join the page's flow, side by side while they fit, then one under the other. */
+@media (max-width: 1199px) {
+  .bz-stage { height: auto; padding: 48px 40px 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px 40px; align-items: start; }
+  .bz-intro, .bz-motion, .bz-journal { position: relative; left: auto; top: auto; width: auto; }
+  .bz-intro { grid-column: 1 / -1; max-width: 700px; }
+  .bz-garland { left: auto; right: -60px; }
+  .wl-foliage-spot.bz-sprig { left: auto; right: -40px; top: 120px; }
+}
+/* One column: the sprig that answers the journal's scrolling hangs over the journal's corner. */
+@media (max-width: 899px) {
+  .bz-stage { grid-template-columns: minmax(0, 1fr); }
+  .wl-foliage-spot.bz-sprig { top: auto; bottom: 440px; }
+}
+@media (max-width: 719px) {
+  .bz-stage { padding: 32px 12px 48px; row-gap: 28px; }
+  .bz-intro { padding: 0 4px; }
+  .bz-motion > .wl-maple { padding: 20px 16px 20px !important; }
+  .bz-journal-body { height: 360px; padding: 0 12px 8px 16px; }
+  .bz-garland { right: -20px; top: -16px; scale: .5; transform-origin: 100% 0; }
+  .wl-foliage-spot.bz-sprig { right: -50px; bottom: 300px; scale: .55; transform-origin: 100% 0; }
+}
+</style>
 </head>
 <body class="wl-page wl-forest">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +59,7 @@
 <a href="breeze.html" aria-current="page">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,17 +90,27 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
-<main class="wl-stage" style="height: 900px; padding: 0">
-<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 600px; top: -20px"></div>
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-zone="journal" style="position: absolute; z-index: 0; left: 860px; top: 70px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55))"></div>
+<main class="wl-stage bz-stage">
+<div class="wl-foliage-spot bz-garland" data-wl-foliage="garland"></div>
+<div class="wl-foliage-spot bz-sprig" data-wl-foliage="sprig" data-wl-zone="journal"></div>
 
-<div style="position: absolute; left: 64px; top: 56px; width: 700px">
+<div class="bz-intro">
 <h1 class="wl-page-title">Leaves in the breeze</h1>
 <p class="wl-page-lede">Leaves rustle when the pointer brushes past them, when a panel scrolls, and now and then on their own. They hold still when the device asks for less motion, unless the person turns the breeze back on.</p>
 </div>
 
-<section aria-labelledby="motion-h" class="wl-frame wl-frame--thin" style="position: absolute; z-index: 1; left: 64px; top: 230px; width: 470px">
+<section aria-labelledby="motion-h" class="wl-frame wl-frame--thin bz-motion">
 <div class="wl-frame-bevel" aria-hidden="true" style="background: var(--wl-frame-over, none)"></div>
 <div class="wl-maple wl-engrave" style="padding: 24px 26px 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,0.6), inset 0 2px 6px rgba(40,20,5,0.35)">
 <h2 id="motion-h" class="wl-heading" style="font-size: 26px; line-height: 32px">Motion</h2>
@@ -112,10 +154,10 @@
 </div>
 </section>
 
-<section aria-labelledby="journal-h" class="wl-frame wl-frame--thin" style="position: absolute; z-index: 1; left: 590px; top: 230px; width: 546px">
+<section aria-labelledby="journal-h" class="wl-frame wl-frame--thin bz-journal">
 <div class="wl-frame-bevel" aria-hidden="true" style="background: var(--wl-frame-over, none)"></div>
 <div class="wl-titlebar wl-walnut"><span class="wl-cookie" aria-hidden="true"></span><h2 id="journal-h" style="margin: 0; font: inherit; line-height: 20px">Trail journal</h2></div>
-<div class="wl-window-body wl-maple wl-engrave wl-scroll" data-wl-zone="journal" tabindex="0" role="region" aria-label="Journal entries" style="height: 410px; box-sizing: border-box; padding: 0 18px 8px 22px">
+<div class="wl-window-body wl-maple wl-engrave wl-scroll bz-journal-body" data-wl-zone="journal" tabindex="0" role="region" aria-label="Journal entries">
 <ol style="list-style: none; margin: 0; padding: 0">
 <li style="padding: 16px 0"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 21</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Longest night</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Lit the lamps at four. Owls in the hemlocks until well past midnight.</p></li>
 <li style="padding: 16px 0; border-top: 1px solid rgba(74,40,14,0.32); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5)"><div class="wl-eyebrow" style="line-height: 18px; letter-spacing: 0.1em">Dec 19</div><h3 class="wl-heading" style="margin-top: 4px; font-size: 19px; line-height: 24px">Creek loop, after the frost</h3><p style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Ice lace along the banks. A heron stood in the one open pool.</p></li>

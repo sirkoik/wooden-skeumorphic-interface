@@ -20,11 +20,38 @@
 .note-preview { font-size: 17px; line-height: 24px; color: var(--wl-ink); }
 .note-date { flex: none; font-style: italic; font-size: 16px; line-height: 24px; color: var(--wl-ink-soft); }
 .hide-dates .note-date, .hide-previews .note-preview { display: none; }
+.mn-stage { height: 760px; padding: 0; }
+.mn-window { --wl-rail: 20px; position: absolute; left: 90px; top: 70px; width: 900px; }
+.mn-body { height: 488px; box-sizing: border-box; padding: 26px 32px 0; display: flex; flex-direction: column; border-radius: 0 0 6px 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,0.6), inset 0 -1px 0 rgba(255,236,200,0.35); }
+.mn-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mn-status { margin: auto -32px 0; }
+.mn-sprig { position: absolute; left: 870px; top: 408px; }
+.mn-garland { position: absolute; z-index: 6; left: 560px; top: 48px; }
+/* Narrower: the window joins the page's flow instead of sitting at fixed coordinates. */
+@media (max-width: 1199px) {
+  .mn-stage { height: auto; padding: 48px 40px 72px; }
+  .mn-window { position: relative; left: auto; top: auto; width: auto; max-width: 900px; margin: 0 auto; }
+  .mn-sprig { z-index: 7; left: auto; right: 14px; top: auto; bottom: 40px; scale: .6; transform-origin: 100% 100%; }
+  .mn-garland { left: auto; right: 50px; top: 38px; scale: .38; transform-origin: 100% 0; }
+}
+@media (max-width: 859px) {
+  .mn-garland { scale: .3; }
+}
+@media (max-width: 719px) {
+  .mn-stage { padding: 28px 10px 48px; }
+  .mn-body { height: auto; min-height: 440px; padding: 20px 16px 0; }
+  .mn-head { flex-wrap: wrap; row-gap: 8px; }
+  .mn-status { margin: auto -16px 0; }
+  .notes li { gap: 12px; }
+  .mn-sprig { right: 0; bottom: 30px; scale: .5; }
+  .mn-garland { display: none; }
+}
 </style>
 </head>
 <body class="wl-page wl-forest">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html" aria-current="page">Menus</a>
@@ -36,6 +63,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -66,12 +94,22 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
-<main class="wl-stage" id="stage" style="height: 760px; padding: 0">
+<main class="wl-stage mn-stage" id="stage">
 <h1 class="wl-visually-hidden">Menus</h1>
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; left: 870px; top: 408px"></div>
+<div class="wl-foliage-spot mn-sprig" data-wl-foliage="sprig" data-wl-flip></div>
 
-<div class="wl-frame wl-frame--thin" style="--wl-rail: 20px; position: absolute; left: 90px; top: 70px; width: 900px">
+<div class="wl-frame wl-frame--thin mn-window">
 <div class="wl-frame-bevel" aria-hidden="true"></div>
 
 <div class="wl-menubar" role="menubar" aria-label="Cabin Notes">
@@ -144,8 +182,8 @@
 </div>
 </div>
 
-<div class="wl-maple wl-engrave" style="height: 488px; box-sizing: border-box; padding: 26px 32px 0; display: flex; flex-direction: column; border-radius: 0 0 6px 6px; box-shadow: inset 0 0 0 1px rgba(45,22,6,0.6), inset 0 -1px 0 rgba(255,236,200,0.35)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div class="wl-maple wl-engrave mn-body">
+<div class="mn-head">
 <h2 class="wl-heading" style="font-size: 27px; line-height: 34px">All notes</h2>
 <div style="position: relative; z-index: 5">
 <button type="button" class="wl-btn wl-btn--maple wl-btn--sm is-open" aria-haspopup="menu" aria-expanded="true" aria-controls="menu-sort">Sort: <span id="sort-label">Newest first</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
@@ -180,11 +218,11 @@
 </li>
 </ul>
 
-<div class="wl-statusbar" role="status" id="status" style="margin: auto -32px 0">Choose something from a menu.</div>
+<div class="wl-statusbar mn-status" role="status" id="status">Choose something from a menu.</div>
 </div>
 </div>
 
-<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 6; left: 560px; top: 48px"></div>
+<div class="wl-foliage-spot mn-garland" data-wl-foliage="garland"></div>
 </main>
 
 <script>
@@ -199,6 +237,13 @@ document.addEventListener('DOMContentLoaded', function () {
     edited: function (a, b) { return a.dataset.edited - b.dataset.edited; }
   };
   var SHOW = { leaves: [stage, 'wl-hide-foliage'], dates: [list, 'hide-dates'], previews: [list, 'hide-previews'] };
+  // Two menus open at once only fit side by side on a wide screen: on a narrow one the sort menu starts closed.
+  if (window.matchMedia('(max-width: 899px)').matches) {
+    var sort = document.querySelector('[aria-controls="menu-sort"]');
+    sort.setAttribute('aria-expanded', 'false');
+    sort.classList.remove('is-open');
+    document.getElementById('menu-sort').hidden = true;
+  }
 
   document.addEventListener('wl-menu-select', function (e) {
     var d = e.detail, item = e.target;

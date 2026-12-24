@@ -105,7 +105,7 @@ Colours and fonts are custom properties at the top of `woodland.css` (`--wl-bark
 </dialog>
 ```
 
-`wl-frame` draws the walnut rails, mitred at the corners. Set `--wl-rail` to change their width, or use `wl-frame--thin` for a 16px window frame. `wl-titlebar` and `wl-window-body` turn a frame into a small app window. `wl-note` is a walnut slip for a short message.
+`wl-frame` draws the walnut rails, mitred at the corners. Set `--wl-rail` to change their width, or use `wl-frame--thin` for a 16px window frame. A dialog never runs off the screen: when it would, its panel scrolls. `wl-titlebar` and `wl-window-body` turn a frame into a small app window. `wl-note` is a walnut slip for a short message.
 
 ### Buttons
 
@@ -124,7 +124,7 @@ Colours and fonts are custom properties at the top of `woodland.css` (`--wl-bark
 
 ### Menus
 
-Give a button `aria-haspopup="menu"`, `aria-expanded="false"` and `aria-controls` pointing at a `wl-menu` with `role="menu"` and `hidden`. Items are `wl-menu-item` buttons with `role="menuitem"`, `menuitemcheckbox` or `menuitemradio`. Put the label in `wl-menu-label`. A submenu is a `wl-menu-sub` wrapper holding its item and a `wl-menu wl-menu--sub`. Inside `role="menubar"`, menus open as the pointer moves along the bar.
+Give a button `aria-haspopup="menu"`, `aria-expanded="false"` and `aria-controls` pointing at a `wl-menu` with `role="menu"` and `hidden`. Items are `wl-menu-item` buttons with `role="menuitem"`, `menuitemcheckbox` or `menuitemradio`. Put the label in `wl-menu-label`. A submenu is a `wl-menu-sub` wrapper holding its item and a `wl-menu wl-menu--sub`. Inside `role="menubar"`, menus open as the pointer moves along the bar. Open menus stay inside the window (see [Small screens](#small-screens)).
 
 Keys: arrows move between items and menus, Home and End jump, Right and Left open and close submenus, and Escape closes the menu and returns focus. When an item is chosen, the item fires a bubbling `wl-menu-select` event with `detail: { value, label, menu, checked }`.
 
@@ -132,7 +132,7 @@ Keys: arrows move between items and menus, Home and End jump, Right and Left ope
 
 Any `role="tablist"` whose tabs have `aria-controls` works: clicking or using the arrow keys selects a tab and shows its panel. The look depends on the class:
 
-- **`wl-folder` > `wl-folder-tabs` + `wl-folder-panel`:** folder tabs. The selected tab's maple is lined up with its panel's, so the grain runs on unbroken.
+- **`wl-folder` > `wl-folder-tabs` + `wl-folder-panel`:** folder tabs. The selected tab's maple is lined up with its panel's, so the grain runs on unbroken. When the tabs don't fit, they scroll sideways in their own strip.
 - **`wl-segmented` with a `wl-segment-slide`:** a maple block slides along a walnut track.
 - **`wl-quiet-tabs`:** burned-in tabs.
 
@@ -382,10 +382,26 @@ document.addEventListener('wl-breezechange', e => console.log(e.detail)); // { p
 
 Turning the breeze off stops any leaf mid-swing. Button presses, sliding tabs and toasts drop their transitions too when the device asks for less motion.
 
+## Small screens
+
+Everything works from a 320px phone up, and at 1200px and wider the pages look exactly as they did before. There are two breakpoints, `max-width: 1199px` and `max-width: 719px`, plus `pointer: coarse` for touch screens.
+
+- **Page:** `wl-stage` is fluid up to 1200px and its padding shrinks. On phones, page titles, boards and folder panels tighten, and a frame's rails narrow to 22px.
+- **Dialog:** once a dialog would run past the screen, its panel scrolls, leaving room for the frame and the medallion. On short screens, such as a phone on its side, the frame thins too.
+- **Menus:** an open menu slides in from any edge it would cross. A submenu with no room on its right opens on its left (`wl-menu--flip`). If neither side has room, it slides in on the side it misses by less, or opens under its item when that is still a long way off (`wl-menu--inset`). The script adds these classes and refits open menus when the window changes size.
+- **Menu bar:** wraps onto a second row on phones.
+- **Tabs:** folder tabs scroll sideways in their own strip, keeping the chosen tab in view. Quiet tabs wrap, and segment labels end in an ellipsis if they must.
+- **Dropdowns:** their text never wraps; a label that can't fit ends in an ellipsis. On touch screens small dropdowns use 16px text, so Safari on iPhone doesn't zoom in when one is tapped.
+- **Backdrop:** on `<body>`, `wl-forest` paints the forest on a layer fixed to the window. It doesn't use `background-attachment: fixed`, which Safari on iPhone and iPad ignores.
+- **Leaves:** a leaf spot's drawing has a fixed size. On a narrow screen, move it, or shrink it with the CSS `scale` property, as the demo pages do. Something must clip leaves at the window's edge: the demo pages put `overflow-x: clip` on their wrapper, `wl-demo-area`.
+
+On the demo pages, grids drop columns as the screen narrows. The button and form-state tables give each control a row of its own, with each state labelled. The Menus, Form and Breeze pages, which are laid out at fixed positions on a wide screen, flow like ordinary pages below 1200px. On a phone the demo nav is two rows: the page links scroll sideways (`wl-demo-links`) with the current page in view, and the pickers sit below them.
+
 ## Accessibility
 
 - **Controls:** all are native elements, or follow the ARIA patterns for menus, menu bars, tabs and switches, and work from the keyboard.
 - **Focus:** a green ring, dark on light wood and light on dark wood.
+- **Touch:** every control on the demo pages is at least 24 by 24px (WCAG 2.2 AA target size), and on touch screens the demo nav's links are 44px tall.
 - **Dialog:** focus moves to the dialog itself when it opens, so a screen reader reads its title and question first.
 - **Decoration:** leaves, pegs and medallions are hidden from assistive technology.
 - **Motion:** leaves hold still when the device asks for less motion. Gusts, rain and snow start by themselves and keep coming, so a site that leaves them on should offer a way to stop them, as WCAG 2.2.2 (Pause, Stop, Hide) asks. A link to a settings panel like the Breeze and Seasons demos' will do.
@@ -400,6 +416,7 @@ Built for current Chrome, Edge, Firefox and Safari, and tested in Chromium. The 
 
 - **`:has()`:** chosen cards and the folder panel's corner.
 - **`overflow: clip`:** the demo pages.
+- **`dvh` units:** the dialog's height limit, after a `vh` fallback.
 - **Web Animations with `composite: 'add'`:** the leaves.
 - **Canvas 2D:** rain, snow and falling leaves.
 

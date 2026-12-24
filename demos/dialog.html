@@ -13,10 +13,33 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.dl-note { position: absolute; left: 400px; top: 340px; width: 400px; }
+.dl-sprig { position: absolute; z-index: 0; left: 500px; top: 120px; }
+.dl-vine { position: absolute; z-index: 2; left: -55px; top: -85px; }
+.dl-panel { padding: 58px 48px 38px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.dl-title { font-size: 31px; line-height: 38px; letter-spacing: -0.005em; }
+.dl-text { margin: 14px 0 0; max-width: 420px; font-size: 19px; line-height: 28px; color: var(--wl-ink); }
+@media (max-width: 1199px) {
+  .dl-note { left: calc(50% - 200px); }
+}
+@media (max-width: 719px) {
+  .dl-note { left: 16px; right: 16px; width: auto; }
+  .dl-panel { padding: 50px 20px 28px; }
+  .dl-title { font-size: 26px; line-height: 32px; }
+  .dl-text { font-size: 18px; line-height: 26px; }
+  .dl-sprig { left: auto; right: -96px; top: 150px; scale: .6; }
+  .dl-vine { left: -40px; top: -62px; scale: .62; transform-origin: 0 0; }
+}
+@media (max-height: 500px) {
+  .dl-panel { padding-top: 44px; padding-bottom: 24px; }
+}
+</style>
 </head>
 <body class="wl-page wl-forest">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html" aria-current="page">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +51,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,17 +82,27 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
 <main class="wl-stage" style="height: 800px; padding: 0">
 <h1 class="wl-visually-hidden">Dialog</h1>
-<div id="closed-note" class="wl-note wl-walnut" role="status" hidden style="position: absolute; left: 400px; top: 340px; width: 400px">
+<div id="closed-note" class="wl-note wl-walnut dl-note" role="status" hidden>
 <p id="closed-text">Nothing changed. Your edits are still here.</p>
 <button type="button" class="wl-btn wl-btn--maple" id="reopen">Show the dialog again</button>
 </div>
 </main>
 
 <dialog class="wl-dialog" id="save-dialog" aria-labelledby="dlg-title" aria-describedby="dlg-text" tabindex="-1">
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 0; left: 500px; top: 120px"></div>
+<div class="wl-foliage-spot dl-sprig" data-wl-foliage="sprig" data-wl-flip></div>
 
 <div class="wl-frame" style="z-index: 1">
 <div class="wl-frame-bevel" aria-hidden="true"></div>
@@ -77,9 +111,9 @@
 <span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span>
 <span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
 
-<div class="wl-frame-panel wl-maple wl-engrave" style="padding: 58px 48px 38px; display: flex; flex-direction: column; align-items: center; text-align: center">
-<h2 id="dlg-title" class="wl-heading" style="font-size: 31px; line-height: 38px; letter-spacing: -0.005em">Save your changes?</h2>
-<p id="dlg-text" style="margin: 14px 0 0; max-width: 420px; font-size: 19px; line-height: 28px; color: var(--wl-ink)">You’ve made edits to <em>Cabin Notes</em> that haven’t been saved yet. If you close now, they’ll be lost.</p>
+<div class="wl-frame-panel wl-maple wl-engrave dl-panel">
+<h2 id="dlg-title" class="wl-heading dl-title">Save your changes?</h2>
+<p id="dlg-text" class="dl-text">You’ve made edits to <em>Cabin Notes</em> that haven’t been saved yet. If you close now, they’ll be lost.</p>
 <div aria-hidden="true" style="display: flex; align-items: center; gap: 12px; width: 100%; max-width: 340px; margin: 22px 0">
 <div style="flex: 1; height: 2px; border-radius: 2px; background: rgba(74,40,14,0.38); box-shadow: 0 1px 0 rgba(255,238,205,0.6)"></div>
 <svg width="26" height="16" viewBox="0 0 24 16" fill="rgba(90,50,22,0.28)" stroke="#5a3216" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 0 rgba(255,238,205,0.6))"><path d="M2 12C8 10.5 14 9 22 4" fill="none"/><path d="M9 10.6C8.8 7.4 10.6 5.6 13 5C13.2 8 11.4 10 9 10.6Z"/><path d="M15.2 8.2C15.9 5.7 18.3 4.4 20.6 4.4C19.8 6.9 17.7 8.3 15.2 8.2Z"/><path d="M12 9.6C13.2 11.6 15.4 12.6 17.6 12.3C16.4 10.4 14.3 9.4 12 9.6Z"/></svg>
@@ -93,7 +127,7 @@
 </div>
 </div>
 
-<div class="wl-foliage-spot" data-wl-foliage="vine" style="position: absolute; z-index: 2; left: -55px; top: -85px"></div>
+<div class="wl-foliage-spot dl-vine" data-wl-foliage="vine"></div>
 
 <div class="wl-medallion" aria-hidden="true">
 <div class="wl-medallion-face"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3a1c0a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg></div>

@@ -29,11 +29,46 @@
 .ss-status { margin-top: 14px; padding: 12px 14px; border-radius: 9px; font-size: 16px; line-height: 22px; color: var(--wl-bark); background: rgba(90,50,18,.12); box-shadow: inset 0 2px 5px rgba(50,25,6,.45), inset 0 0 0 1px rgba(90,50,18,.4), 0 1px 0 rgba(255,240,215,.7); }
 .ss-status p { margin: 0; }
 .ss-status p + p { margin-top: 6px; }
+.ss-stage { padding-top: 56px; padding-bottom: 96px; }
+.ss-garland { position: absolute; z-index: 2; left: 600px; top: -20px; }
+.ss-intro { width: 720px; }
+.ss-cols { display: grid; grid-template-columns: 520px 1fr; gap: 44px; margin-top: 46px; align-items: start; }
+.ss-vine { position: absolute; z-index: 3; right: -62px; top: -74px; transform: scale(0.84); transform-origin: 100% 0; }
+.ss-sprig { position: absolute; z-index: 2; right: -40px; top: 300px; transform: scale(0.75); transform-origin: 50% 100%; }
+.ss-board { margin-top: 54px; padding: 24px 200px 26px 30px; }
+@media (max-width: 1199px) {
+  .ss-stage { padding-top: 48px; padding-bottom: 80px; }
+  .ss-intro { width: auto; max-width: 720px; }
+  .ss-cols { grid-template-columns: minmax(0, 1fr); gap: 54px; }
+  .ss-garland { left: auto; right: -60px; }
+}
+/* Narrower still: Automatic gets a row of its own above the four seasons. */
+@media (max-width: 859px) {
+  .ss-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ss-picks > .ss-pick:first-of-type { grid-column: 1 / -1; }
+}
+@media (max-width: 719px) {
+  .ss-stage { padding-top: 32px; padding-bottom: 56px; }
+  .ss-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ss-actions { flex-wrap: wrap; }
+  .ss-pick { padding: 10px 10px 12px; }
+  .ss-pick .wl-radio { top: 16px; right: 16px; }
+  .ss-view { height: 60px; }
+  .ss-name { font-size: 17px; line-height: 22px; }
+  .ss-weather { grid-template-columns: minmax(0, 1fr); }
+  .ss-cols > :first-child .wl-maple { padding: 18px 16px 20px !important; }
+  .ss-cols .wl-window-body { padding: 20px 18px 22px !important; }
+  .ss-board { padding: 22px 120px 24px 20px; }
+  .ss-garland { right: -20px; top: -16px; scale: .5; transform: none; transform-origin: 100% 0; }
+  .ss-vine { right: -38px; top: -50px; transform: scale(0.5); }
+  .ss-sprig { right: -70px; transform: scale(0.5); }
+}
 </style>
 </head>
 <body class="wl-page wl-forest">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -45,6 +80,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html" aria-current="page">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -75,11 +111,21 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
-<main class="wl-stage" style="padding-top: 56px; padding-bottom: 96px">
-<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 600px; top: -20px"></div>
+<main class="wl-stage ss-stage">
+<div class="wl-foliage-spot ss-garland" data-wl-foliage="garland"></div>
 
-<div style="width: 720px">
+<div class="ss-intro">
 <h1 class="wl-page-title">Seasons and weather</h1>
 <p class="wl-page-lede">Flowers in spring, warm light in summer, falling leaves in fall, bare branches and snow in winter. Rain darkens the wood and drips from the leaves, and wind makes them rustle. The page can follow the date and your local weather, or you can choose.</p>
 </div>
@@ -118,7 +164,7 @@
 </label>
 </fieldset>
 
-<div style="display: grid; grid-template-columns: 520px 1fr; gap: 44px; margin-top: 46px; align-items: start">
+<div class="ss-cols">
 
 <section aria-labelledby="ss-weather-h" class="wl-frame wl-frame--thin">
 <div class="wl-frame-bevel" aria-hidden="true" style="background: var(--wl-frame-over, none)"></div>
@@ -157,7 +203,7 @@
 </section>
 
 <div style="position: relative">
-<div class="wl-foliage-spot" data-wl-foliage="vine" data-wl-flip style="position: absolute; z-index: 3; right: -62px; top: -74px; transform: scale(0.84); transform-origin: 100% 0"></div>
+<div class="wl-foliage-spot ss-vine" data-wl-foliage="vine" data-wl-flip></div>
 <section aria-labelledby="ss-cabin-h" class="wl-frame">
 <div class="wl-frame-bevel" aria-hidden="true"></div>
 <span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span><span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
@@ -167,14 +213,14 @@
 <div class="wl-eyebrow">The wood store</div>
 <h3 class="wl-heading" style="margin-top: 6px; font-size: 24px; line-height: 30px">Stacked by the door</h3>
 <p style="margin: 8px 0 0; font-size: 18px; line-height: 27px">Half a cord of oak under the eaves, kindling in the box, and the stove drawing well. Whatever the sky does today, the cabin stays warm.</p>
-<div style="display: flex; gap: 14px; margin-top: 22px">
+<div class="ss-actions" style="display: flex; gap: 14px; margin-top: 22px">
 <button type="button" class="wl-btn wl-btn--walnut">Light the stove</button>
 <button type="button" class="wl-btn wl-btn--maple">Later</button>
 </div>
 </div>
 </section>
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 2; right: -40px; top: 300px; transform: scale(0.75); transform-origin: 50% 100%"></div>
-<div class="wl-board wl-maple wl-engrave" style="margin-top: 54px; padding: 24px 200px 26px 30px">
+<div class="wl-foliage-spot ss-sprig" data-wl-foliage="sprig" data-wl-flip></div>
+<div class="wl-board wl-maple wl-engrave ss-board">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span><span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <h3 class="wl-heading" style="font-size: 21px; line-height: 26px">Trail board</h3>
 <p style="margin: 6px 0 0; font-size: 17px; line-height: 25px">Creek loop open. Ridge path closed above the falls until the ice is gone.</p>

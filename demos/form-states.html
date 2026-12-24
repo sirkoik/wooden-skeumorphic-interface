@@ -13,10 +13,32 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.fs-board { margin-top: 34px; padding: 30px 40px 36px; color: var(--wl-bark); }
+.fs-matrix { margin-top: 20px; display: grid; grid-template-columns: 130px repeat(4, minmax(0, 1fr)); column-gap: 20px; row-gap: 22px; align-items: start; }
+.fs-matrix--choices { align-items: center; }
+.fs-kind { display: flex; flex-direction: column; gap: 2px; }
+.fs-cell { display: grid; }
+.fs-cell > .fs-state { display: none; }
+.wl-foliage-spot.fs-garland { position: absolute; left: calc(50% + 16px); top: 146px; filter: drop-shadow(0 6px 5px rgba(0,0,0,0.55)); }
+/* Narrower: each control gets a row of its own, each state labelled. */
+@media (max-width: 999px) {
+  .fs-matrix { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; }
+  .fs-matrix > .wl-eyebrow, .fs-corner { display: none; }
+  .fs-kind { grid-column: 1 / -1; margin-top: 10px; flex-direction: row; align-items: baseline; gap: 10px; }
+  .fs-cell > .fs-state { display: block; margin-bottom: 6px; }
+  .wl-foliage-spot.fs-garland { left: auto; right: -40px; top: -24px; scale: .5; transform-origin: 100% 0; }
+}
+@media (max-width: 719px) {
+  .fs-board { padding: 24px 20px 30px; }
+  .fs-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+}
+</style>
 </head>
 <body class="wl-page wl-oak">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +50,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,86 +81,92 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 1080px">
 <h1 class="wl-page-title">Form controls</h1>
 <p class="wl-page-lede">Fields carved into <span data-wl-wood-name="panel"></span>, and choices that click into place.</p>
 
-<section aria-labelledby="st-fields" class="wl-board wl-maple wl-engrave" style="margin-top: 34px; padding: 30px 40px 36px; color: var(--wl-bark)">
+<section aria-labelledby="st-fields" class="wl-board wl-maple wl-engrave fs-board">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--br" aria-hidden="true"></span>
 <h2 id="st-fields" class="wl-heading" style="font-size: 25px; line-height: 30px">Fields</h2>
 <p class="wl-meta" style="margin: 4px 0 0; font-size: 17px; line-height: 24px">Grooves you type into, a block you press, a knob you slide.</p>
-<div style="margin-top: 20px; display: grid; grid-template-columns: 130px repeat(4, minmax(0, 1fr)); column-gap: 20px; row-gap: 22px; align-items: start">
-<div></div>
+<div class="fs-matrix">
+<div class="fs-corner"></div>
 <div class="wl-eyebrow">Rest</div>
 <div class="wl-eyebrow">Focus</div>
 <div class="wl-eyebrow">Error</div>
 <div class="wl-eyebrow">Disabled</div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Text field</span><span class="wl-meta">Carved groove</span></div>
-<input type="text" class="wl-field" placeholder="Hike name" aria-label="Hike name, at rest">
-<input type="text" class="wl-field is-focus" value="Ridge walk" aria-label="Hike name, focused">
-<div>
-<input type="text" class="wl-field" placeholder="Hike name" aria-label="Hike name, with an error" aria-invalid="true" aria-describedby="st-err-1">
-<p id="st-err-1" class="wl-error-text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7.5v5.5 M12 16.5h.01"></path></svg>Give this hike a name.</p>
-</div>
-<input type="text" class="wl-field" value="Ridge walk" disabled aria-label="Hike name, disabled">
+<div class="fs-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Text field</span><span class="wl-meta">Carved groove</span></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Rest</span><input type="text" class="wl-field" placeholder="Hike name" aria-label="Hike name, at rest"></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Focus</span><input type="text" class="wl-field is-focus" value="Ridge walk" aria-label="Hike name, focused"></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Error</span><input type="text" class="wl-field" placeholder="Hike name" aria-label="Hike name, with an error" aria-invalid="true" aria-describedby="st-err-1">
+<p id="st-err-1" class="wl-error-text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7.5v5.5 M12 16.5h.01"></path></svg>Give this hike a name.</p></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Disabled</span><input type="text" class="wl-field" value="Ridge walk" disabled aria-label="Hike name, disabled"></div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Select</span><span class="wl-meta"><span data-wl-wood-name="Panel"></span> block</span></div>
-<select class="wl-select" aria-label="Trail, at rest"><option>Creek loop</option><option>Ridge path</option><option>Old mill trail</option></select>
-<select class="wl-select is-focus" aria-label="Trail, focused"><option>Ridge path</option><option>Creek loop</option><option>Old mill trail</option></select>
-<div>
-<select class="wl-select" aria-label="Trail, with an error" aria-invalid="true" aria-describedby="st-err-2"><option>Choose a trail</option><option>Creek loop</option><option>Ridge path</option><option>Old mill trail</option></select>
-<p id="st-err-2" class="wl-error-text" style="margin-top: 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7.5v5.5 M12 16.5h.01"></path></svg>Pick a trail first.</p>
-</div>
-<select class="wl-select" disabled aria-label="Trail, disabled"><option>Creek loop</option></select>
+<div class="fs-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Select</span><span class="wl-meta"><span data-wl-wood-name="Panel"></span> block</span></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Rest</span><select class="wl-select" aria-label="Trail, at rest"><option>Creek loop</option><option>Ridge path</option><option>Old mill trail</option></select></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Focus</span><select class="wl-select is-focus" aria-label="Trail, focused"><option>Ridge path</option><option>Creek loop</option><option>Old mill trail</option></select></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Error</span><select class="wl-select" aria-label="Trail, with an error" aria-invalid="true" aria-describedby="st-err-2"><option>Choose a trail</option><option>Creek loop</option><option>Ridge path</option><option>Old mill trail</option></select>
+<p id="st-err-2" class="wl-error-text" style="margin-top: 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 7.5v5.5 M12 16.5h.01"></path></svg>Pick a trail first.</p></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Disabled</span><select class="wl-select" disabled aria-label="Trail, disabled"><option>Creek loop</option></select></div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Slider</span><span class="wl-meta">Knob on a felt track</span></div>
-<div class="wl-range" style="--wl-range: 0.25"><div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div><input type="range" min="1" max="5" step="1" value="2" aria-label="Difficulty, at rest"></div>
-<div class="wl-range" style="--wl-range: 0.75"><div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div><input type="range" class="is-focus" min="1" max="5" step="1" value="4" aria-label="Difficulty, focused"></div>
-<div class="wl-meta" style="line-height: 34px">No error state</div>
-<div class="wl-range" style="--wl-range: 0.5"><div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div><input type="range" min="1" max="5" step="1" value="3" aria-label="Difficulty, disabled" disabled></div>
+<div class="fs-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Slider</span><span class="wl-meta">Knob on a felt track</span></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Rest</span><div class="wl-range" style="--wl-range: 0.25"><div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div><input type="range" min="1" max="5" step="1" value="2" aria-label="Difficulty, at rest"></div></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Focus</span><div class="wl-range" style="--wl-range: 0.75"><div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div><input type="range" class="is-focus" min="1" max="5" step="1" value="4" aria-label="Difficulty, focused"></div></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Error</span><div class="wl-meta" style="line-height: 34px">No error state</div></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Disabled</span><div class="wl-range" style="--wl-range: 0.5"><div class="wl-range-track" aria-hidden="true"><div class="wl-range-fill"></div></div><input type="range" min="1" max="5" step="1" value="3" aria-label="Difficulty, disabled" disabled></div></div>
 </div>
 </section>
 
-<section aria-labelledby="st-choices" class="wl-board wl-maple wl-engrave" style="margin-top: 34px; padding: 30px 40px 36px; color: var(--wl-bark)">
+<section aria-labelledby="st-choices" class="wl-board wl-maple wl-engrave fs-board">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--br" aria-hidden="true"></span>
 <h2 id="st-choices" class="wl-heading" style="font-size: 25px; line-height: 30px">Choices</h2>
 <p class="wl-meta" style="margin: 4px 0 0; font-size: 17px; line-height: 24px">A plug of <span data-wl-wood-name="trim"></span>, a dowel in its hole, a knob on green felt.</p>
-<div style="margin-top: 20px; display: grid; grid-template-columns: 130px repeat(4, minmax(0, 1fr)); column-gap: 20px; row-gap: 22px; align-items: center">
-<div></div>
+<div class="fs-matrix fs-matrix--choices">
+<div class="fs-corner"></div>
 <div class="wl-eyebrow">Off</div>
 <div class="wl-eyebrow">On</div>
 <div class="wl-eyebrow">Focus</div>
 <div class="wl-eyebrow">Disabled</div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Checkbox</span><span class="wl-meta"><span data-wl-wood-name="Trim"></span> plug</span></div>
-<label class="wl-choice"><input type="checkbox" class="wl-check">Deer</label>
-<label class="wl-choice"><input type="checkbox" class="wl-check" checked>Deer</label>
-<label class="wl-choice"><input type="checkbox" class="wl-check is-focus" checked>Deer</label>
-<label class="wl-choice"><input type="checkbox" class="wl-check" checked disabled>Deer</label>
+<div class="fs-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Checkbox</span><span class="wl-meta"><span data-wl-wood-name="Trim"></span> plug</span></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Off</span><label class="wl-choice"><input type="checkbox" class="wl-check">Deer</label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">On</span><label class="wl-choice"><input type="checkbox" class="wl-check" checked>Deer</label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Focus</span><label class="wl-choice"><input type="checkbox" class="wl-check is-focus" checked>Deer</label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Disabled</span><label class="wl-choice"><input type="checkbox" class="wl-check" checked disabled>Deer</label></div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Radio</span><span class="wl-meta">Peg in a hole</span></div>
-<label class="wl-choice"><input type="radio" class="wl-radio" name="st-r1">Clear</label>
-<label class="wl-choice"><input type="radio" class="wl-radio" name="st-r2" checked>Clear</label>
-<label class="wl-choice"><input type="radio" class="wl-radio is-focus" name="st-r3" checked>Clear</label>
-<label class="wl-choice"><input type="radio" class="wl-radio" name="st-r4" checked disabled>Clear</label>
+<div class="fs-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Radio</span><span class="wl-meta">Peg in a hole</span></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Off</span><label class="wl-choice"><input type="radio" class="wl-radio" name="st-r1">Clear</label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">On</span><label class="wl-choice"><input type="radio" class="wl-radio" name="st-r2" checked>Clear</label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Focus</span><label class="wl-choice"><input type="radio" class="wl-radio is-focus" name="st-r3" checked>Clear</label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Disabled</span><label class="wl-choice"><input type="radio" class="wl-radio" name="st-r4" checked disabled>Clear</label></div>
 
-<div style="display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Toggle</span><span class="wl-meta">Felt-lined track</span></div>
-<label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch" aria-label="Share, off"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">Off</span></label>
-<label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch" checked aria-label="Share, on"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">On</span></label>
-<label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch is-focus" checked aria-label="Share, focused"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">On</span></label>
-<label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch" checked disabled aria-label="Share, disabled"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">On</span></label>
+<div class="fs-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Toggle</span><span class="wl-meta">Felt-lined track</span></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Off</span><label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch" aria-label="Share, off"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">Off</span></label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">On</span><label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch" checked aria-label="Share, on"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">On</span></label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Focus</span><label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch is-focus" checked aria-label="Share, focused"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">On</span></label></div>
+<div class="fs-cell"><span class="wl-eyebrow fs-state" aria-hidden="true">Disabled</span><label class="wl-choice" style="gap: 12px"><input type="checkbox" role="switch" class="wl-switch" checked disabled aria-label="Share, disabled"><span class="wl-heading" aria-hidden="true" style="font-size: 16px">On</span></label></div>
 </div>
 </section>
 
-<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; left: 616px; top: 146px; filter: drop-shadow(0 6px 5px rgba(0,0,0,0.55))"></div>
+<div class="wl-foliage-spot fs-garland" data-wl-foliage="garland"></div>
 </main>
 </div>
 </body>

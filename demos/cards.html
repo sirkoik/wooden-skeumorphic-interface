@@ -13,10 +13,31 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.cd-grid { position: relative; isolation: isolate; margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: stretch; }
+.cd-picks { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.wl-foliage-spot.cd-sprig { position: absolute; z-index: -1; right: -118px; top: -150px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55)); }
+@media (max-width: 1199px) {
+  .cd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .cd-grid > .wl-card--dark { grid-column: 1 / -1; }
+  .cd-picks { gap: 20px; }
+  .wl-page-lede { max-width: min(760px, calc(100% - 170px)); }
+  .wl-foliage-spot.cd-sprig { right: -60px; top: -140px; }
+}
+@media (max-width: 859px) {
+  .cd-picks { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 719px) {
+  .cd-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .wl-page-lede { max-width: calc(100% - 64px); }
+  .wl-foliage-spot.cd-sprig { right: -50px; top: -104px; scale: .55; transform-origin: 100% 0; }
+}
+</style>
 </head>
 <body class="wl-page wl-oak">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +49,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,12 +80,22 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 940px">
 <h1 class="wl-page-title">Cards</h1>
 <p class="wl-page-lede"><span data-wl-wood-name="Panel"></span> boards for everyday content, <span data-wl-wood-name="trim"></span> for the one that matters most.</p>
 
-<div style="position: relative; isolation: isolate; margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: stretch">
+<div class="cd-grid">
 
 <article class="wl-card wl-maple wl-engrave" style="padding: 22px 24px 24px; display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
@@ -128,14 +160,14 @@
 </div>
 </article>
 
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: -1; right: -118px; top: -150px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55))"></div>
+<div class="wl-foliage-spot cd-sprig" data-wl-foliage="sprig" data-wl-flip></div>
 </div>
 
 <div style="margin-top: 46px">
 <h2 id="cabin-h" class="wl-section-title">Choose a cabin</h2>
 <p style="margin: 4px 0 0; font-style: italic; font-size: 17px; line-height: 24px; color: var(--wl-cream-dim); text-shadow: 0 1px 2px rgba(0,0,0,0.6)">Selectable cards: the chosen one lifts and gets an inlay of <span data-wl-wood-name="trim"></span>.</p>
 </div>
-<div role="radiogroup" aria-labelledby="cabin-h" style="margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+<div role="radiogroup" aria-labelledby="cabin-h" class="cd-picks">
 <label class="wl-card wl-card--pick wl-maple wl-engrave">
 <input type="radio" class="wl-radio" name="cabin" value="pine" checked>
 <span class="wl-heading" style="padding-right: 40px; font-size: 21px; line-height: 26px">Pine Hollow</span>

@@ -113,9 +113,9 @@
 /* ---------- Page ---------- */
 .wl-page { margin: 0; min-height: 100vh; font-family: var(--wl-font-body); color: var(--wl-ink); }
 :where(.wl-page a) { color: inherit; }
-.wl-stage { position: relative; box-sizing: border-box; width: 1200px; margin: 0 auto; padding: 58px 64px 72px; }
-/* Leaves may hang past a 1200px stage; clip them at the window's edge instead of the stage's. */
-.wl-demo-area { min-width: 1200px; overflow-x: clip; }
+.wl-stage { position: relative; box-sizing: border-box; width: 100%; max-width: 1200px; margin: 0 auto; padding: 58px 64px 72px; }
+/* Leaves may hang past the stage; clip them at the window's edge instead of the stage's. */
+.wl-demo-area { overflow-x: clip; }
 .wl-on-dark { --wl-focus: var(--wl-focus-light); }
 [hidden]:is([class*="wl-"], [role="tabpanel"]) { display: none !important; }
 .wl-visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -124,7 +124,11 @@
  * Each surface starts with an empty layer that css/woodland-seasons.css fills in:
  * --wl-weather-sky and --wl-sky over the backdrops, --wl-maple-over, --wl-walnut-over and
  * --wl-frame-over on the wood (frost in winter, rain beading on it when it is wet). */
-.wl-forest { background: var(--wl-weather-sky, none), var(--wl-sky, none), radial-gradient(ellipse at 50% 45%, rgba(4,9,4,.1) 30%, rgba(4,9,4,.6) 100%), var(--wl-forest-color, #0f1a10) var(--wl-forest-image, url(../assets/forest.jpg)) center / cover no-repeat; background-attachment: fixed; }
+.wl-forest { --wl-forest-layers: var(--wl-weather-sky, none), var(--wl-sky, none), radial-gradient(ellipse at 50% 45%, rgba(4,9,4,.1) 30%, rgba(4,9,4,.6) 100%), var(--wl-forest-color, #0f1a10) var(--wl-forest-image, url(../assets/forest.jpg)) center / cover no-repeat; background: var(--wl-forest-layers); background-attachment: fixed; }
+/* On the page itself the forest is painted on a layer fixed to the window instead: Safari on
+ * iPhone and iPad ignores fixed backgrounds, and would stretch the forest down the whole page. */
+body.wl-forest { background: var(--wl-forest-color, #0f1a10); }
+body.wl-forest::before { content: ""; position: fixed; z-index: -1; inset: 0; min-height: 100lvh; pointer-events: none; background: var(--wl-forest-layers); }
 .wl-oak { background: var(--wl-weather-sky, none), var(--wl-sky, none), repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 196px, rgba(0,0,0,.55) 196px 198px, rgba(255,210,160,.09) 198px 199px, rgba(0,0,0,0) 199px 200px), radial-gradient(ellipse at 50% 35%, rgba(255,200,140,.1), rgba(0,0,0,.45) 95%), #3e2716 url(../assets/wood/oak-dark.jpg) 0 0 / 1400px auto; }
 .wl-maple { background: var(--wl-maple-over, none), radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), var(--wl-panel-color) var(--wl-panel-wood) 30% 40% / 1000px auto; }
 .wl-walnut { background: var(--wl-walnut-over, none), linear-gradient(180deg, rgba(255,214,160,.1), rgba(0,0,0,.2)), var(--wl-trim-color) var(--wl-trim-wood) 20% 30% / 760px auto; }
@@ -170,6 +174,10 @@
 .wl-dialog:focus { outline: none; }
 .wl-dialog::backdrop { background: rgba(6,12,6,.38); }
 .wl-dialog .wl-medallion { left: calc(50% - 46px); top: -31px; }
+/* On a short screen the panel scrolls inside its frame, so the whole dialog, medallion and
+ * all, stays in the window and its buttons stay in reach. */
+/* A dialog never runs off the screen: past a point its panel scrolls, leaving room for the frame and the medallion on top. */
+.wl-dialog .wl-frame-panel { box-sizing: border-box; max-height: calc(100vh - 2 * var(--wl-rail) - 100px); max-height: calc(100dvh - 2 * var(--wl-rail) - 100px); overflow-y: auto; overscroll-behavior: contain; }
 
 /* A walnut note, e.g. what is left after a dialog closes */
 .wl-note { box-sizing: border-box; padding: 26px 28px 30px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; box-shadow: inset 0 2px 0 rgba(255,214,160,.3), inset 0 -3px 0 rgba(0,0,0,.42), inset 0 0 0 1px rgba(25,12,4,.75), 0 24px 50px rgba(0,0,0,.55); }
@@ -240,6 +248,10 @@
 .wl-menu--end { left: auto; right: -4px; top: calc(100% + 12px); width: 250px; }
 .wl-menu-sub { position: relative; }
 .wl-menu--sub { left: calc(100% + 7px); top: -11px; width: 240px; }
+/* js/woodland.js keeps an open menu in the window: a submenu with no room on the right opens on
+ * the left (--flip), or, where there's no room either side, over its parent below the item (--inset). */
+.wl-menu--sub.wl-menu--flip { left: auto; right: calc(100% + 7px); }
+.wl-menu--sub.wl-menu--inset { left: 22px; top: calc(100% - 4px); }
 .wl-menu-backdrop { position: fixed; inset: 0; z-index: 4; }
 .wl-menu-list { border-radius: 8px; padding: 6px; background: radial-gradient(ellipse at 50% 20%, rgba(255,246,226,.3), rgba(255,246,226,0) 70%), var(--wl-panel-color) var(--wl-panel-wood) 40% 30% / 900px auto; box-shadow: inset 0 2px 6px rgba(40,18,4,.45), inset 0 0 0 1px rgba(45,22,6,.55); }
 .wl-menu-heading { padding: 8px 12px 6px; }
@@ -294,7 +306,7 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-field:focus, .wl-field.is-focus { outline: none; box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 1px rgba(90,50,18,.6), 0 0 0 3px var(--wl-focus), 0 0 0 7px rgba(127,174,78,.3); }
 .wl-field.is-error, .wl-field[aria-invalid="true"] { box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 2px var(--wl-error), 0 1px 0 rgba(255,240,215,.75); }
 .wl-field.is-error:focus, .wl-field[aria-invalid="true"]:focus { box-shadow: inset 0 3px 6px rgba(60,30,8,.45), inset 0 0 0 2px var(--wl-error), 0 0 0 3px var(--wl-error), 0 0 0 7px rgba(122,34,12,.22); }
-.wl-select { appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 44px 0 16px; border: 0; border-radius: 9px; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233a200d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center / 18px no-repeat, linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), var(--wl-panel-color) var(--wl-panel-wood) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 4px 0 var(--wl-panel-lip), 0 7px 12px rgba(60,30,8,.4); }
+.wl-select { appearance: none; -webkit-appearance: none; box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0 44px 0 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border: 0; border-radius: 9px; font: 600 17px/1 var(--wl-font-display); color: var(--wl-bark); text-shadow: 0 1px 0 rgba(255,242,215,.7); cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233a200d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 16px center / 18px no-repeat, linear-gradient(180deg, rgba(255,250,236,.45), rgba(255,250,236,0) 50%, rgba(120,70,30,.18)), var(--wl-panel-color) var(--wl-panel-wood) 60% 20% / 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 4px 0 var(--wl-panel-lip), 0 7px 12px rgba(60,30,8,.4); }
 .wl-select--sm { width: auto; height: 38px; padding: 0 34px 0 12px; border-radius: 8px; font-size: 15px; background-position: right 11px center, 0 0, 60% 20%; background-size: 15px, auto, 700px auto; box-shadow: inset 0 1px 0 rgba(255,252,240,.8), inset 0 -2px 0 rgba(130,80,35,.35), inset 0 0 0 1px rgba(110,62,25,.55), 0 3px 0 var(--wl-panel-lip), 0 5px 9px rgba(20,10,3,.45); }
 .wl-select:focus-visible, .wl-select.is-focus { outline: 3px solid var(--wl-focus); outline-offset: 3px; }
 .wl-select.is-error, .wl-select[aria-invalid="true"] { outline: 2px solid var(--wl-error); outline-offset: 3px; }
@@ -403,9 +415,58 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-demo-nav a[aria-current="page"] { background: rgba(0,0,0,.32); box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.18); }
 .wl-demo-nav a:focus-visible { outline: 3px solid var(--wl-focus-light); outline-offset: 2px; }
 .wl-demo-nav .wl-demo-home { margin-right: 6px; font-weight: 700; font-size: 17px; color: var(--wl-cream); }
+.wl-demo-links { display: contents; }
 
 .wl-demo-nav .wl-demo-seasons { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .wl-demo-nav .wl-select--sm { height: 34px; padding-left: 11px; padding-right: 30px; font-size: 14px; background-position: right 9px center, 0 0, 60% 20%; }
+
+/* ---------- Small screens ----------
+ * Frames, boards, cards, alerts, fields and buttons fill whatever width they're given. Below
+ * 1200px the stage narrows with the window; below 720px, a phone, it and the pieces that have
+ * fixed sizes tighten up. */
+@media (max-width: 1199px) {
+  .wl-stage { padding: 48px 40px 64px; }
+  /* Folder tabs shrink to their labels, then scroll sideways; the selected tab stays joined to
+   * its panel, and js/woodland.js scrolls it into view. */
+  .wl-folder-tabs { box-sizing: border-box; height: 62px; margin: -6px -6px -2px; padding: 6px 6px 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .wl-folder-tabs::-webkit-scrollbar { display: none; }
+  .wl-folder-tab { flex: 0 1 132px; min-width: max-content; padding: 0 12px; }
+  .wl-quiet-tabs { flex-wrap: wrap; column-gap: 20px; }
+  .wl-segment { min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wl-menu { max-width: calc(100vw - 16px); }
+}
+@media (max-width: 719px) {
+  .wl-stage { padding: 32px 16px 48px; }
+  .wl-page-title { font-size: 32px; line-height: 38px; }
+  .wl-page-lede { font-size: 17px; line-height: 25px; }
+  .wl-section-title { font-size: 22px; line-height: 28px; }
+  .wl-frame:not(.wl-frame--thin) { --wl-rail: 22px; }
+  .wl-board { padding: 26px 20px 30px; }
+  .wl-folder-panel { min-height: 0; padding: 24px 20px 28px; }
+  .wl-statusbar { padding: 12px 18px; }
+  .wl-menubar { flex-wrap: wrap; height: auto; min-height: 60px; padding: 8px; row-gap: 2px; }
+  .wl-dialog { max-width: calc(100vw - 24px); }
+  /* The demo nav: its links scroll sideways in one row, with the pickers below. */
+  .wl-demo-nav { padding: 6px 12px 10px; gap: 4px 6px; }
+  .wl-demo-links { position: relative; display: flex; flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgba(0,0,0,0)); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgba(0,0,0,0)); }
+  .wl-demo-links::-webkit-scrollbar { display: none; }
+  .wl-demo-links a { flex: none; }
+  .wl-demo-nav .wl-demo-home { margin-right: 0; }
+  .wl-demo-nav .wl-demo-seasons { width: 100%; margin-left: 0; gap: 4px; }
+  .wl-demo-nav .wl-demo-seasons .wl-select--sm { flex: 1 1 auto; min-width: 0; padding-left: 8px; padding-right: 23px; background-position: right 6px center, 0 0, 60% 20%; }
+}
+/* On touch screens: Safari zooms in on a field whose text is under 16px, and fingers want a
+ * bigger target than a pointer. */
+@media (pointer: coarse) {
+  .wl-select--sm, .wl-demo-nav .wl-select--sm { font-size: 16px; }
+  .wl-demo-nav a { min-height: 44px; }
+}
+
+/* Short screens, like a phone on its side: a thinner frame and less room round the dialog. */
+@media (max-height: 500px) {
+  .wl-dialog .wl-frame:not(.wl-frame--thin) { --wl-rail: 22px; }
+  .wl-dialog .wl-frame-panel { max-height: calc(100vh - 2 * var(--wl-rail) - 64px); max-height: calc(100dvh - 2 * var(--wl-rail) - 64px); }
+}
 
 /* ---------- Less motion ---------- */
 @media (prefers-reduced-motion: reduce) {

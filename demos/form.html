@@ -13,10 +13,38 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.fm-stage { height: 1000px; padding: 0; }
+.fm-editor { position: absolute; left: 200px; top: 56px; width: 800px; }
+.fm-sprig { position: absolute; z-index: 0; left: -160px; bottom: 40px; }
+.fm-panel { padding: 58px 52px 38px; color: var(--wl-bark); }
+.fm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.fm-pair--wide { gap: 40px; }
+.fm-actions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding-top: 22px; border-top: 1px solid rgba(74,40,14,0.35); box-shadow: inset 0 1px 0 rgba(255,238,205,0.55); }
+.fm-garland { position: absolute; z-index: 2; left: 420px; top: -17px; }
+.fm-saved { position: absolute; left: 380px; top: 400px; width: 440px; }
+/* Narrower: the editor joins the page's flow instead of sitting at fixed coordinates. */
+@media (max-width: 1199px) {
+  .fm-stage { height: auto; padding: 64px 40px 72px; }
+  .fm-editor { position: relative; left: auto; top: auto; width: auto; max-width: 800px; margin: 0 auto; }
+  .fm-garland { left: auto; right: -70px; }
+  .fm-saved { left: calc(50% - 220px); top: 120px; }
+}
+@media (max-width: 719px) {
+  .fm-stage { padding: 52px 12px 48px; }
+  .fm-panel { padding: 50px 20px 28px; }
+  .fm-pair, .fm-pair--wide { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .fm-actions { flex-wrap: wrap; }
+  .fm-sprig { left: -70px; bottom: 120px; scale: .55; transform-origin: 0 100%; }
+  .fm-garland { right: -150px; top: -12px; scale: .5; transform-origin: 0 0; }
+  .fm-saved { left: 16px; right: 16px; width: auto; top: 80px; }
+}
+</style>
 </head>
 <body class="wl-page wl-forest">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +56,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,10 +87,20 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
-<main class="wl-stage" style="height: 1000px; padding: 0">
-<div id="hike-editor" style="position: absolute; left: 200px; top: 56px; width: 800px">
-<div class="wl-foliage-spot" data-wl-foliage="sprig" style="position: absolute; z-index: 0; left: -160px; bottom: 40px"></div>
+<main class="wl-stage fm-stage">
+<div id="hike-editor" class="fm-editor">
+<div class="wl-foliage-spot fm-sprig" data-wl-foliage="sprig"></div>
 
 <div class="wl-frame" style="z-index: 1">
 <div class="wl-frame-bevel" aria-hidden="true"></div>
@@ -70,14 +109,14 @@
 <span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span>
 <span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
 
-<div class="wl-frame-panel wl-maple wl-engrave" style="padding: 58px 52px 38px; color: var(--wl-bark)">
+<div class="wl-frame-panel wl-maple wl-engrave fm-panel">
 <div style="text-align: center">
 <h1 class="wl-heading" style="font-size: 31px; line-height: 38px; letter-spacing: -0.005em">Log a hike</h1>
 <p class="wl-meta" style="margin: 6px 0 0; font-size: 18px; line-height: 24px">Where you went, and what you saw on the way.</p>
 </div>
 
 <form id="hike-form" novalidate style="margin-top: 26px; display: flex; flex-direction: column; gap: 22px">
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start">
+<div class="fm-pair">
 <div>
 <label class="wl-label" for="f-name">Hike name</label>
 <input id="f-name" name="name" type="text" class="wl-field" placeholder="Morning on the ridge" autocomplete="off" required value="Morning on the ridge">
@@ -121,7 +160,7 @@
 </div>
 </fieldset>
 
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start">
+<div class="fm-pair fm-pair--wide">
 <div>
 <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px">
 <label class="wl-label" for="f-diff" style="margin: 0">Difficulty</label>
@@ -142,7 +181,7 @@
 </div>
 </div>
 
-<div style="display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding-top: 22px; border-top: 1px solid rgba(74,40,14,0.35); box-shadow: inset 0 1px 0 rgba(255,238,205,0.55)">
+<div class="fm-actions">
 <button type="button" class="wl-btn wl-btn--maple" id="clear">Clear</button>
 <button type="submit" class="wl-btn wl-btn--walnut">Save hike</button>
 </div>
@@ -150,14 +189,14 @@
 </div>
 </div>
 
-<div class="wl-foliage-spot" data-wl-foliage="garland" style="position: absolute; z-index: 2; left: 420px; top: -17px"></div>
+<div class="wl-foliage-spot fm-garland" data-wl-foliage="garland"></div>
 
-<div class="wl-medallion" aria-hidden="true" style="left: 354px; top: -31px">
+<div class="wl-medallion" aria-hidden="true" style="left: calc(50% - 46px); top: -31px">
 <div class="wl-medallion-face"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3a1c0a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 8 5-5 5 15H2L8 3z"></path></svg></div>
 </div>
 </div>
 
-<div id="saved" class="wl-note wl-walnut" role="status" hidden style="position: absolute; left: 380px; top: 400px; width: 440px">
+<div id="saved" class="wl-note wl-walnut fm-saved" role="status" hidden>
 <p id="saved-text"></p>
 <button type="button" class="wl-btn wl-btn--maple" id="again">Log another hike</button>
 </div>

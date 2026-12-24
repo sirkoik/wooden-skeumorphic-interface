@@ -13,10 +13,40 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.bt-board { margin-top: 34px; padding: 32px 40px 38px; }
+.bt-head { display: flex; align-items: baseline; gap: 14px; }
+.bt-matrix { margin-top: 22px; display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); column-gap: 16px; row-gap: 20px; align-items: center; justify-items: center; }
+.bt-kind { justify-self: start; display: flex; flex-direction: column; gap: 2px; }
+.bt-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.bt-cell .wl-eyebrow { display: none; }
+.bt-text { margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; row-gap: 26px; }
+.wl-foliage-spot.bt-vine { position: absolute; right: -55px; top: -40px; filter: drop-shadow(0 7px 6px rgba(0,0,0,0.55)); }
+@media (max-width: 1199px) {
+  .wl-page-lede { max-width: min(760px, calc(100% - 200px)); }
+  .wl-foliage-spot.bt-vine { right: -40px; scale: .75; transform-origin: 100% 0; }
+}
+/* Narrower: each kind of button gets a row of its own, each state labelled. */
+@media (max-width: 999px) {
+  .bt-matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
+  .bt-matrix > .wl-eyebrow, .bt-corner { display: none; }
+  .bt-kind { grid-column: 1 / -1; margin-top: 8px; flex-direction: row; align-items: baseline; gap: 10px; }
+  .bt-cell .wl-eyebrow { display: block; }
+}
+@media (max-width: 719px) {
+  .bt-board { padding: 26px 20px 30px; }
+  .bt-head { flex-wrap: wrap; row-gap: 2px; }
+  .bt-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bt-text { grid-template-columns: minmax(0, 1fr); }
+  .wl-page-title, .wl-page-lede { max-width: none; padding-right: 96px; }
+  .wl-foliage-spot.bt-vine { right: -64px; top: -50px; scale: .5; }
+}
+</style>
 </head>
 <body class="wl-page wl-oak">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html" aria-current="page">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +58,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,45 +89,55 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 1040px">
 <h1 class="wl-page-title">Buttons &amp; dialog text</h1>
 <p class="wl-page-lede"><span data-wl-wood-name="Trim"></span> for the main action, <span data-wl-wood-name="panel"></span> for the rest, and words burned into the grain.</p>
 
-<section aria-labelledby="kit-buttons" class="wl-board wl-maple wl-engrave" style="margin-top: 34px; padding: 32px 40px 38px">
+<section aria-labelledby="kit-buttons" class="wl-board wl-maple wl-engrave bt-board">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--br" aria-hidden="true"></span>
-<div style="display: flex; align-items: baseline; gap: 14px">
+<div class="bt-head">
 <h2 id="kit-buttons" class="wl-heading" style="font-size: 25px; line-height: 30px">Buttons</h2>
 <p class="wl-meta" style="margin: 0; font-size: 17px; line-height: 24px">Three woods, five states. Press one.</p>
 </div>
-<div style="margin-top: 22px; display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); column-gap: 16px; row-gap: 20px; align-items: center; justify-items: center">
-<div></div>
+<div class="bt-matrix">
+<div class="bt-corner"></div>
 <div class="wl-eyebrow">Rest</div>
 <div class="wl-eyebrow">Hover</div>
 <div class="wl-eyebrow">Pressed</div>
 <div class="wl-eyebrow">Focus</div>
 <div class="wl-eyebrow">Disabled</div>
-<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Primary</span><span class="wl-meta"><span data-wl-wood-name="Trim"></span></span></div>
-<button type="button" class="wl-btn wl-btn--walnut">Save</button>
-<button type="button" class="wl-btn wl-btn--walnut is-hover">Save</button>
-<button type="button" class="wl-btn wl-btn--walnut is-pressed">Save</button>
-<button type="button" class="wl-btn wl-btn--walnut is-focus">Save</button>
-<button type="button" class="wl-btn wl-btn--walnut" disabled>Save</button>
-<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Secondary</span><span class="wl-meta"><span data-wl-wood-name="Panel"></span></span></div>
-<button type="button" class="wl-btn wl-btn--maple">Cancel</button>
-<button type="button" class="wl-btn wl-btn--maple is-hover">Cancel</button>
-<button type="button" class="wl-btn wl-btn--maple is-pressed">Cancel</button>
-<button type="button" class="wl-btn wl-btn--maple is-focus">Cancel</button>
-<button type="button" class="wl-btn wl-btn--maple" disabled>Cancel</button>
-<div style="justify-self: start; display: flex; flex-direction: column; gap: 2px"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Quiet</span><span class="wl-meta">Burned in</span></div>
-<button type="button" class="wl-btn wl-btn--quiet">Don’t save</button>
-<button type="button" class="wl-btn wl-btn--quiet is-hover">Don’t save</button>
-<button type="button" class="wl-btn wl-btn--quiet is-pressed">Don’t save</button>
-<button type="button" class="wl-btn wl-btn--quiet is-focus">Don’t save</button>
-<button type="button" class="wl-btn wl-btn--quiet" disabled>Don’t save</button>
+<div class="bt-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Primary</span><span class="wl-meta"><span data-wl-wood-name="Trim"></span></span></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Rest</span><button type="button" class="wl-btn wl-btn--walnut">Save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Hover</span><button type="button" class="wl-btn wl-btn--walnut is-hover">Save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Pressed</span><button type="button" class="wl-btn wl-btn--walnut is-pressed">Save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Focus</span><button type="button" class="wl-btn wl-btn--walnut is-focus">Save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Disabled</span><button type="button" class="wl-btn wl-btn--walnut" disabled>Save</button></div>
+<div class="bt-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Secondary</span><span class="wl-meta"><span data-wl-wood-name="Panel"></span></span></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Rest</span><button type="button" class="wl-btn wl-btn--maple">Cancel</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Hover</span><button type="button" class="wl-btn wl-btn--maple is-hover">Cancel</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Pressed</span><button type="button" class="wl-btn wl-btn--maple is-pressed">Cancel</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Focus</span><button type="button" class="wl-btn wl-btn--maple is-focus">Cancel</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Disabled</span><button type="button" class="wl-btn wl-btn--maple" disabled>Cancel</button></div>
+<div class="bt-kind"><span class="wl-heading" style="font-size: 18px; line-height: 22px">Quiet</span><span class="wl-meta">Burned in</span></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Rest</span><button type="button" class="wl-btn wl-btn--quiet">Don’t save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Hover</span><button type="button" class="wl-btn wl-btn--quiet is-hover">Don’t save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Pressed</span><button type="button" class="wl-btn wl-btn--quiet is-pressed">Don’t save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Focus</span><button type="button" class="wl-btn wl-btn--quiet is-focus">Don’t save</button></div>
+<div class="bt-cell"><span class="wl-eyebrow" aria-hidden="true">Disabled</span><button type="button" class="wl-btn wl-btn--quiet" disabled>Don’t save</button></div>
 </div>
 </section>
 
@@ -105,11 +146,11 @@
 <span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--br" aria-hidden="true"></span>
-<div style="display: flex; align-items: baseline; gap: 14px">
+<div class="bt-head">
 <h2 id="kit-text" class="wl-heading" style="font-size: 25px; line-height: 30px">Dialog text</h2>
 <p class="wl-meta" style="margin: 0; font-size: 17px; line-height: 24px">Every word sits in the grain, with a light edge below it.</p>
 </div>
-<div style="margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; row-gap: 26px">
+<div class="bt-text">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <div class="wl-eyebrow">Title</div>
 <div class="wl-heading" style="font-size: 31px; line-height: 38px; letter-spacing: -0.005em">Save your changes?</div>
@@ -133,7 +174,7 @@
 </div>
 </section>
 
-<div class="wl-foliage-spot" data-wl-foliage="vine" data-wl-flip style="position: absolute; right: -55px; top: -40px; filter: drop-shadow(0 7px 6px rgba(0,0,0,0.55))"></div>
+<div class="wl-foliage-spot bt-vine" data-wl-foliage="vine" data-wl-flip></div>
 </main>
 </div>
 </body>
