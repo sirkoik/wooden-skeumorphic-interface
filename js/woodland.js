@@ -11,6 +11,7 @@
  *     when the wood changes
  *   - the breeze: leaves sway when the pointer brushes past or a zone scrolls,
  *     and now and then a soft gust crosses them on its own
+ *   - tilt: on a phone or tablet, leaves hang toward the ground as it turns and swing as it moves
  *   - menus: menu bars and menu buttons ([aria-haspopup="menu"])
  *   - tabs: [role="tablist"] (folder, segmented and quiet tabs)
  *   - ranges: keeps the felt fill of .wl-range in step with its input
@@ -66,6 +67,8 @@
       '" viewBox="0 0 ' + art.w + ' ' + art.h + '" focusable="false">' + markup + '</svg>';
     spot.__wlPlanted = true;
     spot.__wlTree = tree;
+    // New leaves hang the way the old ones did.
+    if (tiltLean.x || tiltLean.y) lean(tiltLean.x, tiltLean.y, true);
   }
 
   Woodland.foliage = {
@@ -177,8 +180,13 @@
   };
 
   function breezeChanged() {
-    if (!breeze.isOn()) breeze.calm();
-    emit(document, 'wl-breezechange', { preference: readPref(), on: breeze.isOn(), gusts: readGusts() });
+    if (!breeze.isOn()) {
+      breeze.calm();
+      lean(0, 0);
+    } else if (tiltRaw && !tiltFrameId) {
+      tiltFrameId = requestAnimationFrame(tiltFrame);
+    }
+    emit(document, 'wl-breezechange', { preference: readPref(), on: breeze.isOn(), gusts: readGusts(), tilt: tiltStatus });
   }
   if (reducedQuery) {
     if (reducedQuery.addEventListener) reducedQuery.addEventListener('change', breezeChanged);
@@ -358,6 +366,239 @@
     var v = Math.max(-2, Math.min(2, (top - last.top) / Math.max(16, now - last.t)));
     gust(0, 0, v > 0 ? 0.5 : -0.5, -v, 1e9, zone);
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Tilt                                                               */
+  /* ------------------------------------------------------------------ */
+
+  // On a phone or tablet the leaves hang a little toward the ground as it turns, and swing when it
+  // turns quickly, as long as the breeze is on. The choice is kept as 'on' or 'off'. With none made,
+  // tilt is on wherever the browser shares it without asking. Safari on iPhone and iPad asks the
+  // person first, and only from a tap, so there tilt waits for setTilt(true) from a tap; the Motion
+  // settings in demos/breeze.html have a switch for it. Once it is allowed, later pages ask again
+  // quietly, or on the person's first tap if Safari has forgotten. Browsers only share the tilt with
+  // pages served over HTTPS.
+  var TILT_KEY = 'woodland-breeze-tilt';
+  var RAD = Math.PI / 180;
+  var Orientation = window.DeviceOrientationEvent;
+  var tiltAsks = !!(Orientation && typeof Orientation.requestPermission === 'function');
+  var memoryTilt = null;
+  var tiltWanted = false, tiltStatus = 'off', tiltListening = false, tiltTapArmed = false;
+  var tiltTimer = null, tiltFrameId = 0, tiltKickAt = 0;
+  var tiltRaw = null, tiltSmooth = null, tiltLean = { x: 0, y: 0 };
+
+  function readTilt() {
+    try {
+      var v = window.localStorage.getItem(TILT_KEY);
+      return v === 'on' || v === 'off' ? v : memoryTilt;
+    } catch (e) {
+      return memoryTilt;
+    }
+  }
+  function storeTilt(v) {
+    memoryTilt = v;
+    try { window.localStorage.setItem(TILT_KEY, v); } catch (e) { /* private mode: keep it for this page */ }
+  }
+  function tiltPossible() {
+    return !!Orientation && window.isSecureContext !== false;
+  }
+
+  function setTiltStatus(status) {
+    if (status !== tiltStatus) {
+      tiltStatus = status;
+      if (status !== 'on' && status !== 'waiting') {
+        tiltRaw = tiltSmooth = null;
+        lean(0, 0);
+      }
+      breezeChanged();
+    }
+    return status;
+  }
+
+  // Listens, and asks the browser if it has a way to ask. Any reading turns tilt on, whatever the
+  // answer said. tapLater: if the browser needs a tap to ask, ask on the person's next tap.
+  function startTilt(tapLater) {
+    if (!tiltPossible()) return Promise.resolve(setTiltStatus('unavailable'));
+    if (!tiltListening) {
+      tiltListening = true;
+      window.addEventListener('deviceorientation', onOrientation);
+    }
+    if (!tiltAsks) {
+      waitForReading();
+      return Promise.resolve(tiltStatus);
+    }
+    var asked;
+    try {
+      asked = Orientation.requestPermission();
+    } catch (e) {
+      asked = Promise.reject(e);
+    }
+    return Promise.resolve(asked).then(function (answer) {
+      if (!tiltWanted || tiltRaw) return tiltStatus;
+      if (answer === 'granted') return waitForReading();
+      if (answer === 'denied') return setTiltStatus('denied');
+      return needTap(tapLater);   // 'prompt': asked without a tap
+    }, function () {
+      if (!tiltWanted || tiltRaw) return tiltStatus;
+      return needTap(tapLater);   // Safari's answer without a tap
+    });
+  }
+
+  function needTap(tapLater) {
+    if (tapLater) armTiltTap();
+    return setTiltStatus('ask');
+  }
+
+  function armTiltTap() {
+    if (tiltTapArmed) return;
+    tiltTapArmed = true;
+    document.addEventListener('click', function retry() {
+      document.removeEventListener('click', retry, true);
+      tiltTapArmed = false;
+      if (tiltWanted && tiltStatus === 'ask') startTilt(false);
+    }, true);
+  }
+
+  // A computer without the sensor sends nothing, or one empty reading.
+  function waitForReading() {
+    if (tiltRaw) return tiltStatus;
+    clearTimeout(tiltTimer);
+    tiltTimer = setTimeout(function () {
+      if (tiltStatus === 'waiting') setTiltStatus('unavailable');
+    }, 3000);
+    return setTiltStatus('waiting');
+  }
+
+  function stopTilt() {
+    if (tiltListening) window.removeEventListener('deviceorientation', onOrientation);
+    tiltListening = false;
+    clearTimeout(tiltTimer);
+  }
+
+  function screenAngle() {
+    var o = window.screen && window.screen.orientation;
+    if (o && typeof o.angle === 'number') return o.angle;
+    return typeof window.orientation === 'number' ? window.orientation : 0;
+  }
+
+  function onOrientation(e) {
+    if (e.beta == null || e.gamma == null) {
+      if (tiltStatus === 'waiting') setTiltStatus('unavailable');
+      return;
+    }
+    clearTimeout(tiltTimer);
+    // The ground's pull, seen in the plane of the screen: 0, 1 is straight down the page, and its
+    // length is how upright the screen stands (0 when it lies flat).
+    var b = e.beta * RAD, g = e.gamma * RAD, a = screenAngle() * RAD;
+    var x = Math.cos(b) * Math.sin(g), y = Math.sin(b);
+    tiltRaw = { x: x * Math.cos(a) + y * Math.sin(a), y: y * Math.cos(a) - x * Math.sin(a) };
+    if (tiltStatus !== 'on') setTiltStatus('on');
+    if (!tiltFrameId) tiltFrameId = requestAnimationFrame(tiltFrame);
+  }
+
+  function tiltFrame(now) {
+    tiltFrameId = 0;
+    var raw = tiltRaw;
+    if (!raw) return;
+    var s = tiltSmooth;
+    if (!s || now - s.t > 250) s = tiltSmooth = { x: raw.x, y: raw.y, t: now };
+    // Follow the readings over about a seventh of a second, so a steady hand doesn't shake the leaves.
+    var dt = Math.max(1, now - s.t);
+    var k = 1 - Math.exp(-dt / 140);
+    var dx = (raw.x - s.x) * k, dy = (raw.y - s.y) * k;
+    s.x += dx;
+    s.y += dy;
+    s.t = now;
+    var on = breeze.isOn();
+    // A quick turn swings the leaves the way the pull moved across the screen.
+    var moved = Math.hypot(dx, dy), speed = moved / dt * 1000;
+    if (on && speed > 0.45 && now - tiltKickAt > 220) {
+      tiltKickAt = now;
+      swing(dx / moved, dy / moved, Math.min(1, 0.2 + (speed - 0.45) * 0.6));
+    }
+    // And they hang toward the ground, by how far its pull is from straight down the page.
+    if (on) lean(s.x, s.y - Math.hypot(s.x, s.y));
+    else lean(0, 0);
+    if (Math.abs(raw.x - s.x) + Math.abs(raw.y - s.y) > 0.002) tiltFrameId = requestAnimationFrame(tiltFrame);
+  }
+
+  // Swings the leaves in view, as a gust would, with the push pointing nx, ny on the screen.
+  function swing(nx, ny, strength) {
+    var vw = window.innerWidth, vh = window.innerHeight, now = performance.now();
+    each(document, '.wl-foliage', function (svg) {
+      var r = svg.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+      var lv = leavesOf(svg);
+      lv.list.forEach(function (leaf) {
+        if (now - leaf.t < 380 || !shown(leaf.el)) return;
+        leaf.t = now;
+        push(leaf, lv.flip ? -nx : nx, ny, strength * (0.7 + Math.random() * 0.3), Math.random() * 90);
+      });
+    });
+  }
+
+  // Leans every leaf by the pull x, y away from straight down. Each leaf turns by how much the pull
+  // crosses it, so hanging leaves follow the ground and upright ones droop the same way; the
+  // stylesheet does the sum (.wl-foliage.wl-tilt .wl-leaf) from --wl-tilt-x/-y and the leaf's own
+  // --wl-lx/-ly.
+  function lean(x, y, again) {
+    x = Math.round(x * 500) / 500;
+    y = Math.round(y * 500) / 500;
+    if (!again && x === tiltLean.x && y === tiltLean.y) return;
+    tiltLean = { x: x, y: y };
+    each(document, '.wl-foliage', function (svg) {
+      var lv = leavesOf(svg);
+      if (!x && !y) {
+        svg.classList.remove('wl-tilt');
+        return;
+      }
+      if (!lv.leans) {
+        lv.leans = true;
+        lv.list.forEach(function (leaf) {
+          var size = Math.min(1.35, Math.max(0.75, 46 / leaf.L));
+          leaf.el.style.setProperty('--wl-lx', (leaf.ux * size).toFixed(3));
+          leaf.el.style.setProperty('--wl-ly', (leaf.uy * size).toFixed(3));
+        });
+      }
+      svg.style.setProperty('--wl-tilt-x', String(lv.flip ? -x : x));
+      svg.style.setProperty('--wl-tilt-y', String(y));
+      svg.classList.add('wl-tilt');
+    });
+  }
+
+  function initTilt() {
+    var choice = readTilt();
+    if (!tiltPossible()) {
+      tiltStatus = 'unavailable';
+    } else if (choice === 'off') {
+      tiltStatus = 'off';
+    } else {
+      tiltWanted = true;
+      tiltStatus = tiltAsks ? 'ask' : 'waiting';
+      startTilt(choice === 'on');
+    }
+  }
+
+  // 'on' (the leaves follow the tilt), 'waiting' (on, before the first reading), 'off', 'ask' (the
+  // browser asks first: call setTilt(true) from a tap), 'denied' (the person said no) or
+  // 'unavailable' (no sensor, or a page not served over HTTPS).
+  breeze.getTilt = function () {
+    return tiltStatus;
+  };
+  // Turns tilt on or off and keeps the choice. On iPhone and iPad call it from a tap, so Safari can
+  // ask. Returns a promise of the new state, as getTilt gives it.
+  breeze.setTilt = function (on) {
+    tiltWanted = !!on;
+    if (!on) {
+      storeTilt('off');
+      stopTilt();
+      return Promise.resolve(setTiltStatus('off'));
+    }
+    return startTilt(false).then(function (status) {
+      if (status === 'on' || status === 'waiting') storeTilt('on');
+      return status;
+    });
+  };
 
   /* ------------------------------------------------------------------ */
   /* Menus                                                              */
@@ -800,6 +1041,7 @@
     Woodland.init(document);
     scheduleGust(true);
     flutter();
+    initTilt();
     // Webfonts change tab widths a little, so line the folder grain up again once they arrive.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { each(document, '.wl-folder-tabs', alignFolderTab); fitOpenMenus(document); });
   }
