@@ -30,7 +30,7 @@ Then visit http://localhost:8000. Each page in `demos/` shows one part of the ki
 | [Form states](demos/form-states.html) | Every field and choice at rest, focused, in error and disabled |
 | [Cards](demos/cards.html) | Maple and walnut cards, tags, a leaf toggle and cards you choose between |
 | [Alerts](demos/alerts.html) | Inline alerts, a sign hung from two nails, and toasts |
-| [Breeze](demos/breeze.html) | Leaves that sway on pointer, scroll and the odd gust, and the motion settings that keep them still |
+| [Breeze](demos/breeze.html) | Leaves that sway on pointer, scroll, a phone's tilt and the odd gust, and the motion settings that keep them still |
 | [Seasons](demos/seasons.html) | The four seasons, the weather, local weather and the effects switch |
 | [Woods](demos/woods.html) | The six woods and the forest, a workbench of controls, every wood side by side, mixing your own, and the leaves of each |
 
@@ -53,7 +53,7 @@ assets/seasons/            the backdrop in spring, fall and winter
 assets/weather/            raindrops on wood and drifts of snow
 assets/foliage/            the vine, sprig and garland as still SVG files (the vine, in summer)
 assets/previews/           the pictures on the gallery page
-tools/                     the scripts that draw the wood and the leaves
+tools/                     the scripts that draw the wood and the leaves, and version the pages' links
 ```
 
 ## Use it
@@ -368,7 +368,13 @@ The setting is one of `device`, `always` or `never`, and it is kept in `localSto
 
 Gusts have a second setting of their own, on by default and kept under `woodland-breeze-gusts`. They only blow while the breeze is on, so turning the breeze off stops them too. To keep one page free of gusts and leave the rest of the breeze alone, mark it with `data-wl-gusts="off"` on `<html>` or `<body>`.
 
-The [Breeze](demos/breeze.html) demo has a settings panel for both. To build your own:
+### Tilt
+
+On a phone or tablet the leaves follow its tilt. As you turn it, each leaf hangs a little toward the ground, up to 12 degrees: hanging leaves follow the pull and upright ones droop the same way. A quick turn also swings them, like a brush of the pointer. A steady hand doesn't stir them, a phone lying flat leaves them as drawn, and when the screen turns to landscape they hang down the new way. Like gusts, tilt only moves leaves while the breeze is on.
+
+Tilt has a setting of its own, kept under `woodland-breeze-tilt`. Until a person chooses, it is on wherever the browser shares the tilt without asking, as Chrome on Android does. Safari on iPhone and iPad asks the person first, and only from a tap, so there tilt starts with `setTilt(true)` called from a tap: the Breeze demo's "Sway with the tilt" switch does this. Once it is allowed, other pages ask again quietly; if Safari has forgotten, they ask on the person's first tap. Browsers only share the tilt with pages served over HTTPS.
+
+The [Breeze](demos/breeze.html) demo has a settings panel for all three. To build your own:
 
 ```js
 Woodland.breeze.getPreference();        // 'device' | 'always' | 'never'
@@ -377,8 +383,12 @@ Woodland.breeze.isOn();                 // true if leaves may move right now
 Woodland.breeze.getGusts();             // true if gusts may blow
 Woodland.breeze.setGusts(false);
 Woodland.breeze.stir();                 // sends a gust now; false if the breeze or gusts are off
-document.addEventListener('wl-breezechange', e => console.log(e.detail)); // { preference, on, gusts }
+Woodland.breeze.getTilt();              // 'on' | 'waiting' | 'off' | 'ask' | 'denied' | 'unavailable'
+Woodland.breeze.setTilt(true);          // call it from a tap; a promise of the new getTilt() state
+document.addEventListener('wl-breezechange', e => console.log(e.detail)); // { preference, on, gusts, tilt }
 ```
+
+`getTilt()` says `waiting` until the first reading comes, `ask` while the browser needs a tap to ask, `denied` if the person said no, and `unavailable` on a device without the sensor or a page not served over HTTPS.
 
 Turning the breeze off stops any leaf mid-swing. Button presses, sliding tabs and toasts drop their transitions too when the device asks for less motion.
 
@@ -419,6 +429,7 @@ Built for current Chrome, Edge, Firefox and Safari, and tested in Chromium. The 
 - **`dvh` units:** the dialog's height limit, after a `vh` fallback.
 - **Web Animations with `composite: 'add'`:** the leaves.
 - **Canvas 2D:** rain, snow and falling leaves.
+- **`deviceorientation`:** tilt, on phones and tablets, over HTTPS. Safari asks first, through `DeviceOrientationEvent.requestPermission()`.
 
 Two features degrade gracefully:
 
@@ -428,6 +439,16 @@ Two features degrade gracefully:
 ## Fonts
 
 The pages load [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Alegreya](https://fonts.google.com/specimen/Alegreya) from Google Fonts. Both are under the SIL Open Font License, so you can also download and serve them yourself. Without them, the kit falls back to Georgia.
+
+## After changing a file
+
+Each page links the stylesheets and scripts with a version taken from their contents, such as `css/woodland.css?v=44466818`. A browser may keep these files for a while (GitHub Pages lets it keep them for ten minutes) and reuse them when a page reloads, while the page itself is fetched afresh. Without the version, an updated page could arrive with the old stylesheet and come apart. After changing anything in `css/` or `js/`, run:
+
+```bash
+python3 tools/stamp.py
+```
+
+It brings every page's links up to date, and changes nothing when they already are. `tools/foliage.py` writes `js/woodland-foliage.js`, so run it after that too.
 
 ## Remaking the wood and leaves
 

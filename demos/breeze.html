@@ -7,14 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
-<link rel="stylesheet" href="../css/woodland.css">
-<link rel="stylesheet" href="../css/woodland-seasons.css">
-<script src="../js/woodland-seasons.js"></script>
-<script src="../js/woodland-woods.js"></script>
-<script src="../js/woodland-foliage.js" defer></script>
-<script src="../js/woodland.js" defer></script>
+<link rel="stylesheet" href="../css/woodland.css?v=16d286b5">
+<link rel="stylesheet" href="../css/woodland-seasons.css?v=b3f8b726">
+<script src="../js/woodland-seasons.js?v=db16d561"></script>
+<script src="../js/woodland-woods.js?v=4254e624"></script>
+<script src="../js/woodland-foliage.js?v=97f5a643" defer></script>
+<script src="../js/woodland.js?v=79816ee7" defer></script>
 <style>
-.bz-stage { height: 900px; padding: 0; }
+.bz-stage { height: 1000px; padding: 0; }
 .bz-garland { position: absolute; z-index: 2; left: 600px; top: -20px; }
 .wl-foliage-spot.bz-sprig { position: absolute; z-index: 0; left: 860px; top: 70px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55)); }
 .bz-intro { position: absolute; left: 64px; top: 56px; width: 700px; }
@@ -107,7 +107,7 @@
 
 <div class="bz-intro">
 <h1 class="wl-page-title">Leaves in the breeze</h1>
-<p class="wl-page-lede">Leaves rustle when the pointer brushes past them, when a panel scrolls, and now and then on their own. They hold still when the device asks for less motion, unless the person turns the breeze back on.</p>
+<p class="wl-page-lede">Leaves rustle when the pointer brushes past them, when a panel scrolls, when a phone turns, and now and then on their own. They hold still when the device asks for less motion, unless the person turns the breeze back on.</p>
 </div>
 
 <section aria-labelledby="motion-h" class="wl-frame wl-frame--thin bz-motion">
@@ -147,6 +147,13 @@
 <button type="button" class="wl-btn wl-btn--sm wl-btn--walnut" id="bz-stir" style="margin-top: 10px">Send a gust now</button>
 </div>
 </div>
+<div style="display: flex; align-items: flex-start; gap: 14px; padding: 12px 4px 4px; border-top: 1px solid rgba(74,40,14,0.3); box-shadow: inset 0 1px 0 rgba(255,238,205,0.5); margin-top: 8px">
+<input type="checkbox" role="switch" class="wl-switch" id="bz-tilt" aria-describedby="bz-tilt-text">
+<div style="flex: 1; min-width: 0">
+<label for="bz-tilt" class="wl-heading" style="display: block; font-size: 18px; line-height: 24px; cursor: pointer">Sway with the tilt</label>
+<p id="bz-tilt-text" style="margin: 0; font-size: 16px; line-height: 22px; color: var(--wl-ink-soft)">On a phone or tablet, the leaves hang toward the ground as you turn it, and swing when it moves.</p>
+</div>
+</div>
 <div role="status" style="margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 9px; background: rgba(90,50,18,0.12); box-shadow: inset 0 2px 5px rgba(50,25,6,0.45), inset 0 0 0 1px rgba(90,50,18,0.4), 0 1px 0 rgba(255,240,215,0.7)">
 <span id="bz-disc" class="wl-resin wl-resin--sm wl-resin--ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff6e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12.5l3.5 3.5 7.5-8"></path></svg></span>
 <span id="bz-status" style="flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--wl-bark)">The breeze is on. Brush past a leaf, or scroll the journal.</span>
@@ -180,6 +187,16 @@ document.addEventListener('DOMContentLoaded', function () {
   var stirButton = document.getElementById('bz-stir');
   var disc = document.getElementById('bz-disc');
   var status = document.getElementById('bz-status');
+  var tilt = document.getElementById('bz-tilt');
+  var tiltText = document.getElementById('bz-tilt-text');
+  var TILT_TEXT = {
+    on: 'Turn your phone or tablet: the leaves hang toward the ground, and swing when it moves.',
+    waiting: 'Waiting for the tilt.',
+    off: 'On a phone or tablet, the leaves hang toward the ground as you turn it, and swing when it moves.',
+    ask: 'On a phone or tablet, the leaves hang toward the ground as you turn it. Your browser will ask first.',
+    denied: 'Your browser didn\u2019t share the tilt. To be asked again, quit the browser and open this page again.',
+    unavailable: window.isSecureContext === false ? 'The tilt is only shared with pages served over HTTPS.' : 'This device doesn\u2019t report its tilt. It takes a phone or tablet.'
+  };
   var TONE = {
     ok: ['M6.5 12.5l3.5 3.5 7.5-8', '#fff6e4'],
     warn: ['M12 6.5v7 M12 17.5h.01', '#3a200d'],
@@ -189,6 +206,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var pref = breeze.getPreference(), on = breeze.isOn(), less = breeze.deviceAsksForLessMotion(), gusting = breeze.getGusts();
     Array.prototype.forEach.call(radios, function (r) { r.checked = r.value === pref; });
     gusts.checked = gusting;
+    var tilting = breeze.getTilt();
+    tilt.checked = tilting === 'on' || tilting === 'waiting';
+    tilt.disabled = tilting === 'unavailable';
+    tiltText.textContent = TILT_TEXT[tilting] || TILT_TEXT.off;
     stirButton.disabled = !(on && gusting);
     var tone = 'ok', text = gusting ? 'The breeze is on. Brush past a leaf, scroll the journal, or wait for a gust.' : 'The breeze is on, without gusts. Brush past a leaf, or scroll the journal.';
     if (on && less) text = 'The breeze is on, even though your device asks for less motion.';
@@ -203,6 +224,8 @@ document.addEventListener('DOMContentLoaded', function () {
     r.addEventListener('change', function () { breeze.setPreference(r.value); });
   });
   gusts.addEventListener('change', function () { breeze.setGusts(gusts.checked); });
+  // Safari asks from this tap, so setTilt is called right away, inside the change.
+  tilt.addEventListener('change', function () { breeze.setTilt(tilt.checked).then(refresh); });
   stirButton.addEventListener('click', function () { breeze.stir(); });
   document.addEventListener('wl-breezechange', refresh);
   refresh();

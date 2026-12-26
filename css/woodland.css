@@ -397,6 +397,10 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
 .wl-foliage-spot[data-wl-flip] .wl-foliage { transform: scaleX(-1); }
 .wl-hide-foliage .wl-foliage-spot { display: none; }
 .wl-leaf { transform-box: view-box; }
+/* Tilt (js/woodland.js): while a phone or tablet reports its tilt, each leaf hangs a little toward the
+   ground. --wl-tilt-x/-y on the drawing are the ground's pull away from straight down; --wl-lx/-ly on
+   each leaf are its direction, weighted by size. Swings from the breeze add to this. */
+.wl-foliage.wl-tilt .wl-leaf { transform: rotate(clamp(-12deg, calc((var(--wl-lx, 0) * var(--wl-tilt-y, 0) - var(--wl-ly, 0) * var(--wl-tilt-x, 0)) * 18deg), 12deg)); }
 /* Trees grow twigs, not tendrils, and keep their own leaf stalks whatever the season. */
 .wl-foliage:not(.wl-foliage--vine) .wl-tendril { display: none; }
 .wl-foliage--maple { --wl-leaf-stalk: #8a3a26; }
