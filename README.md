@@ -53,7 +53,7 @@ assets/seasons/            the backdrop in spring, fall and winter
 assets/weather/            raindrops on wood and drifts of snow
 assets/foliage/            the vine, sprig and garland as still SVG files (the vine, in summer)
 assets/previews/           the pictures on the gallery page
-tools/                     the scripts that draw the wood and the leaves
+tools/                     the scripts that draw the wood and the leaves, and version the pages' links
 ```
 
 ## Use it
@@ -428,6 +428,16 @@ Two features degrade gracefully:
 ## Fonts
 
 The pages load [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Alegreya](https://fonts.google.com/specimen/Alegreya) from Google Fonts. Both are under the SIL Open Font License, so you can also download and serve them yourself. Without them, the kit falls back to Georgia.
+
+## After changing a file
+
+Each page links the stylesheets and scripts with a version taken from their contents, such as `css/woodland.css?v=44466818`. A browser may keep these files for a while (GitHub Pages lets it keep them for ten minutes) and reuse them when a page reloads, while the page itself is fetched afresh. Without the version, an updated page could arrive with the old stylesheet and come apart. After changing anything in `css/` or `js/`, run:
+
+```bash
+python3 tools/stamp.py
+```
+
+It brings every page's links up to date, and changes nothing when they already are. `tools/foliage.py` writes `js/woodland-foliage.js`, so run it after that too.
 
 ## Remaking the wood and leaves
 
