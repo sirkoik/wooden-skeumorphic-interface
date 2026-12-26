@@ -12,7 +12,7 @@ A skeuomorphic interface kit cut from wood: carved text, wooden buttons and cont
 
 ## Look at it
 
-Open `index.html` in a browser. Everything works straight from disk. To serve it instead:
+[Download the zip](https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. Everything works straight from disk. The fonts come from Google Fonts, so offline the text falls back to Georgia. To serve it instead:
 
 ```bash
 python3 -m http.server 8000
@@ -34,7 +34,7 @@ Then visit http://localhost:8000. Each page in `demos/` shows one part of the ki
 | [Seasons](demos/seasons.html) | The four seasons, the weather, local weather and the effects switch |
 | [Woods](demos/woods.html) | The six woods and the forest, a workbench of controls, every wood side by side, mixing your own, and the leaves of each |
 
-The demos are laid out at 1200px wide. The kit's classes themselves are not tied to that width. Every demo has a wood, a season and a weather picker in its top bar.
+The demos fit any screen from a 320px phone up (see [Small screens](#small-screens)). Every demo has a wood, a season and a weather picker in its top bar.
 
 ## What's here
 

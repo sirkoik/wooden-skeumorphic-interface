@@ -27,8 +27,18 @@
 .demo-card--wide div { flex: 1; padding: 0 16px 4px; }
 .demo-card--wide h3 { margin-top: 0; font-size: 25px; line-height: 30px; }
 .demo-card--wide p { font-size: 17px; line-height: 25px; }
-.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), var(--wl-panel-field) var(--wl-panel-wood) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
+.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), var(--wl-panel-field) var(--home-wood) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
 @media (prefers-reduced-motion: reduce) { .demo-card { transition: none; } .demo-card:hover { transform: none; } }
+/* The code block shows the chosen panel wood. A url() in a custom property is resolved where it is used,
+   so the kit's --wl-panel-wood, written for css/, would point a folder too high from here. */
+.download { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(74,40,14,.35); box-shadow: inset 0 1px 0 rgba(255,238,205,.55); }
+.download .wl-btn { flex: none; }
+.download p { margin: 0; font-size: 17px; line-height: 25px; color: var(--wl-ink); }
+.code { --home-wood: url(assets/wood/maple.jpg); }
+[data-wl-wood="oak"] .code { --home-wood: url(assets/wood/white-oak.jpg); }
+[data-wl-wood="pine"] .code { --home-wood: url(assets/wood/pine.jpg); }
+[data-wl-wood="birch"] .code { --home-wood: url(assets/wood/birch.jpg); }
+[data-wl-wood="cherry"] .code { --home-wood: url(assets/wood/cherry.jpg); }
 .home-stage { padding-top: 96px; }
 .hero { position: relative; width: 760px; margin: 0 auto; }
 .hero-sprig { position: absolute; z-index: 0; left: 620px; top: 140px; }
@@ -59,6 +69,7 @@
   .demo-card--wide h3 { font-size: 21px; line-height: 26px; }
   .demo-card--wide p { font-size: 16px; line-height: 23px; }
   .code { padding: 14px 14px; font-size: 13px; line-height: 20px; }
+  .download { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 </style>
 </head>
@@ -83,6 +94,7 @@
 <a class="wl-btn wl-btn--maple" href="demos/seasons.html">Seasons</a>
 <a class="wl-btn wl-btn--maple" href="demos/breeze.html">Motion settings</a>
 <a class="wl-btn wl-btn--walnut" href="demos/dialog.html">Open the dialog</a>
+<a class="wl-btn wl-btn--maple" href="https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M4 20h16"></path></svg>Download .zip</a>
 </div>
 </div>
 </div>
@@ -131,6 +143,10 @@
        style="position: absolute; right: -40px; top: -120px"&gt;&lt;/div&gt;
 &lt;/div&gt;</code></pre>
 <p style="margin: 14px 0 0; font-size: 17px; line-height: 26px; color: var(--wl-ink-soft)">The README lists every class, the scripting hooks and how to regenerate the wood and leaves.</p>
+<div class="download">
+<a class="wl-btn wl-btn--sm wl-btn--maple" href="https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M4 20h16"></path></svg>Download .zip</a>
+<p>Every page, the stylesheet, the scripts and the textures, about 3.5 MB. Unzip it and open <code>index.html</code>: it all works straight from disk.</p>
+</div>
 </section>
 </main>
 </div>
