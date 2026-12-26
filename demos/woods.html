@@ -42,12 +42,54 @@
 .wd-when { display: none; }
 .wd-when--summer, html[data-wl-season="spring"] .wd-when--spring, html[data-wl-season="fall"] .wd-when--fall, html[data-wl-season="winter"] .wd-when--winter { display: inline; }
 html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: none; }
+.wd-stage { padding-top: 56px; padding-bottom: 96px; }
+.wd-sprig { position: absolute; z-index: 2; right: -28px; top: 8px; }
+.wd-intro { width: 760px; }
+.wd-cols { display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 64px; }
 .wd-code { margin: 16px 0 0; padding: 12px 16px; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; white-space: pre; background: rgba(255,249,236,.55); box-shadow: inset 0 2px 5px rgba(50,25,6,.4), inset 0 0 0 1px rgba(90,50,18,.4), 0 1px 0 rgba(255,240,215,.6); }
+@media (max-width: 1199px) {
+  .wd-stage { padding-top: 48px; padding-bottom: 80px; }
+  .wd-intro { width: auto; max-width: min(760px, calc(100% - 190px)); }
+  .wd-sprig { right: -20px; top: -14px; scale: .6; transform-origin: 100% 0; }
+  .wd-cols { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .wd-specimens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wd-plots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wd-plot .wl-foliage-spot { max-width: 100%; height: auto; aspect-ratio: 300 / 250; }
+  .wd-plot .wl-foliage { width: 100%; height: auto; }
+  .wd-plot--wide .wl-foliage-spot { width: 580px; aspect-ratio: auto; height: 92px; }
+  .wd-plot--wide .wl-foliage { width: 580px; height: 130px; }
+}
+@media (max-width: 859px) {
+  .wd-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+@media (max-width: 719px) {
+  .wd-stage { padding-top: 32px; padding-bottom: 56px; }
+  .wd-intro { max-width: calc(100% - 70px); }
+  .wd-sprig { right: -40px; top: -10px; scale: .45; }
+  .wd-actions { flex-wrap: wrap; }
+  #wd-sample { padding-right: 84px !important; }
+  .wd-pick { padding: 10px 10px 12px; }
+  .wd-pick .wl-radio { top: 18px; right: 18px; }
+  .wd-swatch, .wd-forest, .wd-forest .wd-swatch { height: 62px; }
+  .wd-forest .wd-swatch { padding: 5px; }
+  .wd-forest { gap: 4px; }
+  .wd-name { font-size: 17px; line-height: 22px; }
+  .wd-row { grid-template-columns: minmax(0, 1fr); }
+  .wd-cols .wl-window-body { padding: 22px 18px 24px !important; }
+  .wd-cols > .wl-card { padding: 22px 18px 24px !important; }
+  .wd-specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+  .wd-plots { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .wd-plot { padding: 8px 16px 18px; }
+  .wd-plot--wide .wl-foliage-spot { width: 100%; height: auto; aspect-ratio: 580 / 92; }
+  .wd-plot--wide .wl-foliage { width: 100%; height: auto; }
+  .wd-code { overflow-x: auto; font-size: 13px; }
+}
 </style>
 </head>
 <body class="wl-page wl-oak">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -59,6 +101,7 @@ html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: 
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html" aria-current="page">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -89,11 +132,21 @@ html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: 
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
-<main class="wl-stage" style="padding-top: 56px; padding-bottom: 96px">
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 2; right: -28px; top: 8px"></div>
+<main class="wl-stage wd-stage">
+<div class="wl-foliage-spot wd-sprig" data-wl-foliage="sprig" data-wl-flip></div>
 
-<div style="width: 760px">
+<div class="wd-intro">
 <h1 class="wl-page-title">Woods</h1>
 <p class="wl-page-lede">Every piece is cut from two woods: a light panel wood where the words go, and a dark trim wood round the edges and on the main button. Choose the pair the kit is made from, or the forest, where every frame, card and board comes from a different pair.</p>
 </div>
@@ -151,7 +204,7 @@ html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: 
 </label>
 </fieldset>
 
-<div style="display: grid; grid-template-columns: 600px minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 64px">
+<div class="wd-cols">
 <section aria-labelledby="wd-bench-h" class="wl-frame">
 <div class="wl-frame-bevel" aria-hidden="true"></div>
 <span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span><span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
@@ -192,7 +245,7 @@ html[data-wl-season]:not([data-wl-season="summer"]) .wd-when--summer { display: 
 </div>
 </div>
 </div>
-<div style="display: flex; justify-content: flex-end; gap: 14px; margin-top: 26px">
+<div class="wd-actions" style="display: flex; justify-content: flex-end; gap: 14px; margin-top: 26px">
 <button type="button" class="wl-btn wl-btn--quiet">Not now</button>
 <button type="button" class="wl-btn wl-btn--maple">Measure</button>
 <button type="button" class="wl-btn wl-btn--walnut">Cut</button>

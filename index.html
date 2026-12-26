@@ -27,24 +27,66 @@
 .demo-card--wide div { flex: 1; padding: 0 16px 4px; }
 .demo-card--wide h3 { margin-top: 0; font-size: 25px; line-height: 30px; }
 .demo-card--wide p { font-size: 17px; line-height: 25px; }
-.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), var(--wl-panel-field) var(--wl-panel-wood) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
+.code { margin: 14px 0 0; padding: 16px 20px; overflow-x: auto; border-radius: 9px; font: 14px/22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #2a1608; text-shadow: none; background: linear-gradient(180deg, rgba(255,249,236,.62), rgba(255,249,236,.5)), var(--wl-panel-field) var(--home-wood) 50% 60% / 900px auto; box-shadow: inset 0 3px 7px rgba(60,30,8,.5), inset 0 0 0 1px rgba(90,50,18,.7), 0 1px 0 rgba(255,240,215,.75); }
 @media (prefers-reduced-motion: reduce) { .demo-card { transition: none; } .demo-card:hover { transform: none; } }
+/* The code block shows the chosen panel wood. A url() in a custom property is resolved where it is used,
+   so the kit's --wl-panel-wood, written for css/, would point a folder too high from here. */
+.download { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(74,40,14,.35); box-shadow: inset 0 1px 0 rgba(255,238,205,.55); }
+.download .wl-btn { flex: none; }
+.download p { margin: 0; font-size: 17px; line-height: 25px; color: var(--wl-ink); }
+.code { --home-wood: url(assets/wood/maple.jpg); }
+[data-wl-wood="oak"] .code { --home-wood: url(assets/wood/white-oak.jpg); }
+[data-wl-wood="pine"] .code { --home-wood: url(assets/wood/pine.jpg); }
+[data-wl-wood="birch"] .code { --home-wood: url(assets/wood/birch.jpg); }
+[data-wl-wood="cherry"] .code { --home-wood: url(assets/wood/cherry.jpg); }
+.home-stage { padding-top: 96px; }
+.hero { position: relative; width: 760px; margin: 0 auto; }
+.hero-sprig { position: absolute; z-index: 0; left: 620px; top: 140px; }
+.hero-panel { padding: 62px 56px 40px; text-align: center; }
+.hero-title { font-size: 44px; line-height: 52px; letter-spacing: -0.01em; }
+.hero-vine { position: absolute; z-index: 2; left: -55px; top: -85px; }
+@media (max-width: 1199px) {
+  .home-stage { padding-top: 88px; }
+  .hero { width: auto; max-width: 760px; }
+  .hero-sprig { left: auto; right: -160px; }
+  .demo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+}
+@media (max-width: 859px) {
+  .demo-card--wide { flex-direction: column; align-items: stretch; padding: 12px 12px 20px; }
+  .demo-card--wide img { width: 100%; aspect-ratio: 16 / 9; }
+  .demo-card--wide div { padding: 0; }
+  .demo-card--wide h3 { margin-top: 16px; }
+}
+@media (max-width: 719px) {
+  .home-stage { padding-top: 64px; }
+  .hero-panel { padding: 50px 20px 28px; }
+  .hero-title { font-size: 36px; line-height: 44px; }
+  .hero-panel > p:first-of-type { font-size: 18px; line-height: 27px; }
+  .hero-sprig { right: -80px; top: 150px; scale: .55; transform-origin: 100% 0; }
+  .hero-vine { left: -40px; top: -62px; scale: .62; transform-origin: 0 0; }
+  .demo-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .demo-card--wide img { aspect-ratio: 16 / 10; }
+  .demo-card--wide h3 { font-size: 21px; line-height: 26px; }
+  .demo-card--wide p { font-size: 16px; line-height: 23px; }
+  .code { padding: 14px 14px; font-size: 13px; line-height: 20px; }
+  .download { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
 </style>
 </head>
 <body class="wl-page wl-forest">
 <div class="wl-demo-area">
-<main class="wl-stage" style="padding-top: 96px">
+<main class="wl-stage home-stage">
 
-<section aria-labelledby="hero-title" style="position: relative; width: 760px; margin: 0 auto">
-<div class="wl-foliage-spot" data-wl-foliage="sprig" data-wl-flip style="position: absolute; z-index: 0; left: 620px; top: 140px"></div>
+<section aria-labelledby="hero-title" class="hero">
+<div class="wl-foliage-spot hero-sprig" data-wl-foliage="sprig" data-wl-flip></div>
 <div class="wl-frame" style="z-index: 1">
 <div class="wl-frame-bevel" aria-hidden="true"></div>
 <span class="wl-dowel wl-dowel--tl" aria-hidden="true"></span>
 <span class="wl-dowel wl-dowel--tr" aria-hidden="true"></span>
 <span class="wl-dowel wl-dowel--bl" aria-hidden="true"></span>
 <span class="wl-dowel wl-dowel--br" aria-hidden="true"></span>
-<div class="wl-frame-panel wl-maple wl-engrave" style="padding: 62px 56px 40px; text-align: center">
-<h1 id="hero-title" class="wl-heading" style="font-size: 44px; line-height: 52px; letter-spacing: -0.01em">Woodland UI</h1>
+<div class="wl-frame-panel wl-maple wl-engrave hero-panel">
+<h1 id="hero-title" class="wl-heading hero-title">Woodland UI</h1>
 <p style="margin: 14px auto 0; max-width: 560px; font-size: 20px; line-height: 30px">A skeuomorphic interface kit cut from <span data-wl-wood-name="panel"></span>, with <span data-wl-wood-name="trim"></span> trim, words burned into the grain and leaves that stir when you brush past them.</p>
 <p class="wl-meta" style="margin: 10px 0 0; font-size: 17px">Plain HTML, CSS and JavaScript. No build step, no dependencies.</p>
 <div style="margin-top: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px">
@@ -52,10 +94,11 @@
 <a class="wl-btn wl-btn--maple" href="demos/seasons.html">Seasons</a>
 <a class="wl-btn wl-btn--maple" href="demos/breeze.html">Motion settings</a>
 <a class="wl-btn wl-btn--walnut" href="demos/dialog.html">Open the dialog</a>
+<a class="wl-btn wl-btn--maple" href="https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M4 20h16"></path></svg>Download .zip</a>
 </div>
 </div>
 </div>
-<div class="wl-foliage-spot" data-wl-foliage="vine" style="position: absolute; z-index: 2; left: -55px; top: -85px"></div>
+<div class="wl-foliage-spot hero-vine" data-wl-foliage="vine"></div>
 <div class="wl-medallion" aria-hidden="true" style="left: calc(50% - 46px); top: -31px">
 <div class="wl-medallion-face"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#3a1c0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14c0 9-5 14-13 14z"></path><path d="M5 19l7-7"></path></svg></div>
 </div>
@@ -100,6 +143,10 @@
        style="position: absolute; right: -40px; top: -120px"&gt;&lt;/div&gt;
 &lt;/div&gt;</code></pre>
 <p style="margin: 14px 0 0; font-size: 17px; line-height: 26px; color: var(--wl-ink-soft)">The README lists every class, the scripting hooks and how to regenerate the wood and leaves.</p>
+<div class="download">
+<a class="wl-btn wl-btn--sm wl-btn--maple" href="https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M4 20h16"></path></svg>Download .zip</a>
+<p>Every page, the stylesheet, the scripts and the textures, about 3.5 MB. Unzip it and open <code>index.html</code>: it all works straight from disk.</p>
+</div>
 </section>
 </main>
 </div>

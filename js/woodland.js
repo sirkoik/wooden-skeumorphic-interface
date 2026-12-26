@@ -383,10 +383,37 @@
     trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     trigger.classList.toggle('is-open', open);
     menu.hidden = !open;
+    if (open) fitMenu(menu);
     if (!open) {
       each(menu, '.is-active', function (el) { el.classList.remove('is-active'); });
       each(menu, '[aria-haspopup="menu"][aria-expanded="true"]', function (t) { setOpen(t, false); });
     }
+  }
+  // Keeps an open menu inside the window: it slides in from an edge it would cross.
+  function fitMenu(menu) {
+    menu.classList.remove('wl-menu--flip', 'wl-menu--inset');
+    menu.style.translate = '';
+    var vw = document.documentElement.clientWidth, pad = 8, r = menu.getBoundingClientRect();
+    if (menu.classList.contains('wl-menu--sub') && r.right > vw - pad) {
+      // A submenu that runs off the right opens to the left instead. If neither side has room, it takes
+      // the side it misses by less and slides in, or, when that is still a long way, opens under its item.
+      var overRight = r.right - (vw - pad);
+      menu.classList.add('wl-menu--flip');
+      r = menu.getBoundingClientRect();
+      var overLeft = pad - r.left;
+      if (overLeft > 0 && overRight < overLeft) {
+        menu.classList.remove('wl-menu--flip');
+        r = menu.getBoundingClientRect();
+      }
+      if (Math.min(overLeft, overRight) > 48) {
+        menu.classList.remove('wl-menu--flip');
+        menu.classList.add('wl-menu--inset');
+        r = menu.getBoundingClientRect();
+      }
+    }
+    var shift = r.right > vw - pad ? vw - pad - r.right : 0;
+    if (r.left + shift < pad) shift = pad - r.left;
+    if (shift) menu.style.translate = Math.round(shift) + 'px 0';
   }
   function closeMenus(except) {
     openTriggers().forEach(function (t) {
@@ -559,6 +586,14 @@
     return true;
   }
 
+  // Menus that are open from the start, or still open when the window changes size, fit it too.
+  function fitOpenMenus(root) {
+    each(root, '[aria-haspopup="menu"][aria-expanded="true"]', function (t) {
+      var menu = menuOf(t);
+      if (menu && !menu.hidden) fitMenu(menu);
+    });
+  }
+
   function initMenubars(root) {
     each(root, '[role="menubar"]', function (bar) {
       if (bar.__wlMenubar) return;
@@ -593,6 +628,7 @@
     });
     var shown = document.getElementById(tab.getAttribute('aria-controls'));
     if (shown) shown.hidden = false;
+    revealTab(list, tab);
     alignFolderTab(list);
     if (focus) tab.focus();
     if (!quiet) emit(tab, 'wl-tabchange', { tab: tab, panel: shown });
@@ -600,6 +636,14 @@
 
   // The selected folder tab is cut from the same board as its panel, so its grain
   // has to line up with the panel's: shift its maple to where the panel's sits.
+  // Tabs that scroll sideways (folder tabs on a narrow screen) keep the selected one in view.
+  function revealTab(list, tab) {
+    if (list.scrollWidth <= list.clientWidth + 1) return;
+    var left = tab.offsetLeft - 12, right = tab.offsetLeft + tab.offsetWidth + 12;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+  }
+
   function alignFolderTab(list) {
     if (!list.classList.contains('wl-folder-tabs')) return;
     tabsOf(list).forEach(function (t) {
@@ -618,6 +662,8 @@
       var tabs = tabsOf(list);
       var current = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
       if (current) selectTab(current, false, true);
+      // The selected tab's grain follows its panel's, even while the tabs scroll.
+      if (list.classList.contains('wl-folder-tabs')) list.addEventListener('scroll', function () { alignFolderTab(list); }, { passive: true });
       list.addEventListener('click', function (e) {
         var tab = e.target.closest('[role="tab"]');
         if (tab && list.contains(tab)) selectTab(tab, false);
@@ -730,6 +776,7 @@
     if (Woodland.woods && Woodland.woods.init) Woodland.woods.init(root);
     each(root, '.wl-foliage-spot[data-wl-foliage]', plant);
     initMenubars(root);
+    fitOpenMenus(root);
     initTabs(root);
     initRanges(root);
   };
@@ -748,13 +795,13 @@
     document.addEventListener('input', function (e) {
       if (e.target.matches && e.target.matches('.wl-range input[type="range"]')) syncRange(e.target);
     });
-    window.addEventListener('resize', function () { each(document, '.wl-folder-tabs', alignFolderTab); });
+    window.addEventListener('resize', function () { each(document, '.wl-folder-tabs', alignFolderTab); fitOpenMenus(document); });
     document.addEventListener('wl-woodchange', function () { Woodland.foliage.refresh(document); });
     Woodland.init(document);
     scheduleGust(true);
     flutter();
     // Webfonts change tab widths a little, so line the folder grain up again once they arrive.
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { each(document, '.wl-folder-tabs', alignFolderTab); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { each(document, '.wl-folder-tabs', alignFolderTab); fitOpenMenus(document); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

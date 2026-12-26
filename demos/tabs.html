@@ -13,10 +13,32 @@
 <script src="../js/woodland-woods.js"></script>
 <script src="../js/woodland-foliage.js" defer></script>
 <script src="../js/woodland.js" defer></script>
+<style>
+.wl-foliage-spot.tb-sprig { position: absolute; z-index: 0; left: 816px; top: -156px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55)); }
+.tb-stats { display: flex; flex-wrap: wrap; gap: 44px; margin-top: 22px; }
+.tb-supplies { margin: 14px 0 0; padding: 0 0 0 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 8px; max-width: 640px; font-size: 19px; line-height: 28px; }
+.tb-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 42px; }
+.tb-board { padding: 30px 40px 34px; }
+@media (max-width: 1199px) {
+  .wl-foliage-spot.tb-sprig { left: auto; right: -50px; top: -150px; }
+  .wl-page-lede { padding-right: 150px; }
+}
+@media (max-width: 859px) {
+  .tb-boards { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 719px) {
+  .wl-foliage-spot.tb-sprig { right: -60px; top: -116px; scale: .55; transform-origin: 100% 0; }
+  .wl-page-lede { padding-right: 70px; }
+  .tb-stats { gap: 14px 28px; }
+  .tb-supplies { grid-template-columns: minmax(0, 1fr); }
+  .tb-board { padding: 24px 20px 28px; }
+}
+</style>
 </head>
 <body class="wl-page wl-oak">
 <nav class="wl-demo-nav" aria-label="Woodland UI">
 <a class="wl-demo-home" href="../index.html">Woodland UI</a>
+<div class="wl-demo-links">
 <a href="dialog.html">Dialog</a>
 <a href="buttons.html">Buttons</a>
 <a href="menus.html">Menus</a>
@@ -28,6 +50,7 @@
 <a href="breeze.html">Breeze</a>
 <a href="seasons.html">Seasons</a>
 <a href="woods.html">Woods</a>
+</div>
 <div class="wl-demo-seasons">
 <label class="wl-visually-hidden" for="nav-wood">Wood</label>
 <select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
@@ -58,13 +81,23 @@
 </select>
 </div>
 </nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
 <main class="wl-stage" style="min-height: 940px">
 <h1 class="wl-page-title">Tabs</h1>
 <p class="wl-page-lede">Folder tabs for sections, a sliding block for views, and burned-in tabs inside a card.</p>
 
 <div class="wl-folder" style="margin-top: 34px">
-<div class="wl-foliage-spot" data-wl-foliage="sprig" style="position: absolute; z-index: 0; left: 816px; top: -156px; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.55))"></div>
+<div class="wl-foliage-spot tb-sprig" data-wl-foliage="sprig"></div>
 <div class="wl-folder-tabs" role="tablist" aria-label="Cabin sections">
 <button type="button" class="wl-folder-tab" role="tab" id="ft-cabin" aria-controls="ft-cabin-panel" aria-selected="true" tabindex="0">Cabin</button>
 <button type="button" class="wl-folder-tab" role="tab" id="ft-trails" aria-controls="ft-trails-panel" aria-selected="false" tabindex="-1">Trails</button>
@@ -74,7 +107,7 @@
 <div class="wl-folder-panel wl-engrave" role="tabpanel" id="ft-cabin-panel" aria-labelledby="ft-cabin" tabindex="0">
 <h2 class="wl-heading" style="font-size: 26px; line-height: 32px">Pine Hollow cabin</h2>
 <p style="margin: 10px 0 0; max-width: 680px; font-size: 19px; line-height: 28px">A two-room cabin at the end of the old logging road, with a woodstove, a rain barrel and a porch that faces the creek.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 44px; margin-top: 22px">
+<div class="tb-stats">
 <div style="display: flex; flex-direction: column; gap: 4px"><span class="wl-eyebrow">Sleeps</span><span class="wl-heading" style="font-size: 19px; line-height: 24px">Four</span></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><span class="wl-eyebrow">Heat</span><span class="wl-heading" style="font-size: 19px; line-height: 24px">Woodstove</span></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><span class="wl-eyebrow">Water</span><span class="wl-heading" style="font-size: 19px; line-height: 24px">Rain barrel and creek</span></div>
@@ -90,7 +123,7 @@
 </div>
 <div class="wl-folder-panel wl-engrave" role="tabpanel" id="ft-supplies-panel" aria-labelledby="ft-supplies" tabindex="0" hidden>
 <h2 class="wl-heading" style="font-size: 26px; line-height: 32px">Supplies to bring</h2>
-<ul style="margin: 14px 0 0; padding: 0 0 0 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 8px; max-width: 640px; font-size: 19px; line-height: 28px">
+<ul class="tb-supplies">
 <li>Lamp oil and wicks</li>
 <li>Matches in a tin</li>
 <li>Two days of food</li>
@@ -106,8 +139,8 @@
 </div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 42px">
-<section aria-labelledby="seg-h" class="wl-board wl-maple wl-engrave" style="padding: 30px 40px 34px">
+<div class="tb-boards">
+<section aria-labelledby="seg-h" class="wl-board wl-maple wl-engrave tb-board">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
@@ -134,7 +167,7 @@
 </div>
 </section>
 
-<section aria-labelledby="qt-h" class="wl-board wl-maple wl-engrave" style="padding: 30px 40px 34px">
+<section aria-labelledby="qt-h" class="wl-board wl-maple wl-engrave tb-board">
 <span class="wl-peg wl-peg--tl" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--tr" aria-hidden="true"></span>
 <span class="wl-peg wl-peg--bl" aria-hidden="true"></span>
