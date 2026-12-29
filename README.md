@@ -22,6 +22,9 @@ Then visit http://localhost:8000. Each page in `demos/` shows one part of the ki
 
 | Page | What it shows |
 | --- | --- |
+| [Woods](demos/woods.html) | The six woods and the forest, a workbench of controls, every wood side by side, mixing your own, and the leaves of each |
+| [Seasons and weather](demos/seasons.html) | The four seasons, the weather, local weather and the effects switch |
+| [Breeze](demos/breeze.html) | Leaves that sway on pointer, scroll, a phone's tilt and the odd gust, and the motion settings that keep them still |
 | [Dialog](demos/dialog.html) | A native `<dialog>` in a walnut frame with mitred rails, a wood-cookie medallion and three kinds of button |
 | [Buttons & text](demos/buttons.html) | Walnut, maple and burned-in buttons at rest, hovered, pressed, focused and disabled, plus the type scale |
 | [Menus](demos/menus.html) | A menu bar and a menu button, with checkable items, a submenu and full keyboard control |
@@ -30,11 +33,8 @@ Then visit http://localhost:8000. Each page in `demos/` shows one part of the ki
 | [Form states](demos/form-states.html) | Every field and choice at rest, focused, in error and disabled |
 | [Cards](demos/cards.html) | Maple and walnut cards, tags, a leaf toggle and cards you choose between |
 | [Alerts](demos/alerts.html) | Inline alerts, a sign hung from two nails, and toasts |
-| [Breeze](demos/breeze.html) | Leaves that sway on pointer, scroll, a phone's tilt and the odd gust, and the motion settings that keep them still |
-| [Seasons](demos/seasons.html) | The four seasons, the weather, local weather and the effects switch |
-| [Woods](demos/woods.html) | The six woods and the forest, a workbench of controls, every wood side by side, mixing your own, and the leaves of each |
 
-The demos fit any screen from a 320px phone up (see [Small screens](#small-screens)). Every demo has a wood, a season and a weather picker in its top bar.
+The demos fit any screen from a 320px phone up (see [Small screens](#small-screens)). Every page, the gallery included, has the same top bar: a link to each page, and a wood, a season and a weather picker.
 
 ## What's here
 

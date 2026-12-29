@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap">
-<link rel="stylesheet" href="css/woodland.css?v=16d286b5">
+<link rel="stylesheet" href="css/woodland.css?v=9d99d9f2">
 <link rel="stylesheet" href="css/woodland-seasons.css?v=b3f8b726">
 <script src="js/woodland-seasons.js?v=db16d561"></script>
 <script src="js/woodland-woods.js?v=4254e624"></script>
@@ -74,6 +74,61 @@
 </style>
 </head>
 <body class="wl-page wl-forest">
+<nav class="wl-demo-nav" aria-label="Woodland UI">
+<a class="wl-demo-home" href="index.html" aria-current="page">Woodland UI</a>
+<div class="wl-demo-links">
+<a href="demos/woods.html">Woods</a>
+<a href="demos/seasons.html">Seasons</a>
+<a href="demos/breeze.html">Breeze</a>
+<a href="demos/dialog.html">Dialog</a>
+<a href="demos/buttons.html">Buttons</a>
+<a href="demos/menus.html">Menus</a>
+<a href="demos/tabs.html">Tabs</a>
+<a href="demos/form.html">Form</a>
+<a href="demos/form-states.html">Form states</a>
+<a href="demos/cards.html">Cards</a>
+<a href="demos/alerts.html">Alerts</a>
+</div>
+<div class="wl-demo-seasons">
+<label class="wl-visually-hidden" for="nav-wood">Wood</label>
+<select id="nav-wood" class="wl-select wl-select--sm" data-wl-control="wood">
+<option value="walnut">Walnut</option>
+<option value="maple">Maple</option>
+<option value="oak">Oak</option>
+<option value="pine">Pine</option>
+<option value="birch">Birch</option>
+<option value="cherry">Cherry</option>
+<option value="forest">Forest</option>
+</select>
+<label class="wl-visually-hidden" for="nav-season">Season</label>
+<select id="nav-season" class="wl-select wl-select--sm" data-wl-control="season">
+<option value="auto" data-wl-auto-label="Auto: {season}">Automatic</option>
+<option value="spring">Spring</option>
+<option value="summer">Summer</option>
+<option value="fall">Fall</option>
+<option value="winter">Winter</option>
+</select>
+<label class="wl-visually-hidden" for="nav-weather">Weather</label>
+<select id="nav-weather" class="wl-select wl-select--sm" data-wl-control="weather">
+<option value="auto" data-wl-auto-label="Auto: {weather}">Automatic</option>
+<option value="clear">Clear</option>
+<option value="wind">Windy</option>
+<option value="rain">Rain</option>
+<option value="storm">Storm</option>
+<option value="snow">Snow</option>
+</select>
+</div>
+</nav>
+<script>
+// On a phone the nav's links scroll sideways: start with this page's link in view.
+(function () {
+  var list = document.querySelector('.wl-demo-links'), here = list && list.querySelector('[aria-current]');
+  function show() { if (list.scrollWidth > list.clientWidth) list.scrollLeft = here.offsetLeft - (list.clientWidth - here.offsetWidth) / 2; }
+  if (!here) return;
+  show();
+  if (document.fonts) document.fonts.ready.then(show);
+})();
+</script>
 <div class="wl-demo-area">
 <main class="wl-stage home-stage">
 
@@ -92,7 +147,7 @@
 <div style="margin-top: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px">
 <a class="wl-btn wl-btn--maple" href="demos/woods.html">Woods</a>
 <a class="wl-btn wl-btn--maple" href="demos/seasons.html">Seasons</a>
-<a class="wl-btn wl-btn--maple" href="demos/breeze.html">Motion settings</a>
+<a class="wl-btn wl-btn--maple" href="demos/breeze.html">Breeze</a>
 <a class="wl-btn wl-btn--walnut" href="demos/dialog.html">Open the dialog</a>
 <a class="wl-btn wl-btn--maple" href="https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M4 20h16"></path></svg>Download .zip</a>
 </div>
@@ -110,6 +165,7 @@
 <div class="demo-grid">
 <a class="wl-card wl-maple wl-engrave demo-card demo-card--wide" href="demos/woods.html"><img src="assets/previews/woods.jpg" alt="" width="1200" height="500" loading="lazy"><div><h3>Woods</h3><p>Walnut, maple, oak, pine, birch or cherry: choose the woods the kit is cut from, or the forest, where every frame, card and board comes from a different pair. The leaves grow to match, each tree with its own flowers, fruit and fall colours.</p></div></a>
 <a class="wl-card wl-maple wl-engrave demo-card demo-card--wide" href="demos/seasons.html"><img src="assets/previews/seasons.jpg" alt="" width="1200" height="500" loading="lazy"><div><h3>Seasons and weather</h3><p>Flowers in spring, warm light in summer, falling leaves in fall, bare branches and snow in winter. Rain beads on the wood and drips from the leaves; wind makes them rustle. It follows the date and, if you like, your local weather.</p></div></a>
+<a class="wl-card wl-maple wl-engrave demo-card" href="demos/breeze.html"><img src="assets/previews/breeze.jpg" alt="" width="720" height="450" loading="lazy"><h3>Breeze</h3><p>Leaves that sway when brushed, scrolled, tilted or caught by a gust, and the settings that keep them still.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/dialog.html"><img src="assets/previews/dialog.jpg" alt="" width="720" height="450" loading="lazy"><h3>Dialog</h3><p>A walnut frame with mitred rails, a carved title and three kinds of button.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/buttons.html"><img src="assets/previews/buttons.jpg" alt="" width="720" height="450" loading="lazy"><h3>Buttons &amp; text</h3><p>Walnut, maple and burned-in buttons in every state, and the type that sits in the grain.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/menus.html"><img src="assets/previews/menus.jpg" alt="" width="720" height="450" loading="lazy"><h3>Menus</h3><p>A menu bar and a menu button, with checkable items, a submenu and full keyboard control.</p></a>
@@ -118,7 +174,6 @@
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/form-states.html"><img src="assets/previews/form-states.jpg" alt="" width="720" height="450" loading="lazy"><h3>Form states</h3><p>Every field and choice at rest, focused, in error and disabled.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/cards.html"><img src="assets/previews/cards.jpg" alt="" width="720" height="450" loading="lazy"><h3>Cards</h3><p>Maple and walnut cards, tags, a leaf toggle and cards you can choose between.</p></a>
 <a class="wl-card wl-maple wl-engrave demo-card" href="demos/alerts.html"><img src="assets/previews/alerts.jpg" alt="" width="720" height="450" loading="lazy"><h3>Alerts</h3><p>Resin-coloured alerts, a sign hung from two nails, and toasts.</p></a>
-<a class="wl-card wl-maple wl-engrave demo-card" href="demos/breeze.html"><img src="assets/previews/breeze.jpg" alt="" width="720" height="450" loading="lazy"><h3>Breeze</h3><p>Leaves that sway when brushed, scrolled or caught by a gust, and the settings that keep them still.</p></a>
 </div>
 </section>
 

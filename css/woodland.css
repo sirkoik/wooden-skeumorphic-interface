@@ -172,7 +172,8 @@ body.wl-forest::before { content: ""; position: fixed; z-index: -1; inset: 0; mi
 /* Native <dialog> that holds a frame: the frame draws everything, so the dialog itself is bare */
 .wl-dialog { width: 640px; max-width: calc(100vw - 32px); padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; }
 .wl-dialog:focus { outline: none; }
-.wl-dialog::backdrop { background: rgba(6,12,6,.38); }
+/* Dark enough that the page behind reads as out of reach, and a little deeper at the edges, to draw the eye in. */
+.wl-dialog::backdrop { background: radial-gradient(ellipse at 50% 45%, rgba(4,8,4,.52), rgba(4,8,4,.74)); }
 .wl-dialog .wl-medallion { left: calc(50% - 46px); top: -31px; }
 /* On a short screen the panel scrolls inside its frame, so the whole dialog, medallion and
  * all, stays in the window and its buttons stay in reach. */
