@@ -479,3 +479,9 @@ textarea.wl-field { height: auto; min-height: 96px; padding: 11px 16px; line-hei
   .wl-card--pick:hover { transform: none; }
   .wl-toast { animation: none; }
 }
+
+footer {
+  text-align: center;
+  margin-bottom: 64px;
+  color: var(--wl-cream);
+}
