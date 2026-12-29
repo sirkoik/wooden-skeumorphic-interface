@@ -1,0 +1,12 @@
+{
+  "name": "woodland-ui",
+  "version": "1.0.0",
+  "description": "A skeuomorphic wooden interface kit in plain HTML, CSS and JavaScript",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

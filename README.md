@@ -12,13 +12,21 @@ A skeuomorphic interface kit cut from wood: carved text, wooden buttons and cont
 
 ## Look at it
 
-[Download the zip](https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. Everything works straight from disk. The fonts come from Google Fonts, so offline the text falls back to Georgia. To serve it instead:
+[Download the zip](https://github.com/sirkoik/wooden-skeumorphic-interface/archive/refs/heads/main.zip), unzip it and open `index.html` in a browser. Everything works straight from disk. The fonts come from Google Fonts, so offline the text falls back to Georgia.
+
+To serve it instead, with [Node.js](https://nodejs.org) 18 or later (there is nothing to install first):
 
 ```bash
-python3 -m http.server 8000
+npm start
 ```
 
-Then visit http://localhost:8000. Each page in `demos/` shows one part of the kit:
+Then visit http://localhost:8000. The server, `server.js`, tells the browser to check every file on each reload, so an edit shows straight away. It only answers this computer unless you ask:
+
+- **Another port:** `npm start -- --port 3000`
+- **A phone on the same network:** `npm start -- --host 0.0.0.0`, then open the network address it prints. Tilt and local weather stay off over that address, as browsers only share them with HTTPS pages and localhost.
+- **Without Node:** `python3 -m http.server 8000` serves it too.
+
+Each page in `demos/` shows one part of the kit:
 
 | Page | What it shows |
 | --- | --- |
@@ -40,6 +48,7 @@ The demos fit any screen from a 320px phone up (see [Small screens](#small-scree
 
 ```
 index.html                 gallery of the demos
+server.js, package.json    a small web server: npm start
 demos/                     one page per part of the kit
 css/woodland.css           every style in the kit, in every wood
 css/woodland-seasons.css   the seasons and the weather (optional)
